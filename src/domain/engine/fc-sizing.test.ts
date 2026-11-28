@@ -53,24 +53,24 @@ describe('FC-05: Dual-fabric topology', () => {
     expect(result.fabricBSwitches).toBeGreaterThan(0);
   });
 
-  it('hostPortsPerFabric = totalServers × floor(hbaPortsPerServer / 2)', () => {
-    // 32 servers × 2 HBA ports → floor(2/2)=1 port per fabric → hostPortsPerFabric = 32
+  it('hostPortsPerFabric = totalServers × ceil(hbaPortsPerServer / 2)', () => {
+    // 32 servers × 2 HBA ports → ceil(2/2)=1 port per fabric → hostPortsPerFabric = 32
     const result = calculateFCBOM(makeInput({
       racks: [{ serverCount: 32 }],
       hbaPortsPerServer: 2,
       fcSwitchModel: 'G720',
     }));
-    expect(result.hostPortsPerFabric).toBe(32); // 32 × floor(2/2) = 32 × 1 = 32
+    expect(result.hostPortsPerFabric).toBe(32); // 32 × ceil(2/2) = 32 × 1 = 32
   });
 
-  it('hostPortsPerFabric uses floor() for odd HBA port count', () => {
-    // 32 servers × 3 HBA ports → floor(3/2)=1 port per fabric → hostPortsPerFabric = 32
+  it('hostPortsPerFabric uses ceil() for odd HBA port count', () => {
+    // 10 servers x 3 HBA ports -> ceil(3/2)=2 ports per fabric -> 20 (spec change: was floor -> 10)
     const result = calculateFCBOM(makeInput({
-      racks: [{ serverCount: 32 }],
+      racks: [{ serverCount: 10 }],
       hbaPortsPerServer: 3,
       fcSwitchModel: 'G720',
     }));
-    expect(result.hostPortsPerFabric).toBe(32); // 32 × floor(3/2) = 32 × 1 = 32
+    expect(result.hostPortsPerFabric).toBe(20);
   });
 
   it('storagePortsPerFabric = storageTargetPorts / 2', () => {
