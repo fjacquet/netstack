@@ -162,6 +162,16 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
         '',
         `Core Capacity Exceeded: ${v.aggrUplinks} aggregation uplinks exceed ${v.coreDownlinks} core downlinks`,
       ])
+    } else if (v.code === 'ACCESS_PORT_SATURATION') {
+      rows.push([
+        'Note',
+        '',
+        'Access',
+        '',
+        '',
+        '',
+        `Access Port Saturation: ${v.required} ports required, ${v.available} available`,
+      ])
     } else if (v.code === 'OOB_PORT_SATURATION') {
       rows.push([
         'Note',

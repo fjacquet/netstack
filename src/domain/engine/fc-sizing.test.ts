@@ -53,24 +53,24 @@ describe('FC-05: Dual-fabric topology', () => {
     expect(result.fabricBSwitches).toBeGreaterThan(0);
   });
 
-  it('hostPortsPerFabric = totalServers × floor(hbaPortsPerServer / 2)', () => {
-    // 32 servers × 2 HBA ports → floor(2/2)=1 port per fabric → hostPortsPerFabric = 32
+  it('hostPortsPerFabric = totalServers × ceil(hbaPortsPerServer / 2)', () => {
+    // 32 servers × 2 HBA ports → ceil(2/2)=1 port per fabric → hostPortsPerFabric = 32
     const result = calculateFCBOM(makeInput({
       racks: [{ serverCount: 32 }],
       hbaPortsPerServer: 2,
       fcSwitchModel: 'G720',
     }));
-    expect(result.hostPortsPerFabric).toBe(32); // 32 × floor(2/2) = 32 × 1 = 32
+    expect(result.hostPortsPerFabric).toBe(32); // 32 × ceil(2/2) = 32 × 1 = 32
   });
 
-  it('hostPortsPerFabric uses floor() for odd HBA port count', () => {
-    // 32 servers × 3 HBA ports → floor(3/2)=1 port per fabric → hostPortsPerFabric = 32
+  it('hostPortsPerFabric uses ceil() for odd HBA port count', () => {
+    // 10 servers x 3 HBA ports -> ceil(3/2)=2 ports per fabric -> 20 (spec change: was floor -> 10)
     const result = calculateFCBOM(makeInput({
-      racks: [{ serverCount: 32 }],
+      racks: [{ serverCount: 10 }],
       hbaPortsPerServer: 3,
       fcSwitchModel: 'G720',
     }));
-    expect(result.hostPortsPerFabric).toBe(32); // 32 × floor(3/2) = 32 × 1 = 32
+    expect(result.hostPortsPerFabric).toBe(20);
   });
 
   it('storagePortsPerFabric = storageTargetPorts / 2', () => {
@@ -113,6 +113,23 @@ describe('FC-05: Dual-fabric topology', () => {
     }));
     // 40 host ports + 4 ISL ports = 44 > 24 basePorts → POD licenses needed
     expect(result.podLicensesRequired).toBeGreaterThan(0);
+  });
+
+  it('POD licenses are sized per switch (device share + ISL) in a multi-switch fabric', () => {
+    // G720: base 24, total 64, unit 8. 94 hosts + ceil(1*12/2)=6 storage = 100 demand per fabric.
+    // One switch cannot hold it (64 - 4 ISL = 60 device ports) -> ceil(100/60) = 2 switches.
+    // Per switch: ceil(100/2) = 50 device + 4 ISL = 54 ports -> (54-24)/8 = ceil(3.75) = 4 licenses.
+    // 4 licenses x 2 switches x 2 fabrics = 16 (not 5 x 2 x 2 = 20 from a full 64-port switch).
+    const result = calculateFCBOM(makeInput({
+      racks: [{ serverCount: 94 }],
+      hbaPortsPerServer: 2,
+      storageArrayCount: 1,
+      storageTargetPorts: 12,
+      fcSwitchModel: 'G720',
+      islPortsPerSwitch: 4,
+    }));
+    expect(result.fabricASwitches).toBe(2);
+    expect(result.podLicensesRequired).toBe(16);
   });
 
   it('input is echoed back in result', () => {
@@ -283,43 +300,21 @@ describe('FC-08: Oversubscription and violations', () => {
     }
   });
 
-  it('FC_PORT_SATURATION fires when demand exceeds switch totalPorts', () => {
-    // G710: basePorts=8, totalPorts=24, podLicenseUnit=8, maxIslPorts=6
-    // 50 servers × 1 HBA/fabric = 50 host ports; + islPortsPerSwitch = 54 total
-    // G710 totalPorts=24 → even fully unlocked (3 POD packs = 24 total) → 50 > 24 → port saturation
+  it('demand above one switch scales out instead of raising FC_PORT_SATURATION', () => {
+    // G710 totalPorts=24; 50 host ports need several switches, each keeping device ports after ISLs
     const result = calculateFCBOM(makeInput({
       racks: [{ serverCount: 50 }],
       hbaPortsPerServer: 2,
       fcSwitchModel: 'G710',
       islPortsPerSwitch: 4,
     }));
-    const violation = result.violations.find(v => v.code === 'FC_PORT_SATURATION');
-    expect(violation).toBeDefined();
-    if (violation && violation.code === 'FC_PORT_SATURATION') {
-      expect(violation.requiredPorts).toBeGreaterThan(violation.availablePorts);
-    }
-  });
-
-  it('FC_PORT_SATURATION violation exposes requiredPorts and availablePorts', () => {
-    const result = calculateFCBOM(makeInput({
-      racks: [{ serverCount: 50 }],
-      hbaPortsPerServer: 2,
-      fcSwitchModel: 'G710',
-      islPortsPerSwitch: 4,
-    }));
-    const violation = result.violations.find(v => v.code === 'FC_PORT_SATURATION');
-    expect(violation).toBeDefined();
-    if (violation && violation.code === 'FC_PORT_SATURATION') {
-      expect(typeof violation.requiredPorts).toBe('number');
-      expect(typeof violation.availablePorts).toBe('number');
-    }
+    expect(result.fabricASwitches).toBeGreaterThan(1);
+    expect(result.violations.find(v => v.code === 'FC_PORT_SATURATION')).toBeUndefined();
   });
 
   it('FC_ISL_UNDERPROVISIONED fires when ISL bandwidth is insufficient', () => {
     // Force ISL underprovisioning: very large fabric with 0 ISL ports.
-    // Use G710 (small model: totalPorts=24) with 50 servers to guarantee multi-switch.
-    // Wait — G710 port saturation would fire. Use X7-4 director with enough racks
-    // to guarantee fabricSwitchCount > 1 even without ISL reservation (directors use all ports).
+    // Use X7-4 director with enough racks to guarantee fabricSwitchCount > 1 even without ISL reservation (directors use all ports).
     // X7-4: totalPorts=256. With 300 servers × 1 HBA/fabric = 300 host ports > 256 → multi-switch.
     const result = calculateFCBOM(makeInput({
       racks: Array.from({ length: 10 }, () => ({ serverCount: 30 })),
@@ -335,6 +330,38 @@ describe('FC-08: Oversubscription and violations', () => {
     if (violation && violation.code === 'FC_ISL_UNDERPROVISIONED') {
       expect(violation.islsAvailable).toBeLessThan(violation.islsRequired);
     }
+  });
+
+  it('multi-switch fabric scaled out on G720 has no FC_PORT_SATURATION', () => {
+    // 200 servers x 1 HBA/fabric = 200 host ports > G720 totalPorts=64 -> scale-out
+    const result = calculateFCBOM(makeInput({
+      racks: [{ serverCount: 200 }],
+      fcSwitchModel: 'G720',
+    }));
+    expect(result.fabricASwitches).toBeGreaterThan(1);
+    expect(result.violations.find(v => v.code === 'FC_PORT_SATURATION')).toBeUndefined();
+  });
+
+  it('FC_ISL_UNDERPROVISIONED reports fabric-total ISLs supplied', () => {
+    const result = calculateFCBOM(makeInput({
+      racks: [{ serverCount: 200 }],
+      fcSwitchModel: 'G720',
+      islPortsPerSwitch: 2,
+    }));
+    const n = result.fabricASwitches;
+    const violation = result.violations.find(v => v.code === 'FC_ISL_UNDERPROVISIONED');
+    expect(violation).toBeDefined();
+    if (violation && violation.code === 'FC_ISL_UNDERPROVISIONED') {
+      expect(violation.islsAvailable).toBe(Math.floor((2 * n) / 2));
+      expect(violation.islsRequired).toBe(result.islPortsPerFabric);
+    }
+  });
+
+  it('single-switch fabric has neither saturation nor ISL violation', () => {
+    const result = calculateFCBOM(makeInput({ racks: [{ serverCount: 4 }], fcSwitchModel: 'G720' }));
+    expect(result.fabricASwitches).toBe(1);
+    expect(result.violations.find(v => v.code === 'FC_PORT_SATURATION')).toBeUndefined();
+    expect(result.violations.find(v => v.code === 'FC_ISL_UNDERPROVISIONED')).toBeUndefined();
   });
 
   it('no FC_OVERSUBSCRIPTION_EXCEEDED when fanInRatio <= 7', () => {

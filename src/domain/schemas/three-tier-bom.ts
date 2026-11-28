@@ -34,6 +34,13 @@ export const ThreeTierConstraintViolationSchema = z.discriminatedUnion('code', [
     coreDownlinks: z.number().int(),
   }),
   z.object({
+    code: z.literal('ACCESS_PORT_SATURATION'),
+    /** Server-facing downlink ports required per access switch (worst-case rack) */
+    required: z.number().int(),
+    /** Downlink ports available on the access switch model */
+    available: z.number().int(),
+  }),
+  z.object({
     code: z.literal('OOB_PORT_SATURATION'),
     /** Number of OOB ports required */
     required: z.number().int(),

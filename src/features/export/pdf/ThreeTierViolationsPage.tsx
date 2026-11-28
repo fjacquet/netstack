@@ -46,6 +46,8 @@ function violationTitle(v: ThreeTierConstraintViolation): string {
       return 'Aggregation Capacity Exceeded'
     case 'CORE_CAPACITY_EXCEEDED':
       return 'Core Capacity Exceeded'
+    case 'ACCESS_PORT_SATURATION':
+      return 'Access Port Saturation'
     case 'OOB_PORT_SATURATION':
       return 'OOB Port Saturation'
     case 'DAC_DISTANCE_ADVISORY':
@@ -63,6 +65,8 @@ function violationBody(v: ThreeTierConstraintViolation): string {
       return `${v.accessUplinks} access-tier uplinks exceed the ${v.aggrDownlinks} available aggregation downlink ports. Add more aggregation switches or reduce access uplinks.`
     case 'CORE_CAPACITY_EXCEEDED':
       return `${v.aggrUplinks} aggregation-tier uplinks exceed the ${v.coreDownlinks} available core downlink ports. Add more core switches or reduce aggregation uplinks.`
+    case 'ACCESS_PORT_SATURATION':
+      return `${v.required} server-facing ports required per access switch but only ${v.available} downlink ports available. Use a larger access model or reduce servers per rack.`
     case 'OOB_PORT_SATURATION':
       return `${v.required} ports required but only ${v.available} available on one S3248T-ON. Add a second OOB switch or reduce servers per rack.`
     case 'DAC_DISTANCE_ADVISORY':

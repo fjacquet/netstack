@@ -13,6 +13,13 @@ import { SizingInputSchema } from './input';
  */
 export const ConstraintViolationSchema = z.discriminatedUnion('code', [
   z.object({
+    code: z.literal('LEAF_PORT_SATURATION'),
+    /** Server-facing downlink ports required per leaf switch (worst-case rack) */
+    required: z.number().int(),
+    /** Downlink ports available on the leaf switch model */
+    available: z.number().int(),
+  }),
+  z.object({
     code: z.literal('OOB_PORT_SATURATION'),
     /** Number of OOB ports required */
     required: z.number().int(),

@@ -66,6 +66,18 @@ function getProgressColor(pct: number): string {
 function ViolationAlert({ v }: { v: ConstraintViolation }) {
   const { t } = useTranslation()
 
+  if (v.code === 'LEAF_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert" key={v.code}>
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationLeafPortTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationLeafPortBody', { required: v.required, available: v.available })}
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
   if (v.code === 'OOB_PORT_SATURATION') {
     return (
       <Alert variant="destructive" role="alert" key={v.code}>
@@ -145,6 +157,18 @@ function ThreeTierViolationAlert({ v }: { v: ThreeTierConstraintViolation }) {
         <AlertTitle>{t('bom.violationSpineTitle')}</AlertTitle>
         <AlertDescription>
           Core tier capacity exceeded: {v.aggrUplinks} aggregation uplinks but only {v.coreDownlinks} core downlinks available.
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
+  if (v.code === 'ACCESS_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationLeafPortTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationLeafPortBody', { required: v.required, available: v.available })}
         </AlertDescription>
       </Alert>
     )
@@ -486,7 +510,8 @@ export function BOMPanel() {
   const maxServersPerRack = bom.input.racks.length > 0
     ? Math.max(...bom.input.racks.map(r => r.serverCount))
     : 0
-  const leafUsed = maxServersPerRack
+  // Same per-switch load as the engine's LEAF_PORT_SATURATION check (dual-homed pair)
+  const leafUsed = Math.ceil((maxServersPerRack * bom.input.portsPerServerFrontend) / 2)
   const leafAvailable = SWITCH_CATALOG[bom.input.leafModel].downlinkPorts
   const leafPct = Math.round((leafUsed / leafAvailable) * 100)
 
@@ -494,7 +519,7 @@ export function BOMPanel() {
   const spineAvailable = SWITCH_CATALOG['S5232F-ON'].downlinkPorts
   const spinePct = Math.round((spineUsed / spineAvailable) * 100)
 
-  const oobUsed = maxServersPerRack + 2
+  const oobUsed = maxServersPerRack * bom.input.portsPerServerBackend + 2
   const oobAvailable = SWITCH_CATALOG['S3248T-ON'].downlinkPorts
   const oobPct = Math.round((oobUsed / oobAvailable) * 100)
 

@@ -122,7 +122,17 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
 
   // Violation notes as informational rows
   for (const v of bom.violations) {
-    if (v.code === 'OOB_PORT_SATURATION') {
+    if (v.code === 'LEAF_PORT_SATURATION') {
+      rows.push([
+        'Note',
+        '',
+        'Leaf',
+        '',
+        '',
+        '',
+        `Leaf Port Saturation: ${v.required} ports required, ${v.available} available`,
+      ])
+    } else if (v.code === 'OOB_PORT_SATURATION') {
       rows.push([
         'Note',
         '',
@@ -151,6 +161,16 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
         '',
         '',
         `DAC Distance Advisory: ${v.computedDistanceM.toFixed(1)}m computed run exceeds ${v.dacLimitM}m DAC limit`,
+      ])
+    } else if (v.code === 'RACK_CAPACITY_EXCEEDED') {
+      rows.push([
+        'Note',
+        '',
+        'Rack',
+        '',
+        '',
+        '',
+        `Rack Capacity Exceeded: rack ${v.rackNumber} uses ${v.usedU}U of ${v.totalU}U`,
       ])
     }
   }

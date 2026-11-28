@@ -280,3 +280,64 @@ describe('ConvergedSizingInputSchema validation', () => {
     expect(() => ConvergedSizingInputSchema.parse(input)).toThrow();
   });
 });
+
+// Converged rack overhead includes FC devices
+describe('Converged rack capacity with FC switches', () => {
+  it('1 rack: FC switches add their U-height to the server rack', () => {
+    // leaf-spine overhead 3U + 38 servers = 41U alone; 2x G720 (1U) -> 43U > 42U
+    const result = calculateConvergedBOM(makeConvergedInput({
+      racks: [{ serverCount: 38 }],
+      rackSize: '42U',
+      serverUHeight: '1U',
+      fcSwitchModel: 'G720',
+    }));
+    expect(result.fcBom!.fabricASwitches + result.fcBom!.fabricBSwitches).toBe(2);
+    const rackViolations = result.violations.filter(v => v.code === 'RACK_CAPACITY_EXCEEDED');
+    expect(rackViolations).toEqual([
+      { code: 'RACK_CAPACITY_EXCEEDED', rackNumber: 1, usedU: 43, totalU: 42 },
+    ]);
+  });
+
+  it('1 rack: no duplicate rack-1 violation when the child engine already reports it', () => {
+    const result = calculateConvergedBOM(makeConvergedInput({
+      racks: [{ serverCount: 45 }],
+      rackSize: '42U',
+      fcSwitchModel: 'G720',
+    }));
+    const rackViolations = result.violations.filter(v => v.code === 'RACK_CAPACITY_EXCEEDED');
+    expect(rackViolations).toHaveLength(1);
+    // child reported 3 + 45 = 48U; replaced entry adds 2 x G720 (1U)
+    expect(rackViolations[0]).toEqual({ code: 'RACK_CAPACITY_EXCEEDED', rackNumber: 1, usedU: 50, totalU: 42 });
+  });
+
+  it('3 racks: FC switches stay out of server racks', () => {
+    const result = calculateConvergedBOM(makeConvergedInput({
+      racks: [{ serverCount: 38 }, { serverCount: 38 }, { serverCount: 38 }],
+      rackSize: '42U',
+      fcSwitchModel: 'G720',
+    }));
+    expect(result.violations.some(v => v.code === 'RACK_CAPACITY_EXCEEDED')).toBe(false);
+  });
+
+  it('3 racks: networkRacks counts FC switch U-height', () => {
+    // 2 spines (1U) + 2x X7-8 director (14U) = 30U -> ceil(30/24) = 2 network racks
+    const result = calculateConvergedBOM(makeConvergedInput({
+      racks: [{ serverCount: 20 }, { serverCount: 20 }, { serverCount: 20 }],
+      rackSize: '24U',
+      fcSwitchModel: 'X7-8',
+    }));
+    expect(result.ethernetBom!.spineSwitches).toBe(2);
+    expect(result.ethernetBom!.networkRacks).toBe(1);
+    expect(result.fcBom!.fabricASwitches + result.fcBom!.fabricBSwitches).toBe(2);
+    expect(result.networkRacks).toBe(2);
+    expect(result.violations.some(v => v.code === 'RACK_CAPACITY_EXCEEDED')).toBe(false);
+  });
+
+  it('FC disabled: networkRacks equals the topology BOM networkRacks', () => {
+    const eth = calculateConvergedBOM(makeConvergedInput({ hbaPortsPerServer: 0 }));
+    expect(eth.networkRacks).toBe(eth.ethernetBom!.networkRacks);
+    expect(eth.networkRacks).toBe(1);
+    const tt = calculateConvergedBOM(makeConvergedInput({ hbaPortsPerServer: 0, topology: 'three-tier' }));
+    expect(tt.networkRacks).toBe(tt.threeTierBom!.networkRacks);
+  });
+});

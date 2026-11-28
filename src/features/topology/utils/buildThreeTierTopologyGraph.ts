@@ -140,7 +140,7 @@ export function buildThreeTierTopologyGraph(bom: ThreeTierBOM): TopologyGraphRes
         data: {
           model: 'S3248T-ON',
           role: 'oob' as const,
-          usedPorts: serversInRack + 2,
+          usedPorts: serversInRack * bom.input.portsPerServerBackend + 2,
           totalPorts: oobSpec.downlinkPorts,
           rackIndex: ri,
         },

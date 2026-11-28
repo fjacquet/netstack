@@ -62,7 +62,7 @@ export function buildThreeTierRackDevices(bom: ThreeTierBOM, rackIndex: number):
       label: 'OOB Management',
       uSlot: oobSlot,
       uHeight: 1,
-      usedPorts: serverCount + 2,
+      usedPorts: serverCount * bom.input.portsPerServerBackend + 2,
       totalPorts: oobSpec.downlinkPorts,
     },
     {

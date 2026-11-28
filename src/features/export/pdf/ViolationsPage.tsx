@@ -42,12 +42,16 @@ interface ViolationsPageProps {
 
 function violationTitle(v: ConstraintViolation): string {
   switch (v.code) {
+    case 'LEAF_PORT_SATURATION':
+      return 'Leaf Port Saturation'
     case 'OOB_PORT_SATURATION':
       return 'OOB Port Saturation'
     case 'SPINE_CAPACITY_EXCEEDED':
       return 'Spine Capacity Exceeded'
     case 'DAC_DISTANCE_ADVISORY':
       return 'DAC Distance Advisory'
+    case 'RACK_CAPACITY_EXCEEDED':
+      return 'Rack Capacity Exceeded'
     default:
       return 'Constraint Violation'
   }
@@ -55,12 +59,16 @@ function violationTitle(v: ConstraintViolation): string {
 
 function violationBody(v: ConstraintViolation): string {
   switch (v.code) {
+    case 'LEAF_PORT_SATURATION':
+      return `${v.required} server-facing ports required per leaf switch but only ${v.available} downlink ports available. Use a larger leaf model or reduce servers per rack.`
     case 'OOB_PORT_SATURATION':
       return `${v.required} ports required but only ${v.available} available on one S3248T-ON. Add a second OOB switch or reduce servers per rack.`
     case 'SPINE_CAPACITY_EXCEEDED':
       return `${v.leafCount} leaf switches exceed the ${v.maxLeafs}-port capacity of the spine tier. Scale out spine switches or segment into multiple pods.`
     case 'DAC_DISTANCE_ADVISORY':
       return `DAC Distance Advisory: computed run ${v.computedDistanceM.toFixed(1)}m exceeds ${v.dacLimitM}m limit. Consider AOC or fiber.`
+    case 'RACK_CAPACITY_EXCEEDED':
+      return `Rack ${v.rackNumber} uses ${v.usedU}U of ${v.totalU}U capacity. Reduce servers per rack or use a taller rack.`
     default:
       return ''
   }

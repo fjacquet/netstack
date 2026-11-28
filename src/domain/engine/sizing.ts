@@ -62,9 +62,9 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   );
 
   // ─── OOB Switches (SIZE-05) ───────────────────────────────────────────────
-  // Each rack needs: maxServersPerRack + 2 management ports (2 ToR leaf switches)
+  // Each rack needs: maxServersPerRack * portsPerServerBackend + 2 management ports (2 ToR leaf switches)
   // Using worst-case rack to ensure every rack's OOB needs are met.
-  const oobPortsRequired = maxServersPerRack + 2;
+  const oobPortsRequired = maxServersPerRack * input.portsPerServerBackend + 2;
   const oobSwitchesPerRack = Math.ceil(oobPortsRequired / OOB.downlinkPorts);
   const oobSwitches = racks * oobSwitchesPerRack;
 
@@ -102,21 +102,20 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const vltCables = racks * 2;
 
   // ─── Oversubscription Ratio ───────────────────────────────────────────────
-  // (maxServersPerRack × server link speed) / (effectiveUplinks × leaf uplink speed)
-  // Uses worst-case rack and effective (user-configured, model-clamped) uplink count.
-  // effectiveUplinks = min(activeUplinksPerLeaf, LEAF.uplinkPorts) — UPLN-02
-  const uplinkBandwidth = effectiveUplinks * (LEAF.uplinkSpeedGbE ?? 0);
+  // (per-leaf frontend ports × server link speed) / (linksPerLeaf × leaf uplink speed)
+  // Frontend cables split across the redundant leaf pair, so one leaf carries ceil(servers × ports / 2).
+  // Uses worst-case rack and the uplinks actually cabled per leaf (one per spine, capped by effectiveUplinks).
+  const leafDownlinkPortsRequired = Math.ceil((maxServersPerRack * input.portsPerServerFrontend) / 2);
+  const uplinkBandwidth = linksPerLeaf * (LEAF.uplinkSpeedGbE ?? 0);
   const oversubscriptionRatio =
     uplinkBandwidth > 0
-      ? (maxServersPerRack * LEAF.downlinkSpeedGbE) / uplinkBandwidth
+      ? (leafDownlinkPortsRequired * LEAF.downlinkSpeedGbE) / uplinkBandwidth
       : 0;
 
   // ─── Switch Overhead U-height (POS-04) ───────────────────────────────────
   // All positioning modes keep leaves inside the server rack (rack-level positioning).
   // OOB (U1) + Leaf B + Leaf A = 3U regardless of ToR/MoR/BoR.
-  function switchOverheadU(_positioning: SizingInput['switchPositioning']): number {
-    return 3;
-  }
+  const SWITCH_OVERHEAD_U = 3;
 
   // ─── Constraint Violations ───────────────────────────────────────────────
   const violations: ConstraintViolation[] = [];
@@ -127,6 +126,15 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
       code: 'SPINE_CAPACITY_EXCEEDED',
       leafCount: leafSwitches,
       maxLeafs: SPINE.downlinkPorts,
+    });
+  }
+
+  // LEAF_PORT_SATURATION: servers x frontend ports split across the redundant pair exceed one leaf's downlinks
+  if (leafDownlinkPortsRequired > LEAF.downlinkPorts) {
+    violations.push({
+      code: 'LEAF_PORT_SATURATION',
+      required: leafDownlinkPortsRequired,
+      available: LEAF.downlinkPorts,
     });
   }
 
@@ -170,7 +178,7 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const recommendedCableLengthM = serverLeafSkuM; // backward compat: use server-leaf as primary recommendation
 
   // RACK_CAPACITY_EXCEEDED: total device U-height exceeds rack physical size
-  const overheadU = switchOverheadU(input.switchPositioning);
+  const overheadU = SWITCH_OVERHEAD_U;
   const uHeightInt = parseInt(input.serverUHeight, 10);
   for (let i = 0; i < input.racks.length; i++) {
     const usedU = overheadU + input.racks[i].serverCount * uHeightInt;

@@ -114,6 +114,7 @@ const convergedBomWithFC: ConvergedBOM = {
   threeTierBom: null,
   fcBom: mockFCBom,
   violations: [],
+  networkRacks: 1,
   input: mockConvergedInput,
 }
 
@@ -123,6 +124,7 @@ const convergedBomNoFC: ConvergedBOM = {
   threeTierBom: null,
   fcBom: null,
   violations: [],
+  networkRacks: 1,
   input: { ...mockConvergedInput, hbaPortsPerServer: 0 },
 }
 
@@ -196,5 +198,40 @@ describe('downloadConvergedBomCsv', () => {
     expect(anchor.download).toBe('netstack-converged-bom.csv')
 
     mockCreateElement.mockRestore()
+  })
+})
+
+describe('buildConvergedCsvString - converged-only violations', () => {
+  it('adds a Note row for a rack violation only present in bom.violations', () => {
+    const csv = buildConvergedCsvString({
+      ...convergedBomWithFC,
+      violations: [{ code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 46, totalU: 42 }],
+    })
+    expect(csv).toContain('Rack Capacity Exceeded: rack 1 uses 46U of 42U')
+  })
+
+  it('does not duplicate a rack violation already in a child BOM', () => {
+    const v = { code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 46, totalU: 42 }
+    const csv = buildConvergedCsvString({
+      ...convergedBomNoFC,
+      ethernetBom: { ...mockEthernetBom, violations: [v] },
+      violations: [v],
+    })
+    expect(csv.split('Rack Capacity Exceeded').length - 1).toBe(1)
+  })
+})
+
+describe('buildConvergedCsvString - superseded child rack violation', () => {
+  it('shows only the FC-inclusive rack 1 line, not the child 48U one', () => {
+    const csv = buildConvergedCsvString({
+      ...convergedBomWithFC,
+      ethernetBom: {
+        ...mockEthernetBom,
+        violations: [{ code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 48, totalU: 42 }],
+      },
+      violations: [{ code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 50, totalU: 42 }],
+    })
+    expect(csv).toContain('rack 1 uses 50U of 42U')
+    expect(csv).not.toContain('48U')
   })
 })

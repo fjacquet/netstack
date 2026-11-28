@@ -12,6 +12,7 @@ import { FCViolationsPage } from './FCViolationsPage'
 import { ThreeTierInputsPage } from './ThreeTierInputsPage'
 import { ThreeTierBOMPage } from './ThreeTierBOMPage'
 import { ThreeTierViolationsPage } from './ThreeTierViolationsPage'
+import { convergedOnlyViolations, withoutSuperseded } from '../convergedViolations'
 
 // Uses built-in Helvetica / Helvetica-Bold — no Font.register needed
 
@@ -37,6 +38,10 @@ export function ConvergedNetStackDocument({
     timeZoneName: 'short',
   })
 
+  const convergedOnly = convergedOnlyViolations(bom)
+  const ethV = bom.ethernetBom ? withoutSuperseded(bom.ethernetBom.violations, bom) : []
+  const triV = bom.threeTierBom ? withoutSuperseded(bom.threeTierBom.violations, bom) : []
+
   return (
     <Document
       title="NetStack -- Converged Sizing Report"
@@ -52,8 +57,8 @@ export function ConvergedNetStackDocument({
           <InputsPage input={bom.ethernetBom.input} />
           <BOMPage bom={bom.ethernetBom} />
           <TopologyPage topoDiagramPng={topoDiagramPng} />
-          {bom.ethernetBom.violations.length > 0 && (
-            <ViolationsPage violations={bom.ethernetBom.violations} />
+          {ethV.length > 0 && (
+            <ViolationsPage violations={ethV} />
           )}
         </>
       )}
@@ -64,8 +69,8 @@ export function ConvergedNetStackDocument({
           <ThreeTierInputsPage input={bom.threeTierBom.input} />
           <ThreeTierBOMPage bom={bom.threeTierBom} />
           <TopologyPage topoDiagramPng={topoDiagramPng} />
-          {bom.threeTierBom.violations.length > 0 && (
-            <ThreeTierViolationsPage violations={bom.threeTierBom.violations} />
+          {triV.length > 0 && (
+            <ThreeTierViolationsPage violations={triV} />
           )}
         </>
       )}
@@ -81,6 +86,9 @@ export function ConvergedNetStackDocument({
           )}
         </>
       )}
+
+      {/* Converged-only alerts (e.g. rack capacity including FC switches) */}
+      {convergedOnly.length > 0 && <ViolationsPage violations={convergedOnly} />}
     </Document>
   )
 }

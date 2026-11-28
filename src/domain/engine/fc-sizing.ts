@@ -112,10 +112,11 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
 
   // ─── Step 2: Per-fabric port demand ────────────────────────────────────────
   //
-  // Dual-fabric splits HBA ports evenly using floor() — conservative for odd HBA counts.
+  // Dual-fabric splits HBA ports across A/B using ceil() so an odd port is never dropped.
+  // Fabric B mirrors fabric A (dual-fabric invariant), so sizing is conservative for odd counts.
   // Example: hbaPortsPerServer=2 → 1 port per fabric per server (standard deployment).
-  // Example: hbaPortsPerServer=3 → floor(3/2)=1 port per fabric (odd port is unassigned).
-  const hostPortsPerFabric = totalServers * Math.floor(input.hbaPortsPerServer / 2);
+  // Example: hbaPortsPerServer=3 → ceil(3/2)=2 ports per fabric per server.
+  const hostPortsPerFabric = totalServers * Math.ceil(input.hbaPortsPerServer / 2);
 
   // Storage target ports split across both fabrics (ceil to avoid underprovisioning).
   const storagePortsPerFabric = Math.ceil(
@@ -127,7 +128,7 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
   // Pass 1: Check if a single switch can handle total demand WITHOUT ISL reservation.
   // Single-switch fabrics have no inter-switch links — no ISL ports needed.
   const totalDemand = hostPortsPerFabric + storagePortsPerFabric;
-  const { effectivePorts: fullEffectivePorts, podLicensesRequired: podLicensesPerSwitch } =
+  const { effectivePorts: fullEffectivePorts, podLicensesRequired: singleSwitchPodLicenses } =
     computeEffectivePorts(totalDemand, SW.basePorts, SW.totalPorts, SW.podLicenseUnit);
 
   const isSingleSwitch = totalDemand <= fullEffectivePorts;
@@ -142,6 +143,18 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
     const devicePortsPerSwitch = Math.max(1, fullEffectivePorts - effectiveIslPerSwitchPass2);
     fabricSwitchCount = Math.max(1, Math.ceil(totalDemand / devicePortsPerSwitch));
   }
+
+  // Licenses follow what each switch actually carries: its device share plus ISL ports.
+  // Single-switch fabrics have no ISLs, so the pass-1 value stands.
+  const podLicensesPerSwitch = isSingleSwitch
+    ? singleSwitchPodLicenses
+    : computeEffectivePorts(
+        Math.ceil(totalDemand / fabricSwitchCount) +
+          Math.min(input.islPortsPerSwitch, SW.maxIslPorts),
+        SW.basePorts,
+        SW.totalPorts,
+        SW.podLicenseUnit,
+      ).podLicensesRequired;
 
   // Total POD licenses: per-switch count × switches in both fabrics
   const podLicensesRequired = podLicensesPerSwitch * fabricSwitchCount * 2;
@@ -187,10 +200,13 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
     });
   }
 
-  // FC_PORT_SATURATION: demand exceeds the switch model's total port capacity.
-  // Uses fullEffectivePorts (no ISL reservation) — ISL ports don't apply to saturation check
-  // because this violation fires when the model is fundamentally too small regardless of ISL config.
-  if (totalDemand > fullEffectivePorts) {
+  // Unreachable with the current catalog (maxIslPorts < ports); guards future/overridden entries.
+  // FC_PORT_SATURATION: scale-out cannot help — after ISL reservation no device ports remain
+  // on a switch of this model. Plain demand > one switch's ports is handled by adding switches.
+  if (
+    fabricSwitchCount > 1 &&
+    fullEffectivePorts <= Math.min(input.islPortsPerSwitch, SW.maxIslPorts)
+  ) {
     violations.push({
       code: 'FC_PORT_SATURATION',
       requiredPorts: totalDemand,
@@ -198,12 +214,13 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
     });
   }
 
-  // FC_ISL_UNDERPROVISIONED: user provisioned fewer ISL ports than the fan-in formula requires.
-  // Only fires for multi-switch fabrics — single-switch fabrics have no ISLs by design.
-  if (fabricSwitchCount > 1 && effectiveIslPerSwitch < islCount) {
+  // FC_ISL_UNDERPROVISIONED: fabric-total ISLs supplied (each ISL uses a port on two switches)
+  // is below what the fan-in formula requires. Single-switch fabrics have no ISLs by design.
+  const islsSupplied = Math.floor((effectiveIslPerSwitch * fabricSwitchCount) / 2);
+  if (fabricSwitchCount > 1 && islsSupplied < islCount) {
     violations.push({
       code: 'FC_ISL_UNDERPROVISIONED',
-      islsAvailable: effectiveIslPerSwitch,
+      islsAvailable: islsSupplied,
       islsRequired: islCount,
     });
   }

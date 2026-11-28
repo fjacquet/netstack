@@ -2,6 +2,7 @@ import type { ConvergedBOM } from '@/domain/schemas/converged-bom'
 import { wrapCsvValue, buildCsvRows } from './exportCsv'
 import { buildFCCsvRows } from './exportFCCsv'
 import { buildThreeTierCsvRows } from './exportThreeTierCsv'
+import { convergedOnlyViolations, withoutSuperseded } from './convergedViolations'
 
 /**
  * Builds a single CSV string combining Ethernet and FC BOM sections.
@@ -24,9 +25,15 @@ export function buildConvergedCsvString(bom: ConvergedBOM): string {
   // Network rows: use three-tier rows when topology='three-tier', otherwise Ethernet rows
   // Guard: when topology='three-tier', ethernetBom is null -- use threeTierBom instead
   const networkRows = bom.threeTierBom
-    ? buildThreeTierCsvRows(bom.threeTierBom)
+    ? buildThreeTierCsvRows({
+        ...bom.threeTierBom,
+        violations: withoutSuperseded(bom.threeTierBom.violations, bom),
+      })
     : bom.ethernetBom
-      ? buildCsvRows(bom.ethernetBom)
+      ? buildCsvRows({
+          ...bom.ethernetBom,
+          violations: withoutSuperseded(bom.ethernetBom.violations, bom),
+        })
       : []
 
   const sectionLabel = bom.threeTierBom ? 'Three-Tier' : 'Ethernet'
@@ -49,6 +56,15 @@ export function buildConvergedCsvString(bom: ConvergedBOM): string {
       (row) => row.map(wrapCsvValue).join(',')
     )
     allRows.push(...fcRows)
+  }
+
+  for (const v of convergedOnlyViolations(bom)) {
+    allRows.push(
+      [
+        'Note', '', 'Rack', '', '', '',
+        `Rack Capacity Exceeded: rack ${v.rackNumber} uses ${v.usedU}U of ${v.totalU}U`,
+      ].map(wrapCsvValue).join(','),
+    )
   }
 
   return BOM_CHAR + '\r\n' + [header, ...allRows].join('\r\n')

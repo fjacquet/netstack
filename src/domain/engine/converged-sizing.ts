@@ -16,6 +16,8 @@
 import { calculateBOM } from './sizing';
 import { calculateThreeTierBOM } from './three-tier-sizing';
 import { calculateFCBOM } from './fc-sizing';
+import { FC_SWITCH_CATALOG } from '../catalog/brocade';
+import { SWITCH_CATALOG } from '../catalog/hardware';
 import type { SizingInput } from '../schemas/input';
 import type { ThreeTierSizingInput } from '../schemas/three-tier-input';
 import type { FCSizingInput } from '../schemas/fc-input';
@@ -23,6 +25,7 @@ import type { ConvergedSizingInput } from '../schemas/converged-input';
 import type { ConvergedBOM } from '../schemas/converged-bom';
 import type { NetworkBOM } from '../schemas/bom';
 import type { ThreeTierBOM } from '../schemas/three-tier-bom';
+import type { SwitchSpec } from '../catalog/types';
 
 /**
  * Extract SizingInput from ConvergedSizingInput.
@@ -147,12 +150,40 @@ export function calculateConvergedBOM(input: ConvergedSizingInput): ConvergedBOM
     ...(fcBom?.violations ?? []),
   ];
 
+  // ── FC switch placement (user decision) ────────────────────────────────────
+  // 1 rack: FC switches sit in the server rack. 2+ racks: they go in network racks.
+  const rackSizeU = parseInt(input.rackSize, 10);
+  const fcU = fcBom
+    ? (fcBom.fabricASwitches + fcBom.fabricBSwitches) * FC_SWITCH_CATALOG[input.fcSwitchModel].uHeight
+    : 0;
+  const topologyDeviceU = threeTierBom
+    ? threeTierBom.aggregationSwitches + threeTierBom.coreSwitches + threeTierBom.borderLeafSwitches
+    : ethernetBom!.spineSwitches + ethernetBom!.borderLeafSwitches;
+
+  let networkRacks = threeTierBom ? threeTierBom.networkRacks : ethernetBom!.networkRacks;
+  if (fcU > 0 && input.racks.length === 1) {
+    // Same per-rack overhead as the child engines (ADR-0014 leaf-spine 3U; three-tier OOB + 2 access)
+    const access: SwitchSpec = SWITCH_CATALOG[input.accessModel];
+    const overheadU = threeTierBom ? 1 + 2 * (access.uHeight ?? 1) : 3;
+    const usedU = overheadU + input.racks[0].serverCount * parseInt(input.serverUHeight, 10) + fcU;
+    if (usedU > rackSizeU) {
+      // Replace the child engine's rack-1 entry (which lacks FC U) rather than duplicating it
+      const idx = violations.findIndex((v) => v.code === 'RACK_CAPACITY_EXCEEDED' && v.rackNumber === 1);
+      const replacement = { code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU, totalU: rackSizeU };
+      if (idx >= 0) violations[idx] = replacement;
+      else violations.push(replacement);
+    }
+  } else if (fcU > 0) {
+    networkRacks = Math.ceil((topologyDeviceU + fcU) / rackSizeU);
+  }
+
   return {
     topology,
     ethernetBom,
     threeTierBom,
     fcBom,
     violations,
+    networkRacks,
     input,
   };
 }

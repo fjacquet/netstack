@@ -238,6 +238,15 @@ describe('buildThreeTierCsvRows', () => {
     expect(joined).toContain('OOB Port Saturation')
   })
 
+  it('includes violation note for ACCESS_PORT_SATURATION', () => {
+    const bomWithViolation: ThreeTierBOM = {
+      ...mockThreeTierBom,
+      violations: [{ code: 'ACCESS_PORT_SATURATION', required: 20, available: 12 }],
+    }
+    const joined = buildThreeTierCsvRows(bomWithViolation).join('\n')
+    expect(joined).toContain('Access Port Saturation')
+  })
+
   it('includes violation note for DAC_DISTANCE_ADVISORY', () => {
     const bomWithViolation: ThreeTierBOM = {
       ...mockThreeTierBom,

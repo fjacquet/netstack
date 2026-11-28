@@ -142,3 +142,13 @@ describe('buildCsvString', () => {
     expect(csv).toContain('Cable,VLT Interconnect')
   })
 })
+
+describe('buildCsvRows - rack capacity violation', () => {
+  it('includes a Note row with rack number and U values', () => {
+    const rows = buildCsvRows({
+      ...mockBom,
+      violations: [{ code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 46, totalU: 42 }],
+    })
+    expect(rows.join('\n')).toContain('Rack Capacity Exceeded: rack 1 uses 46U of 42U')
+  })
+})

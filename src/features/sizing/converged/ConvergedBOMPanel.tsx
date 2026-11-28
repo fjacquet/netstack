@@ -74,8 +74,32 @@ function getProgressColor(pct: number): string {
 
 // ── Violation rendering (handles both Ethernet and FC violations) ─────────────
 
-function EthernetViolationAlert({ v }: { v: ConstraintViolation }) {
+function EthernetViolationAlert({ v }: { v: ConstraintViolation | ThreeTierConstraintViolation }) {
   const { t } = useTranslation()
+
+  if (v.code === 'LEAF_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationLeafPortTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationLeafPortBody', { required: v.required, available: v.available })}
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
+  if (v.code === 'ACCESS_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationLeafPortTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationLeafPortBody', { required: v.required, available: v.available })}
+        </AlertDescription>
+      </Alert>
+    )
+  }
 
   if (v.code === 'OOB_PORT_SATURATION') {
     return (
@@ -196,7 +220,7 @@ function CombinedViolationAlert({ v }: { v: AnyViolation }) {
   }
   // Three-tier violations share some codes with Ethernet (OOB_PORT_SATURATION, etc.)
   // Render them using the Ethernet alert renderer for now (same shape for shared codes)
-  return <EthernetViolationAlert v={v as ConstraintViolation} />
+  return <EthernetViolationAlert v={v as ConstraintViolation | ThreeTierConstraintViolation} />
 }
 
 /** Generate a unique key for a violation */
@@ -240,7 +264,8 @@ export function ConvergedBOMPanel() {
   const closMaxServersPerRack = ethBom && ethBom.input.racks.length > 0
     ? Math.max(...ethBom.input.racks.map(r => r.serverCount))
     : 0
-  const closLeafUsed = closMaxServersPerRack
+  // Same per-switch load as the engine's LEAF_PORT_SATURATION check (dual-homed pair)
+  const closLeafUsed = Math.ceil((closMaxServersPerRack * (ethBom?.input.portsPerServerFrontend ?? 1)) / 2)
   const closLeafAvailable = ethBom ? SWITCH_CATALOG[ethBom.input.leafModel].downlinkPorts : 0
   const closLeafPct = closLeafAvailable > 0 ? Math.round((closLeafUsed / closLeafAvailable) * 100) : 0
 
@@ -248,7 +273,7 @@ export function ConvergedBOMPanel() {
   const closSpineAvailable = SWITCH_CATALOG['S5232F-ON'].downlinkPorts
   const closSpinePct = Math.round((closSpineUsed / closSpineAvailable) * 100)
 
-  const closOobUsed = closMaxServersPerRack + 2
+  const closOobUsed = closMaxServersPerRack * (ethBom?.input.portsPerServerBackend ?? 1) + 2
   const closOobAvailable = SWITCH_CATALOG['S3248T-ON'].downlinkPorts
   const closOobPct = Math.round((closOobUsed / closOobAvailable) * 100)
 
@@ -446,7 +471,7 @@ export function ConvergedBOMPanel() {
                   <span className="text-muted-foreground">{t('sizing.rackCount')}</span>
                   <span className="font-semibold">{ttBom.racks}</span>
                   <span className="text-muted-foreground">{t('threeTier.networkRacks')}</span>
-                  <span className="font-semibold">{ttBom.networkRacks}</span>
+                  <span className="font-semibold">{bom.networkRacks}</span>
                   <span className="text-muted-foreground">{t('sizing.switchPositioning')}</span>
                   <span className="font-semibold">{ttBom.switchPositioning}</span>
                 </div>

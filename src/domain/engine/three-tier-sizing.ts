@@ -72,7 +72,7 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
 
   // --- Effective aggregation downlinks ---
   // Downlinks available after reserving uplink ports
-  const effectiveAggrDownlinks = (AGGR.uplinkPorts > 0 ? AGGR.downlinkPorts : AGGR.downlinkPorts) - effectiveUplinksPerAggr;
+  const effectiveAggrDownlinks = AGGR.downlinkPorts - effectiveUplinksPerAggr;
 
   // --- TENG-03: Aggregation Switches ---
   // ceil(totalAccessUplinks / effectiveAggrDownlinks), min 2 for redundancy
@@ -90,7 +90,7 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
     : 2;
 
   // --- OOB Switches ---
-  const oobPortsRequired = maxServersPerRack + 2;
+  const oobPortsRequired = maxServersPerRack * input.portsPerServerBackend + 2;
   const oobSwitchesPerRack = Math.ceil(oobPortsRequired / OOB.downlinkPorts);
   const oobSwitches = racks * oobSwitchesPerRack;
 
@@ -112,14 +112,16 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
   // --- TENG-05: Oversubscription Ratios ---
   // Access uplink speed: use uplinkSpeedGbE if available, else downlinkSpeedGbE (symmetric)
   const accessUplinkSpeed = ACCESS.uplinkSpeedGbE ?? ACCESS.downlinkSpeedGbE;
-  const accessDownlinkBandwidth = maxServersPerRack * ACCESS.downlinkSpeedGbE;
+  // Frontend cables split across the redundant access pair: one switch carries ceil(servers x ports / 2)
+  const accessDownlinkPortsRequired = Math.ceil((maxServersPerRack * input.portsPerServerFrontend) / 2);
+  const accessDownlinkBandwidth = accessDownlinkPortsRequired * ACCESS.downlinkSpeedGbE;
   const accessUplinkBandwidth = effectiveUplinksPerAccess * accessUplinkSpeed;
   const accessToAggrOversubscription = accessUplinkBandwidth > 0
     ? accessDownlinkBandwidth / accessUplinkBandwidth
     : 0;
 
-  // Aggregation oversubscription: downlink bandwidth vs uplink bandwidth
-  const aggrDownlinkBandwidth = effectiveAggrDownlinks * AGGR.downlinkSpeedGbE;
+  // Aggregation oversubscription: cabled access-uplink load per aggr switch vs its uplink bandwidth
+  const aggrDownlinkBandwidth = (totalAccessUplinks / aggregationSwitches) * accessUplinkSpeed;
   const aggrUplinkBandwidth = effectiveUplinksPerAggr * (AGGR.uplinkSpeedGbE ?? AGGR.downlinkSpeedGbE);
   const aggrToCoreOversubscription = aggrUplinkBandwidth > 0
     ? aggrDownlinkBandwidth / aggrUplinkBandwidth
@@ -127,12 +129,13 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
 
   // --- Transceivers (fiber only -- 2 per cable link) ---
   const isFiber = input.cableType === 'fiber';
-  // SFP28 for 25G server-access links
-  const sfp28Count = isFiber && ACCESS.downlinkSpeedGbE === 25 ? 2 * serverAccessCables : 0;
-  // QSFP28 for 100G access-aggr links
-  const qsfp28Count = isFiber && accessUplinkSpeed === 100 ? 2 * accessAggrCables : 0;
-  // QSFP56-DD for 400G aggr-core links
+  // Each tier's optic follows its link speed: 25G -> SFP28, 100G -> QSFP28, 400G -> QSFP56-DD
   const aggrCoreSpeed = AGGR.uplinkSpeedGbE ?? AGGR.downlinkSpeedGbE;
+  const sfp28Count = isFiber && ACCESS.downlinkSpeedGbE === 25 ? 2 * serverAccessCables : 0;
+  const qsfp28Count =
+    (isFiber && ACCESS.downlinkSpeedGbE === 100 ? 2 * serverAccessCables : 0) +
+    (isFiber && accessUplinkSpeed === 100 ? 2 * accessAggrCables : 0) +
+    (isFiber && aggrCoreSpeed === 100 ? 2 * aggrCoreCables : 0);
   const qsfp56ddCount = isFiber && aggrCoreSpeed === 400 ? 2 * aggrCoreCables : 0;
 
   // --- Cable Schedule (Phase 26, CABLE-03) ---
@@ -166,6 +169,18 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
       code: 'CORE_CAPACITY_EXCEEDED',
       aggrUplinks: totalAggrUplinks,
       coreDownlinks: totalCoreDownlinks,
+    });
+  }
+
+  // ACCESS_PORT_SATURATION: servers x frontend ports split across the redundant pair exceed one access switch's downlinks
+  // Symmetric models (uplinkPorts=0) share ports between uplinks and downlinks
+  const accessDownlinksAvailable =
+    ACCESS.uplinkPorts === 0 ? ACCESS.downlinkPorts - effectiveUplinksPerAccess : ACCESS.downlinkPorts;
+  if (accessDownlinkPortsRequired > accessDownlinksAvailable) {
+    violations.push({
+      code: 'ACCESS_PORT_SATURATION',
+      required: accessDownlinkPortsRequired,
+      available: accessDownlinksAvailable,
     });
   }
 

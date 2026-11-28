@@ -313,6 +313,18 @@ describe('BOMPanel', () => {
       expect(screen.getByText('bom.violationOobTitle')).toBeInTheDocument()
     })
 
+    it('renders Alert with leaf port title when violations include LEAF_PORT_SATURATION', () => {
+      const bom = makeBom({
+        violations: [{ code: 'LEAF_PORT_SATURATION', required: 20, available: 12 }],
+      })
+      mockStore({ bom, threeTierBom: null, violations: bom.violations })
+
+      render(<BOMPanel />, { wrapper: Wrapper })
+
+      expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
+      expect(screen.getByText('bom.violationLeafPortTitle')).toBeInTheDocument()
+    })
+
     it('renders no Alert elements when violations is empty', () => {
       const bom = makeBom({ violations: [] })
       mockStore({ bom, threeTierBom: null, violations: [] })

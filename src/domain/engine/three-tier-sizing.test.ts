@@ -154,32 +154,37 @@ describe('TENG-04: Core switches = ceil(totalAggrUplinks / effectiveCoreDownlink
 // TENG-05: Oversubscription per boundary
 // ---------------------------------------------------------------------------
 describe('TENG-05: Oversubscription ratios', () => {
-  it('S5248F-ON access (25G down, 100G up), 16 servers/rack, 4 uplinks: access-to-aggr = 1.0', () => {
+  it('S5248F-ON access (25G down, 100G up), 16 servers/rack, 4 uplinks: access-to-aggr = 0.5', () => {
     const result = calculateThreeTierBOM(makeInput({
       accessModel: 'S5248F-ON',
       activeUplinksPerAccess: 4,
     }));
-    // (16 * 25) / (4 * 100) = 400 / 400 = 1.0
-    expect(result.accessToAggrOversubscription).toBe(1.0);
+    // (ceil(16/2) * 25) / (4 * 100) = 200 / 400 = 0.5
+    expect(result.accessToAggrOversubscription).toBe(0.5);
   });
 
-  it('Z9264F-ON access (100G down, 100G up), 16 servers/rack, 4 uplinks: access-to-aggr = 4.0', () => {
+  it('Z9264F-ON access (100G down, 100G up), 16 servers/rack, 4 uplinks: access-to-aggr = 2.0', () => {
     const result = calculateThreeTierBOM(makeInput({
       accessModel: 'Z9264F-ON',
       activeUplinksPerAccess: 4,
     }));
-    // (16 * 100) / (4 * 100) = 1600 / 400 = 4.0
-    expect(result.accessToAggrOversubscription).toBe(4.0);
+    // (8 * 100) / (4 * 100) = 800 / 400 = 2.0
+    expect(result.accessToAggrOversubscription).toBe(2.0);
   });
 
-  it('aggr-to-core oversubscription is computed (non-zero)', () => {
+  it('access-to-aggr uses per-switch frontend load (portsPerServerFrontend: 4)', () => {
+    // 16 servers x 4 ports / 2 switches = 32 ports per access switch x 25G = 800G
+    // S5248F-ON: 4 uplinks x 100G = 400G -> ratio 2.0
+    const result = calculateThreeTierBOM(makeInput({ portsPerServerFrontend: 4, activeUplinksPerAccess: 4 }));
+    expect(result.accessToAggrOversubscription).toBe(2);
+  });
+
+  it('aggr-to-core oversubscription uses cabled load, not port capacity', () => {
+    // 3 racks x 2 = 6 access switches x 4 uplinks = 24 access uplinks
+    // aggregation = max(2, ceil(24 / 60)) = 2 -> 12 cabled uplinks x 100G = 1200G per aggr
+    // Z9264F-ON uplinks: 4 x 100G = 400G -> 1200 / 400 = 3
     const result = calculateThreeTierBOM(makeInput());
-    // Z9264F-ON aggr: 60 eff downlinks, 4 uplinks, same speed (100G)
-    // (60 * 100) / (4 * 100) = 15.0
-    // Wait -- all ports are 100G for Z9264F-ON
-    // aggrToCoreOversubscription = effectiveAggrDownlinks / effectiveUplinksPerAggr
-    // = 60 / 4 = 15.0 (since same speed cancels out)
-    expect(result.aggrToCoreOversubscription).toBe(15);
+    expect(result.aggrToCoreOversubscription).toBe(3);
   });
 
   it('both oversubscription ratios are present in BOM', () => {
@@ -277,8 +282,9 @@ describe('Transceivers', () => {
       accessModel: 'S5248F-ON',
     }));
     // accessAggrCables = 6 * 4 = 24
-    // S5248F-ON uplink speed is 100G -> qsfp28Count = 2 * 24 = 48
-    expect(result.qsfp28Count).toBe(48);
+    // S5248F-ON uplink speed is 100G -> 2 * 24 = 48
+    // Z9264F-ON aggr uplinks are 100G too: aggrCoreCables = 2 * 4 = 8 -> 2 * 8 = 16
+    expect(result.qsfp28Count).toBe(64);
   });
 
   it('fiber cables produce QSFP56-DD transceivers for 400G aggr-core links', () => {
@@ -381,7 +387,7 @@ describe('Constraint violations', () => {
     expect(v.length).toBe(0);
   });
 
-  it('OOB_PORT_SATURATION when maxServersPerRack + 2 > 48', () => {
+  it('OOB_PORT_SATURATION when maxServersPerRack * backend ports + 2 > 48', () => {
     const result = calculateThreeTierBOM(makeInput({
       racks: [{ serverCount: 48 }],
     }));
@@ -389,6 +395,51 @@ describe('Constraint violations', () => {
     const v = result.violations.filter(v => v.code === 'OOB_PORT_SATURATION');
     expect(v.length).toBe(1);
     expect(v[0].code).toBe('OOB_PORT_SATURATION');
+  });
+
+  it('backend ports count toward OOB: 48 servers x 2 backend + 2 = 98 -> 3 switches, saturation', () => {
+    const result = calculateThreeTierBOM(makeInput({
+      racks: [{ serverCount: 48 }],
+      portsPerServerBackend: 2,
+    }));
+    expect(result.oobSwitches).toBe(3);
+    expect(result.violations.find(v => v.code === 'OOB_PORT_SATURATION')).toEqual({
+      code: 'OOB_PORT_SATURATION', required: 98, available: 48,
+    });
+  });
+
+  it('backend 0: 1 OOB switch per rack, no saturation (2 required)', () => {
+    const result = calculateThreeTierBOM(makeInput({ racks: [{ serverCount: 48 }], portsPerServerBackend: 0 }));
+    expect(result.oobSwitches).toBe(1);
+    expect(result.violations.find(v => v.code === 'OOB_PORT_SATURATION')).toBeUndefined();
+  });
+
+  it('24 servers x 2 backend + 2 = 50 -> 2 OOB switches, saturation 50/48', () => {
+    const result = calculateThreeTierBOM(makeInput({ racks: [{ serverCount: 24 }], portsPerServerBackend: 2 }));
+    expect(result.oobSwitches).toBe(2);
+    expect(result.violations.find(v => v.code === 'OOB_PORT_SATURATION')).toEqual({
+      code: 'OOB_PORT_SATURATION', required: 50, available: 48,
+    });
+  });
+
+  it('ACCESS_PORT_SATURATION when servers x frontend ports / 2 exceeds access downlinks', () => {
+    const base = { racks: [{ serverCount: 20 }], portsPerServerFrontend: 2, cableType: 'fiber' as const };
+    const v = calculateThreeTierBOM(makeInput({ ...base, accessModel: 'S5212F-ON' })).violations.find(x => x.code === 'ACCESS_PORT_SATURATION');
+    expect(v).toEqual({ code: 'ACCESS_PORT_SATURATION', required: 20, available: 12 });
+    const ok = calculateThreeTierBOM(makeInput({ ...base, accessModel: 'S5248F-ON' })).violations.find(x => x.code === 'ACCESS_PORT_SATURATION');
+    expect(ok).toBeUndefined();
+  });
+
+  it('ACCESS_PORT_SATURATION on symmetric access model reserves uplink ports from downlinks', () => {
+    // Z9264F-ON: 64 shared ports, 4 uplinks -> 60 available; 62 servers x 2 / 2 = 62 required
+    const v = calculateThreeTierBOM(makeInput({
+      racks: [{ serverCount: 62 }],
+      portsPerServerFrontend: 2,
+      cableType: 'fiber',
+      accessModel: 'Z9264F-ON',
+      activeUplinksPerAccess: 4,
+    })).violations.find(x => x.code === 'ACCESS_PORT_SATURATION');
+    expect(v).toEqual({ code: 'ACCESS_PORT_SATURATION', required: 62, available: 60 });
   });
 
   it('no OOB_PORT_SATURATION when within capacity', () => {
@@ -560,5 +611,33 @@ describe('BOM output shape', () => {
   it('switchPositioning is echoed in BOM output', () => {
     const result = calculateThreeTierBOM(makeInput({ switchPositioning: 'MoR' }));
     expect(result.switchPositioning).toBe('MoR');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Task 10: optics follow link speeds
+// ---------------------------------------------------------------------------
+describe('optics follow link speeds', () => {
+  it('100G aggr-core uplinks (Z9264F aggregation) are billed as QSFP28, not left at 0', () => {
+    const r = calculateThreeTierBOM(makeInput({ cableType: 'fiber' }));
+    expect(r.aggrCoreCables).toBeGreaterThan(0);
+    expect(r.qsfp28Count).toBe(2 * (r.accessAggrCables + r.aggrCoreCables));
+    expect(r.qsfp56ddCount).toBe(0);
+  });
+
+  it('100G server-access links (Z9264F access) are billed as QSFP28, not SFP28', () => {
+    const r = calculateThreeTierBOM(
+      makeInput({ cableType: 'fiber', accessModel: 'Z9264F-ON' }),
+    );
+    expect(r.sfp28Count).toBe(0);
+    expect(r.qsfp28Count).toBe(
+      2 * (r.serverAccessCables + r.accessAggrCables + r.aggrCoreCables),
+    );
+  });
+
+  it('400G aggr-core uplinks stay QSFP56-DD', () => {
+    const r = calculateThreeTierBOM(makeInput({ cableType: 'fiber', aggregationModel: 'Z9332F-ON' }));
+    expect(r.qsfp56ddCount).toBe(2 * r.aggrCoreCables);
+    expect(r.qsfp28Count).toBe(2 * r.accessAggrCables);
   });
 });

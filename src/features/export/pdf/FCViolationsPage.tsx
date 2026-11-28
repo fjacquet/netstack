@@ -60,7 +60,7 @@ function fcViolationBody(v: FCConstraintViolation): string {
     case 'FC_OVERSUBSCRIPTION_EXCEEDED':
       return `Fan-in ratio ${v.ratio}:1 exceeds maximum ${v.maxRatio}:1. Minimum ${v.minStoragePorts} storage ports needed.`
     case 'FC_ISL_UNDERPROVISIONED':
-      return `${v.islsRequired} ISL ports required but only ${v.islsAvailable} available. Add switches or reduce ISL reservation.`
+      return `${v.islsRequired} ISLs required but only ${v.islsAvailable} available. Increase ISL ports per switch.`
     default:
       return ''
   }
