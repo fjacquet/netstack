@@ -306,6 +306,8 @@ describe('Converged rack capacity with FC switches', () => {
     }));
     const rackViolations = result.violations.filter(v => v.code === 'RACK_CAPACITY_EXCEEDED');
     expect(rackViolations).toHaveLength(1);
+    // child reported 3 + 45 = 48U; replaced entry adds 2 x G720 (1U)
+    expect(rackViolations[0]).toEqual({ code: 'RACK_CAPACITY_EXCEEDED', rackNumber: 1, usedU: 50, totalU: 42 });
   });
 
   it('3 racks: FC switches stay out of server racks', () => {

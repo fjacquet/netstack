@@ -166,11 +166,12 @@ export function calculateConvergedBOM(input: ConvergedSizingInput): ConvergedBOM
     const access: SwitchSpec = SWITCH_CATALOG[input.accessModel];
     const overheadU = threeTierBom ? 1 + 2 * (access.uHeight ?? 1) : 3;
     const usedU = overheadU + input.racks[0].serverCount * parseInt(input.serverUHeight, 10) + fcU;
-    const alreadyReported = violations.some(
-      (v) => v.code === 'RACK_CAPACITY_EXCEEDED' && v.rackNumber === 1,
-    );
-    if (usedU > rackSizeU && !alreadyReported) {
-      violations.push({ code: 'RACK_CAPACITY_EXCEEDED', rackNumber: 1, usedU, totalU: rackSizeU });
+    if (usedU > rackSizeU) {
+      // Replace the child engine's rack-1 entry (which lacks FC U) rather than duplicating it
+      const idx = violations.findIndex((v) => v.code === 'RACK_CAPACITY_EXCEEDED' && v.rackNumber === 1);
+      const replacement = { code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU, totalU: rackSizeU };
+      if (idx >= 0) violations[idx] = replacement;
+      else violations.push(replacement);
     }
   } else if (fcU > 0) {
     networkRacks = Math.ceil((topologyDeviceU + fcU) / rackSizeU);
