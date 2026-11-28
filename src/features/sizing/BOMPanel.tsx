@@ -510,7 +510,8 @@ export function BOMPanel() {
   const maxServersPerRack = bom.input.racks.length > 0
     ? Math.max(...bom.input.racks.map(r => r.serverCount))
     : 0
-  const leafUsed = maxServersPerRack
+  // Same per-switch load as the engine's LEAF_PORT_SATURATION check (dual-homed pair)
+  const leafUsed = Math.ceil((maxServersPerRack * bom.input.portsPerServerFrontend) / 2)
   const leafAvailable = SWITCH_CATALOG[bom.input.leafModel].downlinkPorts
   const leafPct = Math.round((leafUsed / leafAvailable) * 100)
 

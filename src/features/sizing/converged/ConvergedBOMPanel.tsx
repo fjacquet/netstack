@@ -264,7 +264,8 @@ export function ConvergedBOMPanel() {
   const closMaxServersPerRack = ethBom && ethBom.input.racks.length > 0
     ? Math.max(...ethBom.input.racks.map(r => r.serverCount))
     : 0
-  const closLeafUsed = closMaxServersPerRack
+  // Same per-switch load as the engine's LEAF_PORT_SATURATION check (dual-homed pair)
+  const closLeafUsed = Math.ceil((closMaxServersPerRack * (ethBom?.input.portsPerServerFrontend ?? 1)) / 2)
   const closLeafAvailable = ethBom ? SWITCH_CATALOG[ethBom.input.leafModel].downlinkPorts : 0
   const closLeafPct = closLeafAvailable > 0 ? Math.round((closLeafUsed / closLeafAvailable) * 100) : 0
 
