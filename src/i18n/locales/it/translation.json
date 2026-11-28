@@ -202,7 +202,7 @@
     "violationOversubTitle": "Sovrascrizione FC superata",
     "violationOversubBody": "Rapporto fan-in {{ratio}}:1 supera il massimo {{maxRatio}}:1. Aumentare le porte target storage ad almeno {{minStoragePorts}}.",
     "violationIslTitle": "ISL sottodimensionato",
-    "violationIslBody": "{{islsAvailable}} porte ISL disponibili, {{islsRequired}} richieste.",
+    "violationIslBody": "{{islsAvailable}} ISL disponibili, {{islsRequired}} richiesti.",
     "portsHeading": "Distribuzione porte (per fabric)",
     "hostPorts": "Porte host",
     "storagePorts": "Porte storage",

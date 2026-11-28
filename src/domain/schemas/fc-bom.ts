@@ -36,7 +36,7 @@ export const FCConstraintViolationSchema = z.discriminatedUnion('code', [
   }),
   z.object({
     code: z.literal('FC_ISL_UNDERPROVISIONED'),
-    /** ISL ports available between switches in the fabric */
+    /** Fabric-total ISL links available between switches */
     islsAvailable: z.number().int(),
     /** Minimum ISLs required to avoid bottleneck */
     islsRequired: z.number().int(),
