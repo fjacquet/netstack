@@ -277,8 +277,9 @@ describe('Transceivers', () => {
       accessModel: 'S5248F-ON',
     }));
     // accessAggrCables = 6 * 4 = 24
-    // S5248F-ON uplink speed is 100G -> qsfp28Count = 2 * 24 = 48
-    expect(result.qsfp28Count).toBe(48);
+    // S5248F-ON uplink speed is 100G -> 2 * 24 = 48
+    // Z9264F-ON aggr uplinks are 100G too: aggrCoreCables = 2 * 4 = 8 -> 2 * 8 = 16
+    expect(result.qsfp28Count).toBe(64);
   });
 
   it('fiber cables produce QSFP56-DD transceivers for 400G aggr-core links', () => {
@@ -605,5 +606,33 @@ describe('BOM output shape', () => {
   it('switchPositioning is echoed in BOM output', () => {
     const result = calculateThreeTierBOM(makeInput({ switchPositioning: 'MoR' }));
     expect(result.switchPositioning).toBe('MoR');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Task 10: optics follow link speeds
+// ---------------------------------------------------------------------------
+describe('optics follow link speeds', () => {
+  it('100G aggr-core uplinks (Z9264F aggregation) are billed as QSFP28, not left at 0', () => {
+    const r = calculateThreeTierBOM(makeInput({ cableType: 'fiber' }));
+    expect(r.aggrCoreCables).toBeGreaterThan(0);
+    expect(r.qsfp28Count).toBe(2 * (r.accessAggrCables + r.aggrCoreCables));
+    expect(r.qsfp56ddCount).toBe(0);
+  });
+
+  it('100G server-access links (Z9264F access) are billed as QSFP28, not SFP28', () => {
+    const r = calculateThreeTierBOM(
+      makeInput({ cableType: 'fiber', accessModel: 'Z9264F-ON' }),
+    );
+    expect(r.sfp28Count).toBe(0);
+    expect(r.qsfp28Count).toBe(
+      2 * (r.serverAccessCables + r.accessAggrCables + r.aggrCoreCables),
+    );
+  });
+
+  it('400G aggr-core uplinks stay QSFP56-DD', () => {
+    const r = calculateThreeTierBOM(makeInput({ cableType: 'fiber', aggregationModel: 'Z9332F-ON' }));
+    expect(r.qsfp56ddCount).toBe(2 * r.aggrCoreCables);
+    expect(r.qsfp28Count).toBe(2 * r.accessAggrCables);
   });
 });
