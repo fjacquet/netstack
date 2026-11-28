@@ -171,11 +171,14 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
 
   // ACCESS_PORT_SATURATION: servers x frontend ports split across the redundant pair exceed one access switch's downlinks
   const accessDownlinkPortsRequired = Math.ceil((maxServersPerRack * input.portsPerServerFrontend) / 2);
-  if (accessDownlinkPortsRequired > ACCESS.downlinkPorts) {
+  // Symmetric models (uplinkPorts=0) share ports between uplinks and downlinks
+  const accessDownlinksAvailable =
+    ACCESS.uplinkPorts === 0 ? ACCESS.downlinkPorts - effectiveUplinksPerAccess : ACCESS.downlinkPorts;
+  if (accessDownlinkPortsRequired > accessDownlinksAvailable) {
     violations.push({
       code: 'ACCESS_PORT_SATURATION',
       required: accessDownlinkPortsRequired,
-      available: ACCESS.downlinkPorts,
+      available: accessDownlinksAvailable,
     });
   }
 

@@ -399,6 +399,18 @@ describe('Constraint violations', () => {
     expect(ok).toBeUndefined();
   });
 
+  it('ACCESS_PORT_SATURATION on symmetric access model reserves uplink ports from downlinks', () => {
+    // Z9264F-ON: 64 shared ports, 4 uplinks -> 60 available; 62 servers x 2 / 2 = 62 required
+    const v = calculateThreeTierBOM(makeInput({
+      racks: [{ serverCount: 62 }],
+      portsPerServerFrontend: 2,
+      cableType: 'fiber',
+      accessModel: 'Z9264F-ON',
+      activeUplinksPerAccess: 4,
+    })).violations.find(x => x.code === 'ACCESS_PORT_SATURATION');
+    expect(v).toEqual({ code: 'ACCESS_PORT_SATURATION', required: 62, available: 60 });
+  });
+
   it('no OOB_PORT_SATURATION when within capacity', () => {
     const result = calculateThreeTierBOM(makeInput({
       racks: [{ serverCount: 16 }],
