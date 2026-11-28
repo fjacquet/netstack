@@ -12,6 +12,7 @@ import { FCViolationsPage } from './FCViolationsPage'
 import { ThreeTierInputsPage } from './ThreeTierInputsPage'
 import { ThreeTierBOMPage } from './ThreeTierBOMPage'
 import { ThreeTierViolationsPage } from './ThreeTierViolationsPage'
+import { convergedOnlyViolations } from '../convergedViolations'
 
 // Uses built-in Helvetica / Helvetica-Bold — no Font.register needed
 
@@ -36,6 +37,8 @@ export function ConvergedNetStackDocument({
     minute: '2-digit',
     timeZoneName: 'short',
   })
+
+  const convergedOnly = convergedOnlyViolations(bom)
 
   return (
     <Document
@@ -81,6 +84,9 @@ export function ConvergedNetStackDocument({
           )}
         </>
       )}
+
+      {/* Converged-only alerts (e.g. rack capacity including FC switches) */}
+      {convergedOnly.length > 0 && <ViolationsPage violations={convergedOnly} />}
     </Document>
   )
 }

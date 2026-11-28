@@ -162,6 +162,16 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
         '',
         `DAC Distance Advisory: ${v.computedDistanceM.toFixed(1)}m computed run exceeds ${v.dacLimitM}m DAC limit`,
       ])
+    } else if (v.code === 'RACK_CAPACITY_EXCEEDED') {
+      rows.push([
+        'Note',
+        '',
+        'Rack',
+        '',
+        '',
+        '',
+        `Rack Capacity Exceeded: rack ${v.rackNumber} uses ${v.usedU}U of ${v.totalU}U`,
+      ])
     }
   }
 

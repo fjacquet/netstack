@@ -2,6 +2,7 @@ import type { ConvergedBOM } from '@/domain/schemas/converged-bom'
 import { wrapCsvValue, buildCsvRows } from './exportCsv'
 import { buildFCCsvRows } from './exportFCCsv'
 import { buildThreeTierCsvRows } from './exportThreeTierCsv'
+import { convergedOnlyViolations } from './convergedViolations'
 
 /**
  * Builds a single CSV string combining Ethernet and FC BOM sections.
@@ -49,6 +50,15 @@ export function buildConvergedCsvString(bom: ConvergedBOM): string {
       (row) => row.map(wrapCsvValue).join(',')
     )
     allRows.push(...fcRows)
+  }
+
+  for (const v of convergedOnlyViolations(bom)) {
+    allRows.push(
+      [
+        'Note', '', 'Rack', '', '', '',
+        `Rack Capacity Exceeded: rack ${v.rackNumber} uses ${v.usedU}U of ${v.totalU}U`,
+      ].map(wrapCsvValue).join(','),
+    )
   }
 
   return BOM_CHAR + '\r\n' + [header, ...allRows].join('\r\n')

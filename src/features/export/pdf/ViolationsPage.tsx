@@ -50,6 +50,8 @@ function violationTitle(v: ConstraintViolation): string {
       return 'Spine Capacity Exceeded'
     case 'DAC_DISTANCE_ADVISORY':
       return 'DAC Distance Advisory'
+    case 'RACK_CAPACITY_EXCEEDED':
+      return 'Rack Capacity Exceeded'
     default:
       return 'Constraint Violation'
   }
@@ -65,6 +67,8 @@ function violationBody(v: ConstraintViolation): string {
       return `${v.leafCount} leaf switches exceed the ${v.maxLeafs}-port capacity of the spine tier. Scale out spine switches or segment into multiple pods.`
     case 'DAC_DISTANCE_ADVISORY':
       return `DAC Distance Advisory: computed run ${v.computedDistanceM.toFixed(1)}m exceeds ${v.dacLimitM}m limit. Consider AOC or fiber.`
+    case 'RACK_CAPACITY_EXCEEDED':
+      return `Rack ${v.rackNumber} uses ${v.usedU}U of ${v.totalU}U capacity. Reduce servers per rack or use a taller rack.`
     default:
       return ''
   }

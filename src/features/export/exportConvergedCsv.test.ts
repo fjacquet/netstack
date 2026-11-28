@@ -200,3 +200,23 @@ describe('downloadConvergedBomCsv', () => {
     mockCreateElement.mockRestore()
   })
 })
+
+describe('buildConvergedCsvString - converged-only violations', () => {
+  it('adds a Note row for a rack violation only present in bom.violations', () => {
+    const csv = buildConvergedCsvString({
+      ...convergedBomWithFC,
+      violations: [{ code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 46, totalU: 42 }],
+    })
+    expect(csv).toContain('Rack Capacity Exceeded: rack 1 uses 46U of 42U')
+  })
+
+  it('does not duplicate a rack violation already in a child BOM', () => {
+    const v = { code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 46, totalU: 42 }
+    const csv = buildConvergedCsvString({
+      ...convergedBomNoFC,
+      ethernetBom: { ...mockEthernetBom, violations: [v] },
+      violations: [v],
+    })
+    expect(csv.split('Rack Capacity Exceeded').length - 1).toBe(1)
+  })
+})
