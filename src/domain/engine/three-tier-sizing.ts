@@ -72,7 +72,7 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
 
   // --- Effective aggregation downlinks ---
   // Downlinks available after reserving uplink ports
-  const effectiveAggrDownlinks = (AGGR.uplinkPorts > 0 ? AGGR.downlinkPorts : AGGR.downlinkPorts) - effectiveUplinksPerAggr;
+  const effectiveAggrDownlinks = AGGR.downlinkPorts - effectiveUplinksPerAggr;
 
   // --- TENG-03: Aggregation Switches ---
   // ceil(totalAccessUplinks / effectiveAggrDownlinks), min 2 for redundancy

@@ -113,9 +113,7 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   // ─── Switch Overhead U-height (POS-04) ───────────────────────────────────
   // All positioning modes keep leaves inside the server rack (rack-level positioning).
   // OOB (U1) + Leaf B + Leaf A = 3U regardless of ToR/MoR/BoR.
-  function switchOverheadU(_positioning: SizingInput['switchPositioning']): number {
-    return 3;
-  }
+  const SWITCH_OVERHEAD_U = 3;
 
   // ─── Constraint Violations ───────────────────────────────────────────────
   const violations: ConstraintViolation[] = [];
@@ -179,7 +177,7 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const recommendedCableLengthM = serverLeafSkuM; // backward compat: use server-leaf as primary recommendation
 
   // RACK_CAPACITY_EXCEEDED: total device U-height exceeds rack physical size
-  const overheadU = switchOverheadU(input.switchPositioning);
+  const overheadU = SWITCH_OVERHEAD_U;
   const uHeightInt = parseInt(input.serverUHeight, 10);
   for (let i = 0; i < input.racks.length; i++) {
     const usedU = overheadU + input.racks[i].serverCount * uHeightInt;
