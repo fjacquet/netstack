@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import type { AppMode } from '@/domain/schemas/mode'
 
 interface ModeSelectorProps {
-  mode: 'ethernet' | 'fc' | 'converged'
-  onModeChange: (m: 'ethernet' | 'fc' | 'converged') => void
+  mode: AppMode
+  onModeChange: (m: AppMode) => void
 }
 
 export function ModeSelector({ mode, onModeChange }: ModeSelectorProps) {
@@ -34,6 +35,13 @@ export function ModeSelector({ mode, onModeChange }: ModeSelectorProps) {
         onClick={() => onModeChange('converged')}
       >
         {t('mode.converged')}
+      </Button>
+      <Button
+        variant={mode === 'hpc' ? 'default' : 'ghost'}
+        size="sm"
+        onClick={() => onModeChange('hpc')}
+      >
+        {t('mode.hpc')}
       </Button>
     </div>
   )

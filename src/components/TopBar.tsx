@@ -5,6 +5,7 @@ import { FileSpreadsheet, FileText, Printer, Loader2, FolderOpen } from 'lucide-
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ModeSelector } from '@/components/ModeSelector'
+import type { AppMode } from '@/domain/schemas/mode'
 import { ProfileManager } from '@/components/ProfileManager'
 import { Button } from '@/components/ui/button'
 import {
@@ -27,8 +28,8 @@ import { generateThreeTierPdfBlob } from '@/features/export/exportThreeTierPdf'
 import { getLastTopologyPng, getLastFCTopologyPng } from '@/features/topology'
 
 interface TopBarProps {
-  mode: 'ethernet' | 'fc' | 'converged'
-  onModeChange: (m: 'ethernet' | 'fc' | 'converged') => void
+  mode: AppMode
+  onModeChange: (m: AppMode) => void
   profilesOpen: boolean
   onToggleProfiles: () => void
 }
@@ -53,6 +54,7 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
   const [pdfGenerating, setPdfGenerating] = useState(false)
 
   const handleCsv = () => {
+    if (mode === 'hpc') return // HPC export: later task
     if (mode === 'ethernet' && topology === 'three-tier' && threeTierBom) {
       downloadThreeTierBomCsv(threeTierBom)
     } else if (mode === 'converged' && convergedBom) {
@@ -65,6 +67,7 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
   }
 
   const handlePdf = async () => {
+    if (mode === 'hpc') return // HPC export: later task
     if (mode === 'converged') {
       if (!convergedBom) return
       setPdfGenerating(true)

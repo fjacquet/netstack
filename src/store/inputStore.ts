@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { PersistStorage, StorageValue } from 'zustand/middleware'
+import { createLazyStorage } from './lazyStorage'
 import type { SizingInput } from '@/domain/schemas/input'
 import { DEFAULT_ETH_INPUT } from '@/domain/schemas/defaults'
 
@@ -16,40 +16,6 @@ interface InputState {
  */
 const DEFAULT_INPUT: SizingInput = DEFAULT_ETH_INPUT
 
-/**
- * Lazy localStorage adapter: accesses window.localStorage at call time rather than at module
- * load time. This ensures correct behavior in both browser and jsdom test environments where
- * localStorage may not yet be fully set up when the module is first imported.
- *
- * Implements PersistStorage<InputState> — handles JSON serialization/deserialization
- * in the same way createJSONStorage does, but accesses storage lazily.
- */
-const lazyLocalStorage: PersistStorage<InputState> = {
-  getItem: (name: string): StorageValue<InputState> | null => {
-    try {
-      const str = window.localStorage.getItem(name)
-      if (str === null) return null
-      return JSON.parse(str) as StorageValue<InputState>
-    } catch {
-      return null
-    }
-  },
-  setItem: (name: string, value: StorageValue<InputState>): void => {
-    try {
-      window.localStorage.setItem(name, JSON.stringify(value))
-    } catch {
-      // Ignore write errors (e.g. private browsing, storage quota)
-    }
-  },
-  removeItem: (name: string): void => {
-    try {
-      window.localStorage.removeItem(name)
-    } catch {
-      // Ignore errors
-    }
-  },
-}
-
 export const useInputStore = create<InputState>()(
   persist(
     (set) => ({
@@ -61,7 +27,7 @@ export const useInputStore = create<InputState>()(
     {
       name: 'netstack-input',
       version: 9,
-      storage: lazyLocalStorage,
+      storage: createLazyStorage<InputState>(),
       /**
        * Merge persisted state with defaults.
        * Handles migration from v2 (scalar totalServers/serversPerRack) to v3 (racks array),

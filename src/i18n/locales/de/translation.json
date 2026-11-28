@@ -160,6 +160,7 @@
     "ethernet": "Ethernet",
     "fc": "Fibre Channel",
     "converged": "Konvergiert",
+    "hpc": "HPC-Cluster",
     "selectLabel": "Modus",
     "topologyLabel": "Topologie",
     "topologyClos": "Clos (Spine-Leaf)",
