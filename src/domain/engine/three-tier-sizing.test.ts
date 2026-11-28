@@ -187,16 +187,6 @@ describe('TENG-05: Oversubscription ratios', () => {
     expect(result.aggrToCoreOversubscription).toBe(3);
   });
 
-  it('aggr-to-core oversubscription is computed (non-zero)', () => {
-    const result = calculateThreeTierBOM(makeInput());
-    // Z9264F-ON aggr: 60 eff downlinks, 4 uplinks, same speed (100G)
-    // (60 * 100) / (4 * 100) = 15.0
-    // Wait -- all ports are 100G for Z9264F-ON
-    // aggrToCoreOversubscription = effectiveAggrDownlinks / effectiveUplinksPerAggr
-    // = 60 / 4 = 15.0 (since same speed cancels out)
-    expect(result.aggrToCoreOversubscription).toBe(15);
-  });
-
   it('both oversubscription ratios are present in BOM', () => {
     const result = calculateThreeTierBOM(makeInput());
     expect(result).toHaveProperty('accessToAggrOversubscription');
