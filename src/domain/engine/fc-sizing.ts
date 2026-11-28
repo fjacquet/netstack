@@ -199,6 +199,7 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
     });
   }
 
+  // Unreachable with the current catalog (maxIslPorts < ports); guards future/overridden entries.
   // FC_PORT_SATURATION: scale-out cannot help — after ISL reservation no device ports remain
   // on a switch of this model. Plain demand > one switch's ports is handled by adding switches.
   if (

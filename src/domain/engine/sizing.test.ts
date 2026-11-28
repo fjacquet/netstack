@@ -326,9 +326,8 @@ describe('Cable Quantities (link-based model)', () => {
 describe('Oversubscription Ratio', () => {
   it('48 servers at 25G with S5248F-ON (4 uplinks, 2 spines → 2 cabled links): (48×25) / (2×100) = 6.0', () => {
     // 1 rack of 48 servers → 2 leafs → 2 spines (minimum)
-    // effectiveUplinks = min(activeUplinksPerLeaf=4, LEAF.uplinkPorts=4) = 4
-    // uplinkBandwidth = 4 × 100G = 400G
-    // ratio = (48 × 25) / 400 = 3.0 (UPLN-02: uses effectiveUplinks, not spineSwitches)
+    // linksPerLeaf = min(spines=2, effectiveUplinks=4) = 2 → uplinkBandwidth = 2 × 100G = 200G
+    // ratio = (48 × 25) / 200 = 6.0
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 48 }],
       cableType: 'fiber',
@@ -337,8 +336,8 @@ describe('Oversubscription Ratio', () => {
   });
 
   it('10 servers at 25G with S5248F-ON (4 uplinks, 2 spines → 2 cabled links): (10×25) / (2×100) = 1.25', () => {
-    // effectiveUplinks = min(4, 4) = 4 → uplinkBandwidth = 4 × 100 = 400G
-    // ratio = (10 × 25) / 400 = 0.625
+    // linksPerLeaf = min(2 spines, 4) = 2 → uplinkBandwidth = 2 × 100 = 200G
+    // ratio = (10 × 25) / 200 = 1.25
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 10 }],
       cableType: 'fiber',
@@ -357,8 +356,8 @@ describe('Oversubscription Ratio', () => {
 
   it('oversubscription uses maxServersPerRack (worst-case rack)', () => {
     // racks: [10, 48] — worst case is 48
-    // effectiveUplinks = min(4, 4) = 4 → uplinkBandwidth = 4 × 100 = 400G
-    // ratio = (48 × 25) / 400 = 3.0 (UPLN-02: uses effectiveUplinks)
+    // linksPerLeaf = min(2 spines, 4) = 2 → uplinkBandwidth = 200G
+    // ratio = (48 × 25) / 200 = 6.0
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 10 }, { serverCount: 48 }],
       cableType: 'fiber',
@@ -370,6 +369,15 @@ describe('Oversubscription Ratio', () => {
     const bom = calculateBOM(makeInput());
     expect(bom.leafSpineCables / bom.leafSwitches).toBe(2);
     expect(bom.oversubscriptionRatio).toBe((16 * 25) / (2 * 100));
+  });
+
+  it('activeUplinksPerLeaf: 1 cables 1 link per leaf and doubles the ratio vs 2 uplinks', () => {
+    const one = calculateBOM(makeInput({ activeUplinksPerLeaf: 1 }));
+    const two = calculateBOM(makeInput({ activeUplinksPerLeaf: 2 }));
+    expect(one.leafSpineCables / one.leafSwitches).toBe(1);
+    expect(one.oversubscriptionRatio).toBe((16 * 25) / (1 * 100));
+    expect(one.oversubscriptionRatio).toBe(4);
+    expect(two.oversubscriptionRatio).toBe(2);
   });
 });
 
@@ -732,9 +740,8 @@ describe('UPLN-02: Active Uplinks Per Leaf', () => {
     // uplinks=4: linksPerLeaf = min(2, min(4,4)) = 2 → leafSpineCables = 6×2 = 12
     // uplinks=2: linksPerLeaf = min(2, min(2,4)) = 2 → leafSpineCables = 6×2 = 12 (same, limited by spines)
     // So we need more spines to see the difference. Use 17 racks → 34 leafs → 2 spines
-    // uplinks=4: linksPerLeaf = min(2,4) = 2, oversub = (16×25)/(4×100) when effectiveUplinks=4
-    // Actually with effectiveUplinks: 4 uplinks → uplinkBw = 4×100 = 400 → oversub = (16*25)/400 = 1.0
-    // With effectiveUplinks: 2 → uplinkBw = 2×100 = 200 → oversub = (16*25)/200 = 2.0
+    // Both cases cable 2 links per leaf (spine-limited), so uplinkBw = 2×100 = 200 and
+    // oversub = (16*25)/200 = 2.0 in each.
     const result4 = calculateBOM(makeInput({
       cableType: 'fiber',
       activeUplinksPerLeaf: 4,

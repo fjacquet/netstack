@@ -314,9 +314,7 @@ describe('FC-08: Oversubscription and violations', () => {
 
   it('FC_ISL_UNDERPROVISIONED fires when ISL bandwidth is insufficient', () => {
     // Force ISL underprovisioning: very large fabric with 0 ISL ports.
-    // Use G710 (small model: totalPorts=24) with 50 servers to guarantee multi-switch.
-    // Wait — G710 port saturation would fire. Use X7-4 director with enough racks
-    // to guarantee fabricSwitchCount > 1 even without ISL reservation (directors use all ports).
+    // Use X7-4 director with enough racks to guarantee fabricSwitchCount > 1 even without ISL reservation (directors use all ports).
     // X7-4: totalPorts=256. With 300 servers × 1 HBA/fabric = 300 host ports > 256 → multi-switch.
     const result = calculateFCBOM(makeInput({
       racks: Array.from({ length: 10 }, () => ({ serverCount: 30 })),
