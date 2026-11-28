@@ -23,7 +23,7 @@ Presales engineers increasingly get HPC cluster requests, on InfiniBand and on E
 **Non-goals (this milestone)**
 - AI specifics: rail-optimized grouping, Scalable Units, dual planes, GPU node profiles. Next milestone.
 - Dragonfly, other vendors (ADR-0023).
-- Splitter cables (1 switch cage to 2 NICs), co-packaged optics, power budget, NVLink scale-up.
+- Fiber/MPO splitter optics, co-packaged optics, power budget, NVLink scale-up. (Copper fan-out cables, twin-port to 2×, **are** in scope: see §5.3. Amended 2026-11-28 during planning.)
 - Frontend at 200/400G: the existing Ethernet leaf catalog stops at 100G. That arrives with AI.
 
 **Anti-goals** (a failure even if it "works")
@@ -82,7 +82,7 @@ leafs     = ceil(endpoints / down)
 2-level capacity = k_spine × down   (non-blocking: k²/2)
 ```
 - `logicalPortsPerNic` comes from the NIC catalog entry for the chosen fabric technology.
-- If target endpoints fit in 2 levels: `spines = max(2, ceil(leafs × up / k_spine))` (min 2, as in ADR-0011), then **rounded up to the next divisor of `up`**, so that every leaf has the same number of links to every spine. Example: 5 leafs with `up = 32` gives 3 spines (11/11/10 split, unbalanced), rounded up to 4.
+- If target endpoints fit in 2 levels: `spines = max(2, ceil(leafs × up / k_spine))` (min 2, as in ADR-0011, applied **before** rounding), then **rounded up to the next divisor of `up`** (a rounding that inflates the count raises an advisory; amended 2026-11-28), so that every leaf has the same number of links to every spine. Example: 5 leafs with `up = 32` gives 3 spines (11/11/10 split, unbalanced), rounded up to 4.
 - Known-good fixture (must be a test): QM9700 (k=64, 1:1), target 1,024 nodes × 1 HCA, quote 256 → 32 target leafs, 8 leafs in this phase; `day-one` = 16 spines (2 links per leaf per spine), `pro-rata` = 4 spines (8 links per leaf per spine).
 - Otherwise 3 levels: standard pod construction (non-blocking capacity k³/4). The builder derives the counts and pins them with tests against the research figures.
 - **Phases:** the design is computed for `targetNodes`. Quantities to buy = (deployed + quote) − deployed per element. For spines: `day-one` buys all target spines in the first quote (`deployedNodes = 0`); `pro-rata` buys only what deployed + quote needs, and adds a `HPC_RECABLING_ADVISORY` advisory.
@@ -94,7 +94,7 @@ leafs     = ceil(endpoints / down)
 - **Transceiver lines exist only when the medium is pluggable optics** (plus the fiber or MPO cable per link):
   - **Switch side**: a twin-port transceiver serves 2 links → `ceil(links on that switch / 2)` per switch and tier.
   - **NIC side**: 1 single-port transceiver **per NIC cage**, not per logical link (a ConnectX-8 at 2×400G uses one cage).
-- **Copper (DAC / ACC / AEC)** has no transceivers. The BOM line is the cable SKU, e.g. a twin-port to 2× OSFP cable, which halves the cable count. **AOC** has its optics built in: cable line only.
+- **Copper (DAC / ACC / AEC)** has no transceivers. The BOM line is the cable SKU, e.g. a twin-port to 2× OSFP cable, which halves the cable count. **AOC** has its optics built in: cable line only, **one cable per link** (no sourced AOC fan-out SKU). *(Amended 2026-11-28 during planning.)*
 - DAC/ACC reach is checked with reach limits from the catalog (800G passive DAC ≤ 2 m, ACC ≤ 5 m; **XDR copper is active only**, 2.5–3 m, passive < 0.7 m); violations are advisories. Figures: `docs/reference/connectors-optics-cables.md`.
 - InfiniBand and Ethernet SKUs are separate catalog entries; the same accounting applies.
 
