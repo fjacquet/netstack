@@ -112,10 +112,11 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
 
   // ─── Step 2: Per-fabric port demand ────────────────────────────────────────
   //
-  // Dual-fabric splits HBA ports evenly using floor() — conservative for odd HBA counts.
+  // Dual-fabric splits HBA ports across A/B using ceil() so an odd port is never dropped.
+  // Fabric B mirrors fabric A (dual-fabric invariant), so sizing is conservative for odd counts.
   // Example: hbaPortsPerServer=2 → 1 port per fabric per server (standard deployment).
-  // Example: hbaPortsPerServer=3 → floor(3/2)=1 port per fabric (odd port is unassigned).
-  const hostPortsPerFabric = totalServers * Math.floor(input.hbaPortsPerServer / 2);
+  // Example: hbaPortsPerServer=3 → ceil(3/2)=2 ports per fabric per server.
+  const hostPortsPerFabric = totalServers * Math.ceil(input.hbaPortsPerServer / 2);
 
   // Storage target ports split across both fabrics (ceil to avoid underprovisioning).
   const storagePortsPerFabric = Math.ceil(
