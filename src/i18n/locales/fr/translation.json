@@ -302,6 +302,8 @@
     "emptyBody": "Saisissez les parametres de dimensionnement pour calculer votre nomenclature.",
     "violationOobTitle": "Saturation des ports OOB",
     "violationOobBody": "{{required}} ports requis mais seulement {{available}} disponibles sur un S3248T-ON. Ajoutez un second switch OOB ou reduisez les serveurs par baie.",
+    "violationLeafPortTitle": "Saturation des ports leaf/access",
+    "violationLeafPortBody": "{{required}} ports serveur requis par switch leaf/access mais seulement {{available}} ports downlink disponibles. Utilisez un modele de switch plus grand ou reduisez les serveurs par baie.",
     "violationSpineTitle": "Capacite Spine depassee",
     "violationSpineBody": "{{leafCount}} switches leaf depassent la capacite de {{maxLeafs}} ports du tier spine. Ajoutez des switches spine ou segmentez en plusieurs pods.",
     "violationDacTitle": "Avertissement distance DAC",

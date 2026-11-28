@@ -122,7 +122,17 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
 
   // Violation notes as informational rows
   for (const v of bom.violations) {
-    if (v.code === 'OOB_PORT_SATURATION') {
+    if (v.code === 'LEAF_PORT_SATURATION') {
+      rows.push([
+        'Note',
+        '',
+        'Leaf',
+        '',
+        '',
+        '',
+        `Leaf Port Saturation: ${v.required} ports required, ${v.available} available`,
+      ])
+    } else if (v.code === 'OOB_PORT_SATURATION') {
       rows.push([
         'Note',
         '',

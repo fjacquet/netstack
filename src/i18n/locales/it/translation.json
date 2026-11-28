@@ -302,6 +302,8 @@
     "emptyBody": "Inserire i parametri di dimensionamento per calcolare la distinta materiali.",
     "violationOobTitle": "Saturazione porte OOB",
     "violationOobBody": "{{required}} porte richieste ma solo {{available}} disponibili su un S3248T-ON. Aggiungere un secondo switch OOB o ridurre i server per rack.",
+    "violationLeafPortTitle": "Saturazione porte leaf/access",
+    "violationLeafPortBody": "{{required}} porte lato server richieste per switch leaf/access ma solo {{available}} porte downlink disponibili. Usare un modello di switch piu grande o ridurre i server per rack.",
     "violationSpineTitle": "Capacita Spine superata",
     "violationSpineBody": "{{leafCount}} switch leaf superano la capacita di {{maxLeafs}} porte del livello spine. Scalare gli switch spine o segmentare in piu pod.",
     "violationDacTitle": "Avviso distanza DAC",

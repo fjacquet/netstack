@@ -302,6 +302,8 @@
     "emptyBody": "Enter sizing parameters in the form to calculate your Bill of Materials.",
     "violationOobTitle": "OOB Port Saturation",
     "violationOobBody": "{{required}} ports required but only {{available}} available on one S3248T-ON. Add a second OOB switch or reduce servers per rack.",
+    "violationLeafPortTitle": "Leaf/access port saturation",
+    "violationLeafPortBody": "{{required}} server-facing ports required per leaf/access switch but only {{available}} downlink ports available. Use a larger switch model or reduce servers per rack.",
     "violationSpineTitle": "Spine Capacity Exceeded",
     "violationSpineBody": "{{leafCount}} leaf switches exceed the {{maxLeafs}}-port capacity of the spine tier. Scale out spine switches or segment into multiple pods.",
     "violationDacTitle": "DAC Distance Advisory",

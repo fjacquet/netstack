@@ -66,6 +66,18 @@ function getProgressColor(pct: number): string {
 function ViolationAlert({ v }: { v: ConstraintViolation }) {
   const { t } = useTranslation()
 
+  if (v.code === 'LEAF_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert" key={v.code}>
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationLeafPortTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationLeafPortBody', { required: v.required, available: v.available })}
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
   if (v.code === 'OOB_PORT_SATURATION') {
     return (
       <Alert variant="destructive" role="alert" key={v.code}>
@@ -145,6 +157,18 @@ function ThreeTierViolationAlert({ v }: { v: ThreeTierConstraintViolation }) {
         <AlertTitle>{t('bom.violationSpineTitle')}</AlertTitle>
         <AlertDescription>
           Core tier capacity exceeded: {v.aggrUplinks} aggregation uplinks but only {v.coreDownlinks} core downlinks available.
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
+  if (v.code === 'ACCESS_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationLeafPortTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationLeafPortBody', { required: v.required, available: v.available })}
         </AlertDescription>
       </Alert>
     )

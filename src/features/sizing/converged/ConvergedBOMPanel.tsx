@@ -74,8 +74,32 @@ function getProgressColor(pct: number): string {
 
 // ── Violation rendering (handles both Ethernet and FC violations) ─────────────
 
-function EthernetViolationAlert({ v }: { v: ConstraintViolation }) {
+function EthernetViolationAlert({ v }: { v: ConstraintViolation | ThreeTierConstraintViolation }) {
   const { t } = useTranslation()
+
+  if (v.code === 'LEAF_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationLeafPortTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationLeafPortBody', { required: v.required, available: v.available })}
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
+  if (v.code === 'ACCESS_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationLeafPortTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationLeafPortBody', { required: v.required, available: v.available })}
+        </AlertDescription>
+      </Alert>
+    )
+  }
 
   if (v.code === 'OOB_PORT_SATURATION') {
     return (
@@ -196,7 +220,7 @@ function CombinedViolationAlert({ v }: { v: AnyViolation }) {
   }
   // Three-tier violations share some codes with Ethernet (OOB_PORT_SATURATION, etc.)
   // Render them using the Ethernet alert renderer for now (same shape for shared codes)
-  return <EthernetViolationAlert v={v as ConstraintViolation} />
+  return <EthernetViolationAlert v={v as ConstraintViolation | ThreeTierConstraintViolation} />
 }
 
 /** Generate a unique key for a violation */
