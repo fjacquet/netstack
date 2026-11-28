@@ -179,6 +179,14 @@ describe('TENG-05: Oversubscription ratios', () => {
     expect(result.accessToAggrOversubscription).toBe(2);
   });
 
+  it('aggr-to-core oversubscription uses cabled load, not port capacity', () => {
+    // 3 racks x 2 = 6 access switches x 4 uplinks = 24 access uplinks
+    // aggregation = max(2, ceil(24 / 60)) = 2 -> 12 cabled uplinks x 100G = 1200G per aggr
+    // Z9264F-ON uplinks: 4 x 100G = 400G -> 1200 / 400 = 3
+    const result = calculateThreeTierBOM(makeInput());
+    expect(result.aggrToCoreOversubscription).toBe(3);
+  });
+
   it('aggr-to-core oversubscription is computed (non-zero)', () => {
     const result = calculateThreeTierBOM(makeInput());
     // Z9264F-ON aggr: 60 eff downlinks, 4 uplinks, same speed (100G)

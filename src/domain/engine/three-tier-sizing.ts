@@ -120,8 +120,8 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
     ? accessDownlinkBandwidth / accessUplinkBandwidth
     : 0;
 
-  // Aggregation oversubscription: downlink bandwidth vs uplink bandwidth
-  const aggrDownlinkBandwidth = effectiveAggrDownlinks * AGGR.downlinkSpeedGbE;
+  // Aggregation oversubscription: cabled access-uplink load per aggr switch vs its uplink bandwidth
+  const aggrDownlinkBandwidth = (totalAccessUplinks / aggregationSwitches) * accessUplinkSpeed;
   const aggrUplinkBandwidth = effectiveUplinksPerAggr * (AGGR.uplinkSpeedGbE ?? AGGR.downlinkSpeedGbE);
   const aggrToCoreOversubscription = aggrUplinkBandwidth > 0
     ? aggrDownlinkBandwidth / aggrUplinkBandwidth
