@@ -1,5 +1,6 @@
 /**
- * Catalog override loader — merges a JSON override file into the base hardware catalog.
+ * Catalog override loader — merges a JSON override file into a base hardware catalog
+ * (Ethernet via mergeCatalog, any spec type via mergeValidated).
  *
  * Purpose: CAT-03 — engineers can define custom switch models via a JSON file at runtime
  * without code changes. All override entries are validated with Zod before merging.
@@ -7,7 +8,7 @@
  * Design contract:
  * - Pure function: never mutates base catalog
  * - Fail-fast: throws on invalid JSON or invalid schema entries
- * - Returns a new Record<string, SwitchSpec> — always a fresh object
+ * - Returns a new Record<string, T> — always a fresh object
  */
 
 import type { z } from 'zod';

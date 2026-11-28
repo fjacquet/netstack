@@ -14,7 +14,7 @@ describe('HPC catalog', () => {
   });
   it('Q3400-RA exposes 144 XDR ports, no internal SM', () => {
     expect(logicalPorts(HPC_SWITCH_CATALOG['Q3400-RA'], 800)).toBe(144);
-    expect('internalSmMaxNodes' in HPC_SWITCH_CATALOG['Q3400-RA']).toBe(false);
+    expect(HPC_SWITCH_CATALOG['Q3400-RA'].internalSmMaxNodes).toBeUndefined();
   });
   it('SN5600 and Z9864F-ON give 64 ports at 800G and 128 at 400G', () => {
     for (const id of ['SN5600', 'Z9864F-ON'] as const) {
@@ -39,6 +39,13 @@ describe('HPC catalog', () => {
     const json = JSON.stringify({ X1: { ...HPC_SWITCH_CATALOG['QM9700'], modelId: 'X1' } });
     expect(mergeHPCSwitchCatalog(json)['X1'].cages).toBe(32);
     expect(() => mergeHPCSwitchCatalog(JSON.stringify({ X2: { modelId: 'X2' } }))).toThrow();
+  });
+  it('override with an unknown speed key or lane speed is rejected', () => {
+    const base = HPC_SWITCH_CATALOG['QM9700'];
+    const bad = [{ ...base, portsPerCage: { 600: 2 } }, { ...base, laneGbps: 75 }];
+    bad.forEach((b) =>
+      expect(() => mergeHPCSwitchCatalog(JSON.stringify({ X: b }))).toThrow()
+    );
   });
   it('every entry has a source URL', () => {
     [...Object.values(HPC_SWITCH_CATALOG), ...Object.values(HPC_NIC_CATALOG)].forEach((s) =>

@@ -38,7 +38,7 @@ const Z9864 =
 const SONIC_MATRIX =
   'https://www.delltechnologies.com/assetlink/doc/en-us/enterprise-sonic-features-and-supported-platforms-matrix-en-dl1lmfv-original.pdf';
 
-export const HPC_SWITCH_CATALOG = {
+export const HPC_SWITCH_CATALOG: Readonly<Record<HPCSwitchModelId, HPCSwitchSpec>> = {
   QM9700: {
     modelId: 'QM9700', vendor: 'nvidia', tech: 'infiniband', cages: 32,
     portsPerCage: { 400: 2 }, laneGbps: 100, uHeight: 1,
@@ -68,12 +68,12 @@ export const HPC_SWITCH_CATALOG = {
     modelId: 'Z9432F-ON', vendor: 'dell', tech: 'ethernet', cages: 32,
     portsPerCage: { 400: 1 }, laneGbps: 50, uHeight: 1, verified: false, sourceUrl: SONIC_MATRIX,
   },
-} as const satisfies Record<HPCSwitchModelId, HPCSwitchSpec>;
+};
 
 const CX7 = 'https://docs.nvidia.com/networking/display/connectx7vpi/Supported+Interfaces';
 const CX8 = 'https://docs.nvidia.com/networking/display/nvidia-connectx-8-supernic-user-manual.pdf';
 
-export const HPC_NIC_CATALOG = {
+export const HPC_NIC_CATALOG: Readonly<Record<HPCNicModelId, HPCNicSpec>> = {
   'CX7-OSFP': {
     modelId: 'CX7-OSFP', cages: 1,
     modes: {
@@ -90,7 +90,7 @@ export const HPC_NIC_CATALOG = {
     },
     verified: true, sourceUrl: CX8,
   },
-} as const satisfies Record<HPCNicModelId, HPCNicSpec>;
+};
 
 /** Max cable reach in metres by lane speed and medium. */
 export const HPC_REACH_M: Record<LaneGbps, Record<CableMedium, number>> = {

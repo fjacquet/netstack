@@ -5,7 +5,7 @@
  */
 
 import { z } from 'zod';
-import { FABRIC_TECHS } from '../catalog/hpc-types';
+import { FABRIC_TECHS, LANE_SPEEDS, LINK_SPEEDS } from '../catalog/hpc-types';
 
 export const SwitchSpecSchema = z.object({
   /** Switch model identifier */
@@ -43,8 +43,8 @@ export const HPCSwitchSpecSchema = z.object({
   vendor: z.enum(['nvidia', 'dell']),
   tech: z.enum(FABRIC_TECHS),
   cages: z.number().int().min(1),
-  portsPerCage: z.partialRecord(z.enum(['400', '800']), z.number().int().min(1)),
-  laneGbps: z.union([z.literal(50), z.literal(100), z.literal(200)]),
+  portsPerCage: z.partialRecord(z.enum(LINK_SPEEDS.map(String) as [`${(typeof LINK_SPEEDS)[number]}`]), z.number().int().min(1)),
+  laneGbps: z.union(LANE_SPEEDS.map((s) => z.literal(s)) as [z.ZodLiteral<(typeof LANE_SPEEDS)[number]>, ...z.ZodLiteral<(typeof LANE_SPEEDS)[number]>[]]),
   uHeight: z.number().int().min(1),
   internalSmMaxNodes: z.number().int().min(1).optional(),
   verified: z.boolean(),
