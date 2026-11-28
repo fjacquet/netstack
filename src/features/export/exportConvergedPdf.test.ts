@@ -170,4 +170,22 @@ describe('converged-only rack violation in PDF', () => {
     expect(tree).toContain('"rackNumber":1')
     expect(tree).toContain('"usedU":46')
   })
+
+  it('superseded child rack-1 violation is not rendered; converged 50U is', async () => {
+    const { ConvergedNetStackDocument } = await import('./pdf/ConvergedNetStackDocument')
+    const doc = ConvergedNetStackDocument({
+        bom: {
+          ...convergedBomWithFC,
+          ethernetBom: {
+            ...mockEthernetBom,
+            violations: [{ code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 48, totalU: 42 }],
+          },
+          violations: [{ code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 50, totalU: 42 }],
+        },
+    })
+    // Only the violation pages' `violations` props count (BOMPage carries the raw child BOM).
+    const shown = JSON.stringify(doc, (k, v) => (k === 'bom' ? undefined : v))
+    expect(shown).toContain('"usedU":50')
+    expect(shown).not.toContain('"usedU":48')
+  })
 })

@@ -220,3 +220,18 @@ describe('buildConvergedCsvString - converged-only violations', () => {
     expect(csv.split('Rack Capacity Exceeded').length - 1).toBe(1)
   })
 })
+
+describe('buildConvergedCsvString - superseded child rack violation', () => {
+  it('shows only the FC-inclusive rack 1 line, not the child 48U one', () => {
+    const csv = buildConvergedCsvString({
+      ...convergedBomWithFC,
+      ethernetBom: {
+        ...mockEthernetBom,
+        violations: [{ code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 48, totalU: 42 }],
+      },
+      violations: [{ code: 'RACK_CAPACITY_EXCEEDED' as const, rackNumber: 1, usedU: 50, totalU: 42 }],
+    })
+    expect(csv).toContain('rack 1 uses 50U of 42U')
+    expect(csv).not.toContain('48U')
+  })
+})

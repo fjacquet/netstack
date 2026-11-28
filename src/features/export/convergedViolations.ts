@@ -5,15 +5,17 @@ export type ConvergedOnlyViolation = Extract<
   { code: 'RACK_CAPACITY_EXCEEDED' }
 >
 
-/** Violations pushed by calculateConvergedBOM that no child BOM carries (rack capacity with FC U). */
+/** Rack-capacity violations in the converged BOM; they supersede a child entry for the same rack. */
 export function convergedOnlyViolations(bom: ConvergedBOM): ConvergedOnlyViolation[] {
-  const childKeys = new Set(
-    [bom.ethernetBom?.violations, bom.threeTierBom?.violations, bom.fcBom?.violations]
-      .flatMap((vs): readonly object[] => vs ?? [])
-      .map((v) => JSON.stringify(v)),
-  )
   return bom.violations.filter(
-    (v): v is ConvergedOnlyViolation =>
-      v.code === 'RACK_CAPACITY_EXCEEDED' && !childKeys.has(JSON.stringify(v)),
+    (v): v is ConvergedOnlyViolation => v.code === 'RACK_CAPACITY_EXCEEDED',
+  )
+}
+
+/** Child violations minus rack entries superseded by a converged entry (same rackNumber). */
+export function withoutSuperseded<T extends { code: string }>(vs: readonly T[], bom: ConvergedBOM): T[] {
+  const racks = new Set(convergedOnlyViolations(bom).map((v) => v.rackNumber))
+  return vs.filter(
+    (v) => !(v.code === 'RACK_CAPACITY_EXCEEDED' && 'rackNumber' in v && racks.has(v.rackNumber as number)),
   )
 }
