@@ -10,7 +10,8 @@
 
 import { type FatTreeDesign, type FatTreeParams, splitLeafPorts, upperTierCount } from './fat-tree';
 
-export type SpinePolicy = 'day-one' | 'pro-rata';
+export const SPINE_POLICIES = ['day-one', 'pro-rata'] as const;
+export type SpinePolicy = (typeof SPINE_POLICIES)[number];
 
 // type alias, not interface: interfaces lack the index signature diffCounts' constraint needs
 export type SwitchCounts = {

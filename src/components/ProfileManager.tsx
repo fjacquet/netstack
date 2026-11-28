@@ -67,7 +67,7 @@ export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileMan
 
   const handleLoad = (profile: Profile) => {
     const loaded = loadProfile(profile.id)
-    if (!loaded) return
+    if (!loaded || loaded.mode === 'hpc') return // HPC profiles: wired in Task 7
     if (loaded.mode !== mode) onModeChange(loaded.mode)
     if (loaded.mode === 'fc') {
       setFCInput(loaded.inputState as Partial<FCSizingInput>)

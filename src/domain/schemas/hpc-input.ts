@@ -1,0 +1,65 @@
+/**
+ * Zod schema for HPC cluster sizing input.
+ * This schema is the single source of truth for the HPCSizingInput TypeScript type.
+ * Use z.infer<typeof HPCSizingInputSchema> -- never declare the type separately.
+ *
+ * Enums are built from the catalog/engine tuples so models, media and policies cannot drift.
+ * Frontend (Ethernet) and rack fields reuse SizingInputSchema entries.
+ */
+
+import { z } from 'zod';
+import { CABLE_MEDIA, FABRIC_TECHS } from '../catalog/hpc-types';
+import { HPC_NIC_MODEL_IDS, HPC_SWITCH_MODEL_IDS } from '../catalog/hpc';
+import { SPINE_POLICIES } from '../engine/hpc/phases';
+import { SizingInputSchema } from './input';
+
+export const CableMediumSchema = z.enum(CABLE_MEDIA);
+
+/** Fabric roles; reused by the BOM schema. */
+export const FABRIC_ROLES = ['compute', 'storage'] as const;
+
+export const FabricInputSchema = z.object({
+  tech: z.enum(FABRIC_TECHS),
+  nicModel: z.enum(HPC_NIC_MODEL_IDS),
+  /** NIC cards per node */
+  nicsPerNode: z.number().int().min(1).max(16),
+  leafModel: z.enum(HPC_SWITCH_MODEL_IDS),
+  spineModel: z.enum(HPC_SWITCH_MODEL_IDS),
+  /** Down:up ratio, 1 = non-blocking */
+  blockingRatio: z.number().min(1).max(4).default(1),
+  nodeLeafMedium: CableMediumSchema,
+  switchMedium: CableMediumSchema,
+  /** Force a UFM appliance even when the switch's internal SM suffices (InfiniBand) */
+  forceUfm: z.boolean().default(false),
+});
+
+const { portsPerServerFrontend, portsPerServerBackend, connectivityType, cableType, leafModel, spineModel } =
+  SizingInputSchema.shape;
+
+export const HPCSizingInputSchema = z.object({
+  targetNodes: z.number().int().min(1).max(100000),
+  /** Nodes to quote in this phase */
+  quoteNodes: z.number().int().min(0),
+  /** Nodes already deployed */
+  deployedNodes: z.number().int().min(0).default(0),
+  spinePolicy: z.enum(SPINE_POLICIES).default('day-one'),
+  compute: FabricInputSchema,
+  storage: FabricInputSchema.nullable(),
+  /** Ethernet frontend/OOB network; ports are per node */
+  frontend: z.object({
+    portsPerNode: portsPerServerFrontend,
+    oobPortsPerNode: portsPerServerBackend,
+    connectivityType,
+    cableType,
+    leafModel,
+    spineModel,
+  }),
+  nodesPerRack: z.number().int().min(1).max(500),
+  rackSize: SizingInputSchema.shape.rackSize,
+  nodeUHeight: SizingInputSchema.shape.serverUHeight,
+  nodeLeafDistanceM: z.number().min(0).default(3),
+  switchDistanceM: z.number().min(0).default(15),
+});
+
+export type FabricInput = z.infer<typeof FabricInputSchema>;
+export type HPCSizingInput = z.infer<typeof HPCSizingInputSchema>;

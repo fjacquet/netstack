@@ -12,6 +12,7 @@
  */
 
 import { z } from 'zod';
+import { AppModeSchema } from './mode';
 
 /** Schema for a single named configuration profile */
 export const ProfileSchema = z.object({
@@ -20,7 +21,7 @@ export const ProfileSchema = z.object({
   /** User-assigned profile name (1-100 characters) */
   name: z.string().min(1).max(100),
   /** Sizing mode this profile was created in */
-  mode: z.enum(['ethernet', 'fc', 'converged']),
+  mode: AppModeSchema,
   /** Network topology (only meaningful for ethernet/converged modes) */
   topology: z.enum(['leaf-spine', 'three-tier']).optional(),
   /** ISO 8601 timestamp when the profile was saved */
