@@ -154,22 +154,22 @@ describe('TENG-04: Core switches = ceil(totalAggrUplinks / effectiveCoreDownlink
 // TENG-05: Oversubscription per boundary
 // ---------------------------------------------------------------------------
 describe('TENG-05: Oversubscription ratios', () => {
-  it('S5248F-ON access (25G down, 100G up), 16 servers/rack, 4 uplinks: access-to-aggr = 1.0', () => {
+  it('S5248F-ON access (25G down, 100G up), 16 servers/rack, 4 uplinks: access-to-aggr = 0.5', () => {
     const result = calculateThreeTierBOM(makeInput({
       accessModel: 'S5248F-ON',
       activeUplinksPerAccess: 4,
     }));
-    // (16 * 25) / (4 * 100) = 400 / 400 = 1.0
-    expect(result.accessToAggrOversubscription).toBe(1.0);
+    // (ceil(16/2) * 25) / (4 * 100) = 200 / 400 = 0.5
+    expect(result.accessToAggrOversubscription).toBe(0.5);
   });
 
-  it('Z9264F-ON access (100G down, 100G up), 16 servers/rack, 4 uplinks: access-to-aggr = 4.0', () => {
+  it('Z9264F-ON access (100G down, 100G up), 16 servers/rack, 4 uplinks: access-to-aggr = 2.0', () => {
     const result = calculateThreeTierBOM(makeInput({
       accessModel: 'Z9264F-ON',
       activeUplinksPerAccess: 4,
     }));
-    // (16 * 100) / (4 * 100) = 1600 / 400 = 4.0
-    expect(result.accessToAggrOversubscription).toBe(4.0);
+    // (8 * 100) / (4 * 100) = 800 / 400 = 2.0
+    expect(result.accessToAggrOversubscription).toBe(2.0);
   });
 
   it('access-to-aggr uses per-switch frontend load (portsPerServerFrontend: 4)', () => {

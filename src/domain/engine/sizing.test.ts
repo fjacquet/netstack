@@ -350,25 +350,25 @@ describe('Cable Quantities (link-based model)', () => {
 // Oversubscription Ratio
 // ---------------------------------------------------------------------------
 describe('Oversubscription Ratio', () => {
-  it('48 servers at 25G with S5248F-ON (4 uplinks, 2 spines → 2 cabled links): (48×25) / (2×100) = 6.0', () => {
+  it('48 servers at 25G with S5248F-ON (4 uplinks, 2 spines → 2 cabled links): (ceil(48/2)×25) / (2×100) = 3.0', () => {
     // 1 rack of 48 servers → 2 leafs → 2 spines (minimum)
     // linksPerLeaf = min(spines=2, effectiveUplinks=4) = 2 → uplinkBandwidth = 2 × 100G = 200G
-    // ratio = (48 × 25) / 200 = 6.0
+    // ratio = (24 × 25) / 200 = 3.0 (frontend 1: 24 ports per leaf)
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 48 }],
       cableType: 'fiber',
     }));
-    expect(result.oversubscriptionRatio).toBeCloseTo(6.0);
+    expect(result.oversubscriptionRatio).toBeCloseTo(3.0);
   });
 
-  it('10 servers at 25G with S5248F-ON (4 uplinks, 2 spines → 2 cabled links): (10×25) / (2×100) = 1.25', () => {
+  it('10 servers at 25G with S5248F-ON (4 uplinks, 2 spines → 2 cabled links): (ceil(10/2)×25) / (2×100) = 0.625', () => {
     // linksPerLeaf = min(2 spines, 4) = 2 → uplinkBandwidth = 2 × 100 = 200G
-    // ratio = (10 × 25) / 200 = 1.25
+    // ratio = (5 × 25) / 200 = 0.625
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 10 }],
       cableType: 'fiber',
     }));
-    expect(result.oversubscriptionRatio).toBeCloseTo(1.25);
+    expect(result.oversubscriptionRatio).toBeCloseTo(0.625);
   });
 
   it('oversubscriptionRatio is present in every BOM result', () => {
@@ -383,18 +383,19 @@ describe('Oversubscription Ratio', () => {
   it('oversubscription uses maxServersPerRack (worst-case rack)', () => {
     // racks: [10, 48] — worst case is 48
     // linksPerLeaf = min(2 spines, 4) = 2 → uplinkBandwidth = 200G
-    // ratio = (48 × 25) / 200 = 6.0
+    // ratio = (24 × 25) / 200 = 3.0
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 10 }, { serverCount: 48 }],
       cableType: 'fiber',
     }));
-    expect(result.oversubscriptionRatio).toBeCloseTo(6.0);
+    expect(result.oversubscriptionRatio).toBeCloseTo(3.0);
   });
 
   it('oversubscription uses links actually cabled per leaf', () => {
     const bom = calculateBOM(makeInput());
     expect(bom.leafSpineCables / bom.leafSwitches).toBe(2);
-    expect(bom.oversubscriptionRatio).toBe((16 * 25) / (2 * 100));
+    expect(bom.oversubscriptionRatio).toBe((8 * 25) / (2 * 100));
+    expect(bom.oversubscriptionRatio).toBe(1);
   });
 
   it('oversubscription uses per-switch frontend load (portsPerServerFrontend: 4)', () => {
@@ -408,9 +409,9 @@ describe('Oversubscription Ratio', () => {
     const one = calculateBOM(makeInput({ activeUplinksPerLeaf: 1 }));
     const two = calculateBOM(makeInput({ activeUplinksPerLeaf: 2 }));
     expect(one.leafSpineCables / one.leafSwitches).toBe(1);
-    expect(one.oversubscriptionRatio).toBe((16 * 25) / (1 * 100));
-    expect(one.oversubscriptionRatio).toBe(4);
-    expect(two.oversubscriptionRatio).toBe(2);
+    expect(one.oversubscriptionRatio).toBe((8 * 25) / (1 * 100));
+    expect(one.oversubscriptionRatio).toBe(2);
+    expect(two.oversubscriptionRatio).toBe(1);
   });
 });
 
@@ -708,13 +709,13 @@ describe('UPLN-02: Active Uplinks Per Leaf', () => {
     expect(result1.oversubscriptionRatio).toBeGreaterThan(result4.oversubscriptionRatio);
   });
 
-  it('activeUplinksPerLeaf: 1, 48 servers at 25G → oversubscription = (48*25) / (1*100) = 12.0', () => {
+  it('activeUplinksPerLeaf: 1, 48 servers at 25G → oversubscription = (24*25) / (1*100) = 6.0', () => {
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 48 }],
       cableType: 'fiber',
       activeUplinksPerLeaf: 1,
     }));
-    expect(result.oversubscriptionRatio).toBeCloseTo(12.0);
+    expect(result.oversubscriptionRatio).toBeCloseTo(6.0);
   });
 
   it('activeUplinksPerLeaf: 2 with 2 spines → linksPerLeaf = min(2, min(2,4)) = 2', () => {
