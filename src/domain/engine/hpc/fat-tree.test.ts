@@ -56,4 +56,7 @@ describe('fat-tree', () => {
   it('returns null above 3-level capacity', () => {
     expect(designFatTree(65537, QM)).toBeNull();
   });
+  it('0 endpoints: degenerate design with 0 leafs and the 2-spine minimum', () => {
+    expect(designFatTree(0, QM)).toMatchObject({ levels: 2, leafs: 0, spines: 2 });
+  });
 });

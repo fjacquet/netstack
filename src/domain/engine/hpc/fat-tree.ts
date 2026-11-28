@@ -34,11 +34,13 @@ export function splitLeafPorts(leafRadix: number, blockingRatio: number): { down
 }
 
 export function nextDivisorAtLeast(n: number, min: number): number | undefined {
-  for (let d = Math.max(1, min); d <= n; d++) {
-    if (n % d === 0) return d;
-  }
-  return undefined;
+  const start = Math.max(1, min);
+  return Array.from({ length: Math.max(0, n - start + 1) }, (_, i) => start + i).find((d) => n % d === 0);
 }
+
+/** Uppers needed to terminate every lower uplink, before divisor rounding. */
+const minUppers = (lowerCount: number, uplinksPerLower: number, upperRadix: number): number =>
+  Math.ceil((lowerCount * uplinksPerLower) / upperRadix);
 
 /** The minimum is applied before rounding so the result always divides the uplinks. */
 export function upperTierCount(
@@ -47,7 +49,7 @@ export function upperTierCount(
   upperRadix: number,
   min = 1,
 ): number | undefined {
-  return nextDivisorAtLeast(uplinksPerLower, Math.max(min, Math.ceil((lowerCount * uplinksPerLower) / upperRadix)));
+  return nextDivisorAtLeast(uplinksPerLower, Math.max(min, minUppers(lowerCount, uplinksPerLower, upperRadix)));
 }
 
 export function twoLevelCapacity(p: FatTreeParams): number {
@@ -59,11 +61,13 @@ export function threeLevelCapacity(p: FatTreeParams): number {
 }
 
 export function designFatTree(endpoints: number, p: FatTreeParams): FatTreeDesign | null {
-  if (endpoints > threeLevelCapacity(p)) return null;
+  const threeCap = threeLevelCapacity(p);
+  if (endpoints > threeCap) return null;
   const { down, up } = splitLeafPorts(p.leafRadix, p.blockingRatio);
   const leafs = Math.ceil(endpoints / down);
+  const twoCap = p.spineRadix * down;
 
-  if (endpoints <= twoLevelCapacity(p)) {
+  if (endpoints <= twoCap) {
     const spines = upperTierCount(leafs, up, p.spineRadix, 2);
     if (spines === undefined) return null;
     return {
@@ -73,9 +77,9 @@ export function designFatTree(endpoints: number, p: FatTreeParams): FatTreeDesig
       leafs,
       aggregations: 0,
       spines,
-      spinesBeforeRounding: Math.max(2, Math.ceil((leafs * up) / p.spineRadix)),
+      spinesBeforeRounding: Math.max(2, minUppers(leafs, up, p.spineRadix)),
       leafsPerPod: 0,
-      maxEndpoints: twoLevelCapacity(p),
+      maxEndpoints: twoCap,
     };
   }
 
@@ -92,8 +96,8 @@ export function designFatTree(endpoints: number, p: FatTreeParams): FatTreeDesig
     leafs,
     aggregations: pods * up,
     spines: up * spinesPerPlane,
-    spinesBeforeRounding: up * Math.max(1, Math.ceil((pods * aggUp) / p.spineRadix)),
+    spinesBeforeRounding: up * Math.max(1, minUppers(pods, aggUp, p.spineRadix)),
     leafsPerPod,
-    maxEndpoints: threeLevelCapacity(p),
+    maxEndpoints: threeCap,
   };
 }
