@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_HPC_INPUT } from '../schemas/defaults';
+import type { FabricCounts } from '../schemas/hpc-bom';
+import type { HPCSizingInput } from '../schemas/hpc-input';
+import { calculateHPCBOM, chunkRacks, diffFabricCounts } from './hpc-sizing';
+
+const base: HPCSizingInput = {
+  ...DEFAULT_HPC_INPUT,
+  compute: { ...DEFAULT_HPC_INPUT.compute, nodeLeafMedium: 'optics' },
+};
+const withCompute = (c: Partial<HPCSizingInput['compute']>, o: Partial<HPCSizingInput> = {}): HPCSizingInput => ({
+  ...base,
+  ...o,
+  compute: { ...base.compute, ...c },
+});
+const codes = (b: ReturnType<typeof calculateHPCBOM>) => b.advisories.map((a) => a.code);
+
+describe('chunkRacks', () => {
+  it('fills racks then leaves the remainder', () => {
+    expect(chunkRacks(70, 32)).toEqual([{ serverCount: 32 }, { serverCount: 32 }, { serverCount: 6 }]);
+  });
+});
+
+describe('calculateHPCBOM reference fixture', () => {
+  const bom = calculateHPCBOM(base);
+  it('sizes a 2-level fabric', () => {
+    expect(bom.compute?.levels).toBe(2);
+    expect(bom.compute?.target).toMatchObject({ leafs: 32, spines: 16 });
+  });
+  it('orders the quoted phase', () => {
+    expect(bom.compute?.toOrder).toMatchObject({ leafs: 8, spines: 16, ufmAppliances: 0 });
+    expect(bom.compute?.toOrder.cabling.find((c) => c.tier === 'node-leaf')).toMatchObject({
+      links: 256, cables: 256, switchTransceivers: 128, nicTransceivers: 256,
+    });
+    expect(bom.frontendBom?.racks).toBe(8);
+  });
+  it('pro-rata orders fewer spines and warns about recabling', () => {
+    const b = calculateHPCBOM({ ...base, spinePolicy: 'pro-rata' });
+    expect(b.compute?.toOrder.spines).toBe(4);
+    expect(codes(b).filter((c) => c === 'HPC_RECABLING_REQUIRED')).toHaveLength(1);
+  });
+  it('adds UFM appliances above the internal SM limit, with 3 levels', () => {
+    const b = calculateHPCBOM({ ...base, targetNodes: 3000 });
+    expect(b.compute?.toOrder.ufmAppliances).toBe(2);
+    expect(b.compute?.levels).toBe(3);
+  });
+});
+
+describe('calculateHPCBOM phases', () => {
+  it('quoteNodes 0 orders nothing and has no frontend', () => {
+    const b = calculateHPCBOM({ ...base, quoteNodes: 0 });
+    const o = b.compute?.toOrder;
+    expect([o?.leafs, o?.aggregations, o?.spines, o?.ufmAppliances]).toEqual([0, 0, 0, 0]);
+    expect(o?.cabling.every((c) => c.links + c.cables + c.switchTransceivers + c.nicTransceivers === 0)).toBe(true);
+    expect(b.frontendBom).toBeNull();
+  });
+  it('day-one second phase orders no spines', () => {
+    const b = calculateHPCBOM({ ...base, deployedNodes: 256, quoteNodes: 256 });
+    expect(b.compute?.toOrder).toMatchObject({ spines: 0, leafs: 8 });
+  });
+  it('rejects deployed + quote above target', () => {
+    const b = calculateHPCBOM({ ...base, deployedNodes: 1000, quoteNodes: 100 });
+    expect(b.violations.map((v) => v.code)).toContain('HPC_NODE_COUNT_EXCEEDS_TARGET');
+    expect(b.compute).toBeNull();
+  });
+});
+
+describe('calculateHPCBOM fabric checks', () => {
+  it('flags Ethernet tech with an InfiniBand leaf', () => {
+    const b = calculateHPCBOM(withCompute({ tech: 'ethernet' }));
+    expect(b.violations.map((v) => v.code)).toContain('HPC_SWITCH_TECH_MISMATCH');
+    expect(b.compute).toBeNull();
+  });
+  it('sizes ConnectX-8 Ethernet with two links per cage', () => {
+    const b = calculateHPCBOM(
+      withCompute(
+        { tech: 'ethernet', nicModel: 'CX8-C8180', leafModel: 'SN5600', spineModel: 'SN5600' },
+        { targetNodes: 128, quoteNodes: 128 },
+      ),
+    );
+    expect(b.compute?.target.leafs).toBe(4);
+  });
+  it('reports capacity exceeded', () => {
+    const b = calculateHPCBOM({ ...base, targetNodes: 70000, quoteNodes: 0 });
+    expect(b.violations).toContainEqual({
+      code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric: 'compute', endpoints: 70000, maxEndpoints: 65536,
+    });
+    expect(b.compute).toBeNull();
+  });
+  it('sizes the storage fabric independently', () => {
+    const b = calculateHPCBOM({ ...base, storage: { ...base.compute, nicsPerNode: 1 } });
+    expect(b.storage).not.toBeNull();
+    expect(b.storage?.fabric).toBe('storage');
+  });
+  it('warns when DAC exceeds reach', () => {
+    const b = calculateHPCBOM(withCompute({ nodeLeafMedium: 'dac' }));
+    expect(b.advisories).toContainEqual(expect.objectContaining({ code: 'HPC_REACH_EXCEEDED', maxReachM: 2 }));
+  });
+});
+
+describe('calculateHPCBOM advisories on unverified and rounded fabrics', () => {
+  const z9432 = withCompute(
+    { tech: 'ethernet', leafModel: 'Z9432F-ON', spineModel: 'Z9432F-ON', blockingRatio: 2 },
+    { targetNodes: 21, quoteNodes: 21, deployedNodes: 0 },
+  );
+  const b = calculateHPCBOM(z9432);
+  it('flags unverified models once', () => {
+    const u = b.advisories.filter((a) => a.code === 'HPC_UNVERIFIED_CATALOG');
+    expect(u).toEqual([{ code: 'HPC_UNVERIFIED_CATALOG', modelId: 'Z9432F-ON' }]);
+  });
+  it('flags spine rounding', () => {
+    expect(b.advisories).toContainEqual({
+      code: 'HPC_SPINE_ROUNDING', fabric: 'compute', requiredSpines: 2, roundedSpines: 11, uplinksPerLeaf: 11,
+    });
+  });
+});
+
+describe('diffFabricCounts', () => {
+  const mk = (n: number): FabricCounts => ({
+    leafs: 10 * n, aggregations: n, spines: 2 * n, ufmAppliances: n,
+    cabling: [{ tier: 'node-leaf', medium: 'aoc', links: 5 * n, cables: 4 * n, switchTransceivers: 3 * n, nicTransceivers: n }],
+  });
+  it('subtracts numbers and keeps tier/medium', () => {
+    expect(diffFabricCounts(mk(3), mk(1))).toEqual({
+      leafs: 20, aggregations: 2, spines: 4, ufmAppliances: 2,
+      cabling: [{ tier: 'node-leaf', medium: 'aoc', links: 10, cables: 8, switchTransceivers: 6, nicTransceivers: 2 }],
+    });
+  });
+});
