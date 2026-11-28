@@ -129,6 +129,16 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
     });
   }
 
+  // LEAF_PORT_SATURATION: servers x frontend ports split across the redundant pair exceed one leaf's downlinks
+  const leafDownlinkPortsRequired = Math.ceil((maxServersPerRack * input.portsPerServerFrontend) / 2);
+  if (leafDownlinkPortsRequired > LEAF.downlinkPorts) {
+    violations.push({
+      code: 'LEAF_PORT_SATURATION',
+      required: leafDownlinkPortsRequired,
+      available: LEAF.downlinkPorts,
+    });
+  }
+
   // OOB_PORT_SATURATION: OOB ports required exceed one switch's capacity
   // Uses maxServersPerRack (worst-case rack) for accurate saturation detection.
   if (oobPortsRequired > OOB.downlinkPorts) {

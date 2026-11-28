@@ -169,6 +169,16 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
     });
   }
 
+  // ACCESS_PORT_SATURATION: servers x frontend ports split across the redundant pair exceed one access switch's downlinks
+  const accessDownlinkPortsRequired = Math.ceil((maxServersPerRack * input.portsPerServerFrontend) / 2);
+  if (accessDownlinkPortsRequired > ACCESS.downlinkPorts) {
+    violations.push({
+      code: 'ACCESS_PORT_SATURATION',
+      required: accessDownlinkPortsRequired,
+      available: ACCESS.downlinkPorts,
+    });
+  }
+
   // OOB_PORT_SATURATION
   if (oobPortsRequired > OOB.downlinkPorts) {
     violations.push({

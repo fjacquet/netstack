@@ -391,6 +391,14 @@ describe('Constraint violations', () => {
     expect(v[0].code).toBe('OOB_PORT_SATURATION');
   });
 
+  it('ACCESS_PORT_SATURATION when servers x frontend ports / 2 exceeds access downlinks', () => {
+    const base = { racks: [{ serverCount: 20 }], portsPerServerFrontend: 2, cableType: 'fiber' as const };
+    const v = calculateThreeTierBOM(makeInput({ ...base, accessModel: 'S5212F-ON' })).violations.find(x => x.code === 'ACCESS_PORT_SATURATION');
+    expect(v).toEqual({ code: 'ACCESS_PORT_SATURATION', required: 20, available: 12 });
+    const ok = calculateThreeTierBOM(makeInput({ ...base, accessModel: 'S5248F-ON' })).violations.find(x => x.code === 'ACCESS_PORT_SATURATION');
+    expect(ok).toBeUndefined();
+  });
+
   it('no OOB_PORT_SATURATION when within capacity', () => {
     const result = calculateThreeTierBOM(makeInput({
       racks: [{ serverCount: 16 }],

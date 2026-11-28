@@ -181,6 +181,14 @@ describe('SIZE-05: OOB Switches', () => {
     expect(result.oobSwitches).toBe(1);
   });
 
+  it('LEAF_PORT_SATURATION when servers x frontend ports / 2 exceeds leaf downlinks', () => {
+    const base = { racks: [{ serverCount: 20 }], portsPerServerFrontend: 2, cableType: 'fiber' as const };
+    const v = calculateBOM(makeInput({ ...base, leafModel: 'S5212F-ON' })).violations.find(x => x.code === 'LEAF_PORT_SATURATION');
+    expect(v).toEqual({ code: 'LEAF_PORT_SATURATION', required: 20, available: 12 });
+    const ok = calculateBOM(makeInput({ ...base, leafModel: 'S5248F-ON' })).violations.find(x => x.code === 'LEAF_PORT_SATURATION');
+    expect(ok).toBeUndefined();
+  });
+
   it('1 rack with 46 servers → 1 OOB switch (46+2=48, exactly at limit, NO violation)', () => {
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 46 }],
