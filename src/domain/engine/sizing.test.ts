@@ -316,7 +316,7 @@ describe('Cable Quantities (link-based model)', () => {
 // Oversubscription Ratio
 // ---------------------------------------------------------------------------
 describe('Oversubscription Ratio', () => {
-  it('48 servers at 25G with S5248F-ON (4 uplinks): (48×25) / (4×100) = 3.0', () => {
+  it('48 servers at 25G with S5248F-ON (4 uplinks, 2 spines → 2 cabled links): (48×25) / (2×100) = 6.0', () => {
     // 1 rack of 48 servers → 2 leafs → 2 spines (minimum)
     // effectiveUplinks = min(activeUplinksPerLeaf=4, LEAF.uplinkPorts=4) = 4
     // uplinkBandwidth = 4 × 100G = 400G
@@ -325,17 +325,17 @@ describe('Oversubscription Ratio', () => {
       racks: [{ serverCount: 48 }],
       cableType: 'fiber',
     }));
-    expect(result.oversubscriptionRatio).toBeCloseTo(3.0);
+    expect(result.oversubscriptionRatio).toBeCloseTo(6.0);
   });
 
-  it('10 servers at 25G with S5248F-ON (4 uplinks): (10×25) / (4×100) = 0.625', () => {
+  it('10 servers at 25G with S5248F-ON (4 uplinks, 2 spines → 2 cabled links): (10×25) / (2×100) = 1.25', () => {
     // effectiveUplinks = min(4, 4) = 4 → uplinkBandwidth = 4 × 100 = 400G
     // ratio = (10 × 25) / 400 = 0.625
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 10 }],
       cableType: 'fiber',
     }));
-    expect(result.oversubscriptionRatio).toBeCloseTo(0.625);
+    expect(result.oversubscriptionRatio).toBeCloseTo(1.25);
   });
 
   it('oversubscriptionRatio is present in every BOM result', () => {
@@ -355,7 +355,7 @@ describe('Oversubscription Ratio', () => {
       racks: [{ serverCount: 10 }, { serverCount: 48 }],
       cableType: 'fiber',
     }));
-    expect(result.oversubscriptionRatio).toBeCloseTo(3.0);
+    expect(result.oversubscriptionRatio).toBeCloseTo(6.0);
   });
 
   it('oversubscription uses links actually cabled per leaf', () => {
@@ -719,7 +719,7 @@ describe('UPLN-02: Active Uplinks Per Leaf', () => {
     expect(result1.qsfp28Count).toBeLessThan(result4.qsfp28Count);
   });
 
-  it('changing activeUplinksPerLeaf from 4 to 2 reduces leafSpineCables and increases oversubscription', () => {
+  it('changing activeUplinksPerLeaf from 4 to 2 with only 2 spines caps cabled links, so ratio is unchanged', () => {
     // 3 racks → 6 leafs → 2 spines
     // uplinks=4: linksPerLeaf = min(2, min(4,4)) = 2 → leafSpineCables = 6×2 = 12
     // uplinks=2: linksPerLeaf = min(2, min(2,4)) = 2 → leafSpineCables = 6×2 = 12 (same, limited by spines)
@@ -735,7 +735,7 @@ describe('UPLN-02: Active Uplinks Per Leaf', () => {
       cableType: 'fiber',
       activeUplinksPerLeaf: 2,
     }));
-    expect(result2.oversubscriptionRatio).toBeGreaterThan(result4.oversubscriptionRatio);
+    expect(result2.oversubscriptionRatio).toBe(result4.oversubscriptionRatio);
   });
 });
 
