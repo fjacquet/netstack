@@ -28,6 +28,8 @@ export const ConvergedBOMSchema = z.object({
   violations: z.array(
     z.union([ConstraintViolationSchema, FCConstraintViolationSchema, ThreeTierConstraintViolationSchema])
   ),
+  /** Network racks for topology core devices plus FC switches (FC in server rack when racks=1) */
+  networkRacks: z.number().int().min(0),
   /** Original converged input that produced this BOM */
   input: ConvergedSizingInputSchema,
 });

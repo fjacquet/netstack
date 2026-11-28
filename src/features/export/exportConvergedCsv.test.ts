@@ -114,6 +114,7 @@ const convergedBomWithFC: ConvergedBOM = {
   threeTierBom: null,
   fcBom: mockFCBom,
   violations: [],
+  networkRacks: 1,
   input: mockConvergedInput,
 }
 
@@ -123,6 +124,7 @@ const convergedBomNoFC: ConvergedBOM = {
   threeTierBom: null,
   fcBom: null,
   violations: [],
+  networkRacks: 1,
   input: { ...mockConvergedInput, hbaPortsPerServer: 0 },
 }
 

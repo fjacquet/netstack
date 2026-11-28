@@ -470,7 +470,7 @@ export function ConvergedBOMPanel() {
                   <span className="text-muted-foreground">{t('sizing.rackCount')}</span>
                   <span className="font-semibold">{ttBom.racks}</span>
                   <span className="text-muted-foreground">{t('threeTier.networkRacks')}</span>
-                  <span className="font-semibold">{ttBom.networkRacks}</span>
+                  <span className="font-semibold">{bom.networkRacks}</span>
                   <span className="text-muted-foreground">{t('sizing.switchPositioning')}</span>
                   <span className="font-semibold">{ttBom.switchPositioning}</span>
                 </div>
