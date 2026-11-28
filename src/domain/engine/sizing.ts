@@ -102,12 +102,14 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const vltCables = racks * 2;
 
   // ─── Oversubscription Ratio ───────────────────────────────────────────────
-  // (maxServersPerRack × server link speed) / (linksPerLeaf × leaf uplink speed)
+  // (per-leaf frontend ports × server link speed) / (linksPerLeaf × leaf uplink speed)
+  // Frontend cables split across the redundant leaf pair, so one leaf carries ceil(servers × ports / 2).
   // Uses worst-case rack and the uplinks actually cabled per leaf (one per spine, capped by effectiveUplinks).
+  const leafDownlinkPortsRequired = Math.ceil((maxServersPerRack * input.portsPerServerFrontend) / 2);
   const uplinkBandwidth = linksPerLeaf * (LEAF.uplinkSpeedGbE ?? 0);
   const oversubscriptionRatio =
     uplinkBandwidth > 0
-      ? (maxServersPerRack * LEAF.downlinkSpeedGbE) / uplinkBandwidth
+      ? (leafDownlinkPortsRequired * LEAF.downlinkSpeedGbE) / uplinkBandwidth
       : 0;
 
   // ─── Switch Overhead U-height (POS-04) ───────────────────────────────────
@@ -128,7 +130,6 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   }
 
   // LEAF_PORT_SATURATION: servers x frontend ports split across the redundant pair exceed one leaf's downlinks
-  const leafDownlinkPortsRequired = Math.ceil((maxServersPerRack * input.portsPerServerFrontend) / 2);
   if (leafDownlinkPortsRequired > LEAF.downlinkPorts) {
     violations.push({
       code: 'LEAF_PORT_SATURATION',

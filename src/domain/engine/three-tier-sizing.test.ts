@@ -172,6 +172,13 @@ describe('TENG-05: Oversubscription ratios', () => {
     expect(result.accessToAggrOversubscription).toBe(4.0);
   });
 
+  it('access-to-aggr uses per-switch frontend load (portsPerServerFrontend: 4)', () => {
+    // 16 servers x 4 ports / 2 switches = 32 ports per access switch x 25G = 800G
+    // S5248F-ON: 4 uplinks x 100G = 400G -> ratio 2.0
+    const result = calculateThreeTierBOM(makeInput({ portsPerServerFrontend: 4, activeUplinksPerAccess: 4 }));
+    expect(result.accessToAggrOversubscription).toBe(2);
+  });
+
   it('aggr-to-core oversubscription is computed (non-zero)', () => {
     const result = calculateThreeTierBOM(makeInput());
     // Z9264F-ON aggr: 60 eff downlinks, 4 uplinks, same speed (100G)

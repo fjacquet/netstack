@@ -397,6 +397,13 @@ describe('Oversubscription Ratio', () => {
     expect(bom.oversubscriptionRatio).toBe((16 * 25) / (2 * 100));
   });
 
+  it('oversubscription uses per-switch frontend load (portsPerServerFrontend: 4)', () => {
+    // 48 servers x 4 ports / 2 switches = 96 ports per leaf; 2 cabled 100G uplinks = 200G
+    // ratio = (96 x 25) / 200 = 12
+    const bom = calculateBOM(makeInput({ racks: [{ serverCount: 48 }], portsPerServerFrontend: 4 }));
+    expect(bom.oversubscriptionRatio).toBe(12);
+  });
+
   it('activeUplinksPerLeaf: 1 cables 1 link per leaf and doubles the ratio vs 2 uplinks', () => {
     const one = calculateBOM(makeInput({ activeUplinksPerLeaf: 1 }));
     const two = calculateBOM(makeInput({ activeUplinksPerLeaf: 2 }));

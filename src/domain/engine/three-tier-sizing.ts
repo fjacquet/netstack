@@ -112,7 +112,9 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
   // --- TENG-05: Oversubscription Ratios ---
   // Access uplink speed: use uplinkSpeedGbE if available, else downlinkSpeedGbE (symmetric)
   const accessUplinkSpeed = ACCESS.uplinkSpeedGbE ?? ACCESS.downlinkSpeedGbE;
-  const accessDownlinkBandwidth = maxServersPerRack * ACCESS.downlinkSpeedGbE;
+  // Frontend cables split across the redundant access pair: one switch carries ceil(servers x ports / 2)
+  const accessDownlinkPortsRequired = Math.ceil((maxServersPerRack * input.portsPerServerFrontend) / 2);
+  const accessDownlinkBandwidth = accessDownlinkPortsRequired * ACCESS.downlinkSpeedGbE;
   const accessUplinkBandwidth = effectiveUplinksPerAccess * accessUplinkSpeed;
   const accessToAggrOversubscription = accessUplinkBandwidth > 0
     ? accessDownlinkBandwidth / accessUplinkBandwidth
@@ -171,7 +173,6 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
   }
 
   // ACCESS_PORT_SATURATION: servers x frontend ports split across the redundant pair exceed one access switch's downlinks
-  const accessDownlinkPortsRequired = Math.ceil((maxServersPerRack * input.portsPerServerFrontend) / 2);
   // Symmetric models (uplinkPorts=0) share ports between uplinks and downlinks
   const accessDownlinksAvailable =
     ACCESS.uplinkPorts === 0 ? ACCESS.downlinkPorts - effectiveUplinksPerAccess : ACCESS.downlinkPorts;
