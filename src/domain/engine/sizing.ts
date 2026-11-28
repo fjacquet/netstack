@@ -102,10 +102,9 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const vltCables = racks * 2;
 
   // ─── Oversubscription Ratio ───────────────────────────────────────────────
-  // (maxServersPerRack × server link speed) / (effectiveUplinks × leaf uplink speed)
-  // Uses worst-case rack and effective (user-configured, model-clamped) uplink count.
-  // effectiveUplinks = min(activeUplinksPerLeaf, LEAF.uplinkPorts) — UPLN-02
-  const uplinkBandwidth = effectiveUplinks * (LEAF.uplinkSpeedGbE ?? 0);
+  // (maxServersPerRack × server link speed) / (linksPerLeaf × leaf uplink speed)
+  // Uses worst-case rack and the uplinks actually cabled per leaf (one per spine, capped by effectiveUplinks).
+  const uplinkBandwidth = linksPerLeaf * (LEAF.uplinkSpeedGbE ?? 0);
   const oversubscriptionRatio =
     uplinkBandwidth > 0
       ? (maxServersPerRack * LEAF.downlinkSpeedGbE) / uplinkBandwidth

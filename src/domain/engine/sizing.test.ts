@@ -357,6 +357,12 @@ describe('Oversubscription Ratio', () => {
     }));
     expect(result.oversubscriptionRatio).toBeCloseTo(3.0);
   });
+
+  it('oversubscription uses links actually cabled per leaf', () => {
+    const bom = calculateBOM(makeInput());
+    expect(bom.leafSpineCables / bom.leafSwitches).toBe(2);
+    expect(bom.oversubscriptionRatio).toBe((16 * 25) / (2 * 100));
+  });
 });
 
 // ---------------------------------------------------------------------------
