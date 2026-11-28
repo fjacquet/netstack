@@ -115,6 +115,23 @@ describe('FC-05: Dual-fabric topology', () => {
     expect(result.podLicensesRequired).toBeGreaterThan(0);
   });
 
+  it('POD licenses are sized per switch (device share + ISL) in a multi-switch fabric', () => {
+    // G720: base 24, total 64, unit 8. 94 hosts + ceil(1*12/2)=6 storage = 100 demand per fabric.
+    // One switch cannot hold it (64 - 4 ISL = 60 device ports) -> ceil(100/60) = 2 switches.
+    // Per switch: ceil(100/2) = 50 device + 4 ISL = 54 ports -> (54-24)/8 = ceil(3.75) = 4 licenses.
+    // 4 licenses x 2 switches x 2 fabrics = 16 (not 5 x 2 x 2 = 20 from a full 64-port switch).
+    const result = calculateFCBOM(makeInput({
+      racks: [{ serverCount: 94 }],
+      hbaPortsPerServer: 2,
+      storageArrayCount: 1,
+      storageTargetPorts: 12,
+      fcSwitchModel: 'G720',
+      islPortsPerSwitch: 4,
+    }));
+    expect(result.fabricASwitches).toBe(2);
+    expect(result.podLicensesRequired).toBe(16);
+  });
+
   it('input is echoed back in result', () => {
     const input = makeInput();
     const result = calculateFCBOM(input);

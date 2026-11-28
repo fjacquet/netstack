@@ -127,7 +127,7 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
   // Pass 1: Check if a single switch can handle total demand WITHOUT ISL reservation.
   // Single-switch fabrics have no inter-switch links — no ISL ports needed.
   const totalDemand = hostPortsPerFabric + storagePortsPerFabric;
-  const { effectivePorts: fullEffectivePorts, podLicensesRequired: podLicensesPerSwitch } =
+  const { effectivePorts: fullEffectivePorts, podLicensesRequired: singleSwitchPodLicenses } =
     computeEffectivePorts(totalDemand, SW.basePorts, SW.totalPorts, SW.podLicenseUnit);
 
   const isSingleSwitch = totalDemand <= fullEffectivePorts;
@@ -142,6 +142,18 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
     const devicePortsPerSwitch = Math.max(1, fullEffectivePorts - effectiveIslPerSwitchPass2);
     fabricSwitchCount = Math.max(1, Math.ceil(totalDemand / devicePortsPerSwitch));
   }
+
+  // Licenses follow what each switch actually carries: its device share plus ISL ports.
+  // Single-switch fabrics have no ISLs, so the pass-1 value stands.
+  const podLicensesPerSwitch = isSingleSwitch
+    ? singleSwitchPodLicenses
+    : computeEffectivePorts(
+        Math.ceil(totalDemand / fabricSwitchCount) +
+          Math.min(input.islPortsPerSwitch, SW.maxIslPorts),
+        SW.basePorts,
+        SW.totalPorts,
+        SW.podLicenseUnit,
+      ).podLicensesRequired;
 
   // Total POD licenses: per-switch count × switches in both fabrics
   const podLicensesRequired = podLicensesPerSwitch * fabricSwitchCount * 2;
