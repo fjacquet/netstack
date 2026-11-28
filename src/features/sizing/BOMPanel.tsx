@@ -518,7 +518,7 @@ export function BOMPanel() {
   const spineAvailable = SWITCH_CATALOG['S5232F-ON'].downlinkPorts
   const spinePct = Math.round((spineUsed / spineAvailable) * 100)
 
-  const oobUsed = maxServersPerRack + 2
+  const oobUsed = maxServersPerRack * bom.input.portsPerServerBackend + 2
   const oobAvailable = SWITCH_CATALOG['S3248T-ON'].downlinkPorts
   const oobPct = Math.round((oobUsed / oobAvailable) * 100)
 

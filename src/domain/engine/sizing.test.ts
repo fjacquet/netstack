@@ -213,6 +213,18 @@ describe('SIZE-05: OOB Switches', () => {
     }
   });
 
+  it('backend ports count toward OOB: 48 servers x 2 backend + 2 = 98 -> 3 switches, saturation', () => {
+    const result = calculateBOM(makeInput({
+      racks: [{ serverCount: 48 }],
+      portsPerServerBackend: 2,
+      cableType: 'fiber',
+    }));
+    expect(result.oobSwitches).toBe(3);
+    expect(result.violations.find(v => v.code === 'OOB_PORT_SATURATION')).toEqual({
+      code: 'OOB_PORT_SATURATION', required: 98, available: 48,
+    });
+  });
+
   it('3 racks with 20 servers each → 3 OOB switches', () => {
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 20 }, { serverCount: 20 }, { serverCount: 20 }],

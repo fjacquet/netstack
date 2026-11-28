@@ -90,7 +90,7 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
     : 2;
 
   // --- OOB Switches ---
-  const oobPortsRequired = maxServersPerRack + 2;
+  const oobPortsRequired = maxServersPerRack * input.portsPerServerBackend + 2;
   const oobSwitchesPerRack = Math.ceil(oobPortsRequired / OOB.downlinkPorts);
   const oobSwitches = racks * oobSwitchesPerRack;
 
