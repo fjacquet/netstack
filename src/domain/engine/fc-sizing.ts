@@ -187,10 +187,12 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
     });
   }
 
-  // FC_PORT_SATURATION: demand exceeds the switch model's total port capacity.
-  // Uses fullEffectivePorts (no ISL reservation) — ISL ports don't apply to saturation check
-  // because this violation fires when the model is fundamentally too small regardless of ISL config.
-  if (totalDemand > fullEffectivePorts) {
+  // FC_PORT_SATURATION: scale-out cannot help — after ISL reservation no device ports remain
+  // on a switch of this model. Plain demand > one switch's ports is handled by adding switches.
+  if (
+    fabricSwitchCount > 1 &&
+    fullEffectivePorts <= Math.min(input.islPortsPerSwitch, SW.maxIslPorts)
+  ) {
     violations.push({
       code: 'FC_PORT_SATURATION',
       requiredPorts: totalDemand,
@@ -198,12 +200,13 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
     });
   }
 
-  // FC_ISL_UNDERPROVISIONED: user provisioned fewer ISL ports than the fan-in formula requires.
-  // Only fires for multi-switch fabrics — single-switch fabrics have no ISLs by design.
-  if (fabricSwitchCount > 1 && effectiveIslPerSwitch < islCount) {
+  // FC_ISL_UNDERPROVISIONED: fabric-total ISLs supplied (each ISL uses a port on two switches)
+  // is below what the fan-in formula requires. Single-switch fabrics have no ISLs by design.
+  const islsSupplied = Math.floor((effectiveIslPerSwitch * fabricSwitchCount) / 2);
+  if (fabricSwitchCount > 1 && islsSupplied < islCount) {
     violations.push({
       code: 'FC_ISL_UNDERPROVISIONED',
-      islsAvailable: effectiveIslPerSwitch,
+      islsAvailable: islsSupplied,
       islsRequired: islCount,
     });
   }
