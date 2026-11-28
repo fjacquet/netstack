@@ -127,12 +127,13 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
 
   // --- Transceivers (fiber only -- 2 per cable link) ---
   const isFiber = input.cableType === 'fiber';
-  // SFP28 for 25G server-access links
-  const sfp28Count = isFiber && ACCESS.downlinkSpeedGbE === 25 ? 2 * serverAccessCables : 0;
-  // QSFP28 for 100G access-aggr links
-  const qsfp28Count = isFiber && accessUplinkSpeed === 100 ? 2 * accessAggrCables : 0;
-  // QSFP56-DD for 400G aggr-core links
+  // Each tier's optic follows its link speed: 25G -> SFP28, 100G -> QSFP28, 400G -> QSFP56-DD
   const aggrCoreSpeed = AGGR.uplinkSpeedGbE ?? AGGR.downlinkSpeedGbE;
+  const sfp28Count = isFiber && ACCESS.downlinkSpeedGbE === 25 ? 2 * serverAccessCables : 0;
+  const qsfp28Count =
+    (isFiber && ACCESS.downlinkSpeedGbE === 100 ? 2 * serverAccessCables : 0) +
+    (isFiber && accessUplinkSpeed === 100 ? 2 * accessAggrCables : 0) +
+    (isFiber && aggrCoreSpeed === 100 ? 2 * aggrCoreCables : 0);
   const qsfp56ddCount = isFiber && aggrCoreSpeed === 400 ? 2 * aggrCoreCables : 0;
 
   // --- Cable Schedule (Phase 26, CABLE-03) ---
