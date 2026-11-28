@@ -5,6 +5,7 @@
  */
 
 import { z } from 'zod';
+import { FABRIC_TECHS } from '../catalog/hpc-types';
 
 export const SwitchSpecSchema = z.object({
   /** Switch model identifier */
@@ -35,3 +36,17 @@ export const SwitchSpecSchema = z.object({
 
 /** Inferred TypeScript type — do not declare separately */
 export type SwitchSpecInput = z.infer<typeof SwitchSpecSchema>;
+
+/** Runtime validator for HPC switch overrides; mirrors the HPCSwitchSpec interface. */
+export const HPCSwitchSpecSchema = z.object({
+  modelId: z.string().min(1),
+  vendor: z.enum(['nvidia', 'dell']),
+  tech: z.enum(FABRIC_TECHS),
+  cages: z.number().int().min(1),
+  portsPerCage: z.partialRecord(z.enum(['400', '800']), z.number().int().min(1)),
+  laneGbps: z.union([z.literal(50), z.literal(100), z.literal(200)]),
+  uHeight: z.number().int().min(1),
+  internalSmMaxNodes: z.number().int().min(1).optional(),
+  verified: z.boolean(),
+  sourceUrl: z.string().url(),
+});

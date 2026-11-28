@@ -10,23 +10,25 @@
  * - Returns a new Record<string, SwitchSpec> — always a fresh object
  */
 
+import type { z } from 'zod';
 import { SwitchSpecSchema } from '../schemas/catalog';
 import type { SwitchSpec } from './types';
 
 /**
- * Merges a JSON override into the base hardware catalog.
+ * Merges a JSON override into a base catalog, validating each entry with `schema`.
  *
- * @param base - The base catalog to extend (e.g., SWITCH_CATALOG). Never mutated.
- * @param overrideJson - Optional JSON string mapping model IDs to SwitchSpec objects.
+ * @param base - The base catalog to extend. Never mutated.
+ * @param overrideJson - Optional JSON string mapping model IDs to spec objects.
  *   - If undefined or empty string: returns a shallow copy of base.
  *   - If malformed JSON: throws a SyntaxError.
- *   - If any entry fails Zod validation: throws a ZodError.
- * @returns A new Record<string, SwitchSpec> with base entries plus validated overrides.
+ *   - If any entry fails validation: throws a ZodError.
+ * @returns A new record with base entries plus validated overrides.
  */
-export function mergeCatalog(
-  base: Record<string, SwitchSpec>,
-  overrideJson?: string
-): Record<string, SwitchSpec> {
+export function mergeValidated<T>(
+  base: Record<string, T>,
+  overrideJson: string | undefined,
+  schema: z.ZodType<T>
+): Record<string, T> {
   // If no override provided, return a shallow copy (new reference, same values)
   if (overrideJson === undefined || overrideJson === '') {
     return { ...base };
@@ -36,13 +38,19 @@ export function mergeCatalog(
   const rawOverrides = JSON.parse(overrideJson) as Record<string, unknown>;
 
   // Validate each entry individually — fail fast on first invalid entry
-  const validatedOverrides: Record<string, SwitchSpec> = {};
+  const validatedOverrides: Record<string, T> = {};
   for (const [modelId, entry] of Object.entries(rawOverrides)) {
-    // SwitchSpecSchema.parse throws ZodError on invalid input
-    const validated = SwitchSpecSchema.parse(entry);
-    validatedOverrides[modelId] = validated;
+    validatedOverrides[modelId] = schema.parse(entry);
   }
 
   // Spread ensures a new object — overrides replace base entries with same key
   return { ...base, ...validatedOverrides };
+}
+
+/** Merges a JSON override into the Ethernet switch catalog (CAT-03). */
+export function mergeCatalog(
+  base: Record<string, SwitchSpec>,
+  overrideJson?: string
+): Record<string, SwitchSpec> {
+  return mergeValidated(base, overrideJson, SwitchSpecSchema);
 }
