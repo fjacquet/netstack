@@ -10,6 +10,7 @@
 
 import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG, logicalPorts } from '../catalog/hpc';
 import type { HPCNicSpec, HPCSwitchSpec, LinkSpeedGbps } from '../catalog/hpc-types';
+import type { z } from 'zod';
 import { DEFAULT_ETH_INPUT } from '../schemas/defaults';
 import type { AdvisorySchema, ConstraintViolation } from '../schemas/bom';
 import type {
@@ -22,7 +23,6 @@ import type {
 } from '../schemas/hpc-bom';
 import type { FabricInput, HPCSizingInput } from '../schemas/hpc-input';
 import type { RackConfig } from '../schemas/input';
-import type { z } from 'zod';
 import { type CablingTier, nodeLeafCounts, reachExceeded, switchTierCounts } from './hpc/cabling';
 import { type FatTreeDesign, type FatTreeParams, designFatTree, threeLevelCapacity } from './hpc/fat-tree';
 import { builtSwitches, diffCounts } from './hpc/phases';
@@ -43,13 +43,11 @@ interface FabricCtx {
   params: FatTreeParams;
   target: FatTreeDesign;
   linksPerCage: number;
-  forceUfm: boolean;
   input: HPCSizingInput;
 }
 
 type CountsWithRounding = FabricCounts & { spinesBeforeRounding: number };
 
-const NUMERIC_TIER_KEYS = ['links', 'cables', 'switchTransceivers', 'nicTransceivers'] as const;
 const ZERO_TIER = { links: 0, cables: 0, switchTransceivers: 0, nicTransceivers: 0 };
 
 export function chunkRacks(nodes: number, perRack: number): RackConfig[] {
@@ -79,8 +77,24 @@ const endpointsFor = (c: FabricCtx, nodes: number): number => nodes * c.f.nicsPe
 /** UFM pair needed for InfiniBand beyond the internal SM capacity (or when forced). */
 function ufmCount(c: FabricCtx, nodes: number): number {
   const internal = c.leaf.internalSmMaxNodes;
-  const needed = c.forceUfm || internal === undefined || endpointsFor(c, c.input.targetNodes) > internal;
+  const needed = c.f.forceUfm || internal === undefined || endpointsFor(c, c.input.targetNodes) > internal;
   return c.f.tech === 'infiniband' && nodes > 0 && needed ? 2 : 0;
+}
+
+function aggSpineTier(c: FabricCtx, sw: { aggregations: number; spines: number }): TierCabling[] {
+  if (c.target.levels !== 3) return [];
+  const aggUp = c.params.spineRadix - c.target.leafsPerPod;
+  return [{
+    tier: 'aggregation-spine',
+    medium: c.f.switchMedium,
+    ...switchTierCounts({
+      medium: c.f.switchMedium,
+      links: sw.aggregations * aggUp,
+      lower: sw.aggregations,
+      upper: sw.spines,
+      portsPerCage: c.spine.portsPerCage[c.speed] ?? 1,
+    }),
+  }];
 }
 
 function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregations: number; spines: number }): TierCabling[] {
@@ -109,21 +123,7 @@ function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregatio
       portsPerCage: leafPpc,
     }),
   };
-  const aggUp = c.params.spineRadix - c.target.leafsPerPod;
-  const aggSpine: TierCabling[] = three
-    ? [{
-        tier: 'aggregation-spine',
-        medium: c.f.switchMedium,
-        ...switchTierCounts({
-          medium: c.f.switchMedium,
-          links: sw.aggregations * aggUp,
-          lower: sw.aggregations,
-          upper: sw.spines,
-          portsPerCage: spinePpc,
-        }),
-      }]
-    : [];
-  return [nodeLeaf, leafUpper, ...aggSpine];
+  return [nodeLeaf, leafUpper, ...aggSpineTier(c, sw)];
 }
 
 function countsAt(c: FabricCtx, nodes: number): CountsWithRounding {
@@ -197,7 +197,9 @@ function toBom(c: FabricCtx, existing: FabricCounts, toOrder: FabricCounts, targ
   };
 }
 
-const strip = ({ spinesBeforeRounding: _s, ...rest }: CountsWithRounding): FabricCounts => rest;
+const strip = ({ leafs, aggregations, spines, ufmAppliances, cabling }: CountsWithRounding): FabricCounts => ({
+  leafs, aggregations, spines, ufmAppliances, cabling,
+});
 
 export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingInput): Outcome {
   const leaf = HPC_SWITCH_CATALOG[f.leafModel];
@@ -219,7 +221,7 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
   if (!design) {
     return fail({ code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric, endpoints, maxEndpoints: threeLevelCapacity(params) });
   }
-  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, linksPerCage, forceUfm: f.forceUfm, input };
+  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, linksPerCage, input };
   const existing = countsAt(c, input.deployedNodes);
   const after = countsAt(c, input.deployedNodes + input.quoteNodes);
   const target = countsAt(c, input.targetNodes);

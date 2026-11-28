@@ -43,6 +43,10 @@ describe('calculateHPCBOM reference fixture', () => {
     const b = calculateHPCBOM({ ...base, targetNodes: 3000 });
     expect(b.compute?.toOrder.ufmAppliances).toBe(2);
     expect(b.compute?.levels).toBe(3);
+    expect(b.compute?.target).toMatchObject({ leafs: 94, aggregations: 96, spines: 64 });
+    const link = (tier: string) => b.compute?.target.cabling.find((x) => x.tier === tier)?.links;
+    expect(link('leaf-upper')).toBe(3008);
+    expect(link('aggregation-spine')).toBe(3072);
   });
 });
 
@@ -52,6 +56,12 @@ describe('calculateHPCBOM phases', () => {
     const o = b.compute?.toOrder;
     expect([o?.leafs, o?.aggregations, o?.spines, o?.ufmAppliances]).toEqual([0, 0, 0, 0]);
     expect(o?.cabling.every((c) => c.links + c.cables + c.switchTransceivers + c.nicTransceivers === 0)).toBe(true);
+    expect(b.frontendBom).toBeNull();
+  });
+  it('deployed = target orders nothing', () => {
+    const b = calculateHPCBOM({ ...base, deployedNodes: 1024, quoteNodes: 0 });
+    const o = b.compute?.toOrder;
+    expect([o?.leafs, o?.aggregations, o?.spines, o?.ufmAppliances]).toEqual([0, 0, 0, 0]);
     expect(b.frontendBom).toBeNull();
   });
   it('day-one second phase orders no spines', () => {
