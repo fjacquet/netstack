@@ -62,7 +62,7 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   );
 
   // ─── OOB Switches (SIZE-05) ───────────────────────────────────────────────
-  // Each rack needs: maxServersPerRack + 2 management ports (2 ToR leaf switches)
+  // Each rack needs: maxServersPerRack * portsPerServerBackend + 2 management ports (2 ToR leaf switches)
   // Using worst-case rack to ensure every rack's OOB needs are met.
   const oobPortsRequired = maxServersPerRack * input.portsPerServerBackend + 2;
   const oobSwitchesPerRack = Math.ceil(oobPortsRequired / OOB.downlinkPorts);

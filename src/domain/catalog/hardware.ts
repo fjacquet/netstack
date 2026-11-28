@@ -100,7 +100,7 @@ export const SWITCH_CATALOG = {
   /**
    * S3248T-ON — OOB Management switch (1G)
    * 48 × 1GbE RJ45 + 4 × 10GbE SFP+ uplinks + 2 × 100GbE QSFP28
-   * OOB saturation threshold: serversPerRack + 2 (servers + 2 ToR leafs) > 48
+   * OOB saturation threshold: serversPerRack * portsPerServerBackend + 2 (backend ports + 2 ToR mgmt) > 48
    */
   'S3248T-ON': {
     modelId: 'S3248T-ON',

@@ -381,7 +381,7 @@ describe('Constraint violations', () => {
     expect(v.length).toBe(0);
   });
 
-  it('OOB_PORT_SATURATION when maxServersPerRack + 2 > 48', () => {
+  it('OOB_PORT_SATURATION when maxServersPerRack * backend ports + 2 > 48', () => {
     const result = calculateThreeTierBOM(makeInput({
       racks: [{ serverCount: 48 }],
     }));
@@ -399,6 +399,20 @@ describe('Constraint violations', () => {
     expect(result.oobSwitches).toBe(3);
     expect(result.violations.find(v => v.code === 'OOB_PORT_SATURATION')).toEqual({
       code: 'OOB_PORT_SATURATION', required: 98, available: 48,
+    });
+  });
+
+  it('backend 0: 1 OOB switch per rack, no saturation (2 required)', () => {
+    const result = calculateThreeTierBOM(makeInput({ racks: [{ serverCount: 48 }], portsPerServerBackend: 0 }));
+    expect(result.oobSwitches).toBe(1);
+    expect(result.violations.find(v => v.code === 'OOB_PORT_SATURATION')).toBeUndefined();
+  });
+
+  it('24 servers x 2 backend + 2 = 50 -> 2 OOB switches, saturation 50/48', () => {
+    const result = calculateThreeTierBOM(makeInput({ racks: [{ serverCount: 24 }], portsPerServerBackend: 2 }));
+    expect(result.oobSwitches).toBe(2);
+    expect(result.violations.find(v => v.code === 'OOB_PORT_SATURATION')).toEqual({
+      code: 'OOB_PORT_SATURATION', required: 50, available: 48,
     });
   });
 

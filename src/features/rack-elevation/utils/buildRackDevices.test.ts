@@ -120,6 +120,12 @@ describe('buildRackDevices', () => {
     expect(devices).toHaveLength(19) // 3 switches + 16 servers
   })
 
+  it('OOB usedPorts includes backend ports per server (16 x 2 + 2 = 34)', () => {
+    const bom = { ...mockBOM, input: { ...mockBOM.input, portsPerServerBackend: 2 } }
+    const oob = buildRackDevices(bom, 0).find((d) => d.role === 'oob')
+    expect(oob?.usedPorts).toBe(34)
+  })
+
   it('BoR: OOB is at slot 1 (U1)', () => {
     const bom = makeBom('BoR')
     const devices = buildRackDevices(bom, 0)

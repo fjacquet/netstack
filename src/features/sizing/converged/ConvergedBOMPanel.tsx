@@ -272,7 +272,7 @@ export function ConvergedBOMPanel() {
   const closSpineAvailable = SWITCH_CATALOG['S5232F-ON'].downlinkPorts
   const closSpinePct = Math.round((closSpineUsed / closSpineAvailable) * 100)
 
-  const closOobUsed = closMaxServersPerRack + 2
+  const closOobUsed = closMaxServersPerRack * (ethBom?.input.portsPerServerBackend ?? 1) + 2
   const closOobAvailable = SWITCH_CATALOG['S3248T-ON'].downlinkPorts
   const closOobPct = Math.round((closOobUsed / closOobAvailable) * 100)
 
