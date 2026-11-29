@@ -138,6 +138,8 @@ describe('HPCBOMPanel', () => {
       expect(within(card).queryByText('Aggregation')).toBeNull()
       expect(within(card).getByText('Spine')).toBeTruthy()
       expect(within(card).getByText('4 pods · 32 core groups')).toBeTruthy()
+      expect(within(card).getByText('Leaf to spine')).toBeTruthy()
+      expect(within(card).getByText('Spine to core')).toBeTruthy()
     })
 
     it('fat-tree 3 levels keeps Leaf / Aggregation / Spine', () => {
@@ -146,6 +148,7 @@ describe('HPCBOMPanel', () => {
       const card = screen.getByTestId('hpc-fabric-compute')
       expect(within(card).getByText('Aggregation')).toBeTruthy()
       expect(within(card).queryByText('Core')).toBeNull()
+      expect(within(card).queryByText('Spine to core')).toBeNull()
     })
 
     it('fat-tree: no rail badge', () => {

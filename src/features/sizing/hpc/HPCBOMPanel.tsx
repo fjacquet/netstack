@@ -133,7 +133,7 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
             <TableBody>
               {fabric.toOrder.cabling.map((c) => (
                 <TableRow key={c.tier}>
-                  <TableCell>{t(`hpc.bom.tier.${c.tier}`)}</TableCell>
+                  <TableCell>{t(core && c.tier !== 'node-leaf' ? `hpc.bom.tierRailCore.${c.tier}` : `hpc.bom.tier.${c.tier}`)}</TableCell>
                   <TableCell>{t(`hpc.bom.medium.${c.medium}`)}</TableCell>
                   <TableCell>{c.links}</TableCell>
                   <TableCell>{c.cables}</TableCell>

@@ -464,6 +464,7 @@
       "railCoreBadge": "{{pods}} pods · {{groups}} core groups",
       "roleRailSpine": "Spine",
       "roleRailCore": "Core",
+      "tierRailCore": { "leaf-upper": "Leaf to spine", "aggregation-spine": "Spine to core" },
       "perPlane": "{{perPlane}} per plane × {{planes}}",
       "switchesHeading": "Switches",
       "colToOrder": "To order",
