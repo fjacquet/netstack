@@ -8,7 +8,7 @@
  */
 
 import { z } from 'zod';
-import { CABLE_MEDIA, FABRIC_TECHS } from '../catalog/hpc-types';
+import { CABLE_MEDIA, FABRIC_TECHS, LINK_SPEEDS } from '../catalog/hpc-types';
 import { HPC_NIC_MODEL_IDS, HPC_SWITCH_MODEL_IDS } from '../catalog/hpc';
 import { SPINE_POLICIES } from '../engine/hpc/phases';
 import { SizingInputSchema } from './input';
@@ -22,6 +22,8 @@ export type FabricRole = (typeof FABRIC_ROLES)[number];
 export const FabricInputSchema = z.object({
   tech: z.enum(FABRIC_TECHS),
   nicModel: z.enum(HPC_NIC_MODEL_IDS),
+  /** Link speed of the whole fabric (NIC, leaf and spine run the same speed) */
+  linkSpeedGbps: z.literal(LINK_SPEEDS),
   /** NIC cards per node */
   nicsPerNode: z.number().int().min(1).max(16),
   leafModel: z.enum(HPC_SWITCH_MODEL_IDS),

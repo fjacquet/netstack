@@ -108,15 +108,54 @@ describe('calculateHPCBOM fabric checks', () => {
   });
 });
 
+describe('calculateHPCBOM link speed range', () => {
+  const eth = (c: Partial<HPCSizingInput['compute']>, o: Partial<HPCSizingInput> = {}) =>
+    calculateHPCBOM(withCompute({ tech: 'ethernet', switchMedium: 'optics', ...c }, { targetNodes: 1024, quoteNodes: 1024, ...o }));
+  it('sizes a 100G Ethernet fabric on SN4600C + ConnectX-6 VPI', () => {
+    const b = eth({ nicModel: 'CX6-VPI-200', leafModel: 'SN4600C', spineModel: 'SN4600C', linkSpeedGbps: 100 }, { targetNodes: 256, quoteNodes: 256 });
+    expect(b.compute).toMatchObject({ speedGbps: 100, levels: 2 });
+    expect(b.compute?.target).toMatchObject({ leafs: 8, spines: 4 });
+    expect(codes(b)).not.toContain('HPC_UNVERIFIED_CATALOG');
+  });
+  it('sizes an 800G fabric on Z9964F-ON + ConnectX-9 (128 ports per switch)', () => {
+    const b = eth({ nicModel: 'CX9-C9180', leafModel: 'Z9964F-ON', spineModel: 'Z9964F-ON', linkSpeedGbps: 800 });
+    expect(b.compute?.speedGbps).toBe(800);
+    expect(b.compute?.target).toMatchObject({ leafs: 16, spines: 8 });
+    expect(b.violations.filter((v) => v.code.startsWith('HPC_'))).toEqual([]);
+  });
+  it('sizes an 800G fabric with ConnectX-8 InfiniBand against Q3400-RA', () => {
+    const b = calculateHPCBOM(withCompute({ nicModel: 'CX8-C8180', leafModel: 'Q3400-RA', spineModel: 'Q3400-RA', linkSpeedGbps: 800 }));
+    expect(b.compute?.speedGbps).toBe(800);
+  });
+  it('flags an unverified NIC', () => {
+    const b = eth({ nicModel: 'CX6DX-100', leafModel: 'SN4600C', spineModel: 'SN4600C', linkSpeedGbps: 100 });
+    expect(b.advisories).toContainEqual({ code: 'HPC_UNVERIFIED_CATALOG', modelId: 'CX6DX-100' });
+  });
+  it('rejects a link speed the NIC does not offer, naming the NIC', () => {
+    const b = calculateHPCBOM(withCompute({ linkSpeedGbps: 800 }));
+    expect(b.violations).toContainEqual({ code: 'HPC_SPEED_UNSUPPORTED', fabric: 'compute', modelId: 'CX7-OSFP', speedGbps: 800 });
+    expect(b.compute).toBeNull();
+  });
+  it('rejects a link speed the leaf/spine does not offer, naming the switch', () => {
+    const b = eth({ nicModel: 'CX9-C9180', leafModel: 'SN4700', spineModel: 'SN4700', linkSpeedGbps: 800 });
+    expect(b.violations).toContainEqual({ code: 'HPC_SPEED_UNSUPPORTED', fabric: 'compute', modelId: 'SN4700', speedGbps: 800 });
+  });
+  it('uses the NIC mode matching the speed (ConnectX-8 Ethernet: 200G gives 4 links per cage)', () => {
+    const b = eth({ nicModel: 'CX8-C8180', leafModel: 'SN5600', spineModel: 'SN5600', linkSpeedGbps: 200 }, { targetNodes: 128, quoteNodes: 128 });
+    expect(b.compute?.toOrder.cabling.find((c) => c.tier === 'node-leaf')?.links).toBe(512);
+  });
+});
+
 describe('calculateHPCBOM advisories on unverified and rounded fabrics', () => {
   const z9432 = withCompute(
     { tech: 'ethernet', leafModel: 'Z9432F-ON', spineModel: 'Z9432F-ON', blockingRatio: 2 },
     { targetNodes: 21, quoteNodes: 21, deployedNodes: 0 },
   );
   const b = calculateHPCBOM(z9432);
-  it('flags unverified models once', () => {
-    const u = b.advisories.filter((a) => a.code === 'HPC_UNVERIFIED_CATALOG');
-    expect(u).toEqual([{ code: 'HPC_UNVERIFIED_CATALOG', modelId: 'Z9432F-ON' }]);
+  it('flags unverified models once across both fabrics', () => {
+    const f = { ...base.compute, tech: 'ethernet' as const, nicModel: 'CX6DX-100' as const, leafModel: 'SN4600C' as const, spineModel: 'SN4600C' as const, linkSpeedGbps: 100 as const };
+    const u = calculateHPCBOM({ ...base, compute: f, storage: f }).advisories.filter((a) => a.code === 'HPC_UNVERIFIED_CATALOG');
+    expect(u).toEqual([{ code: 'HPC_UNVERIFIED_CATALOG', modelId: 'CX6DX-100' }]);
   });
   it('flags spine rounding', () => {
     expect(b.advisories).toContainEqual({

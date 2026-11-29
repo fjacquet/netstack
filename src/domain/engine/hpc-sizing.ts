@@ -183,10 +183,17 @@ function techViolation(fabric: FabricRole, f: FabricInput, leaf: HPCSwitchSpec, 
   return bad ? { code: 'HPC_SWITCH_TECH_MISMATCH', fabric, modelId: bad.modelId, tech: f.tech } : null;
 }
 
-function speedViolation(fabric: FabricRole, speed: LinkSpeedGbps, leaf: HPCSwitchSpec, spine: HPCSwitchSpec): HPCConstraintViolation | null {
-  const bad = [leaf, spine].find((s) => logicalPorts(s, speed) === 0);
+/** The NIC is checked first so a NIC without the speed is named rather than the switch. */
+function speedViolation(
+  fabric: FabricRole, f: FabricInput, speed: LinkSpeedGbps, nic: HPCNicSpec, leaf: HPCSwitchSpec, spine: HPCSwitchSpec,
+): HPCConstraintViolation | null {
+  const nicBad = nicMode(nic, f.tech, speed) ? undefined : nic;
+  const bad = nicBad ?? [leaf, spine].find((s) => logicalPorts(s, speed) === 0);
   return bad ? { code: 'HPC_SPEED_UNSUPPORTED', fabric, modelId: bad.modelId, speedGbps: speed } : null;
 }
+
+const nicMode = (nic: HPCNicSpec, tech: FabricInput['tech'], speed: LinkSpeedGbps) =>
+  nic.modes[tech]?.find((mode) => mode.speedGbps === speed);
 
 const oversubscription = (d: FatTreeDesign): number => d.down / d.up;
 
@@ -215,11 +222,12 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
   const leaf = HPC_SWITCH_CATALOG[f.leafModel];
   const spine = HPC_SWITCH_CATALOG[f.spineModel];
   const nic = HPC_NIC_CATALOG[f.nicModel];
-  const { speedGbps: speed, linksPerCage } = nic.modes[f.tech];
+  const speed = f.linkSpeedGbps;
   const fail = (v: HPCConstraintViolation): Outcome => ({ bom: null, violations: [v], advisories: [] });
 
-  const early = techViolation(fabric, f, leaf, spine) ?? speedViolation(fabric, speed, leaf, spine);
+  const early = techViolation(fabric, f, leaf, spine) ?? speedViolation(fabric, f, speed, nic, leaf, spine);
   if (early) return fail(early);
+  const linksPerCage = nicMode(nic, f.tech, speed)?.linksPerCage ?? 1;
 
   const params: FatTreeParams = {
     leafRadix: logicalPorts(leaf, speed),

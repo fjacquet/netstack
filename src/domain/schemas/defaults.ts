@@ -136,6 +136,7 @@ export const DEFAULT_HPC_INPUT: HPCSizingInput = {
   compute: {
     tech: 'infiniband',
     nicModel: 'CX7-OSFP',
+    linkSpeedGbps: 400,
     nicsPerNode: 1,
     leafModel: 'QM9700',
     spineModel: 'QM9700',

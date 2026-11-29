@@ -11,11 +11,16 @@ import type { HPCNicSpecSchema, HPCSwitchSpecSchema } from '../schemas/catalog';
 export const FABRIC_TECHS = ['infiniband', 'ethernet'] as const;
 export type FabricTech = (typeof FABRIC_TECHS)[number];
 
-export const LINK_SPEEDS = [400, 800] as const;
+/** One link speed per fabric. 1.6T is cage capacity only (no NIC or IB port runs it), so it is not a link speed. */
+export const LINK_SPEEDS = [100, 200, 400, 800] as const;
 export type LinkSpeedGbps = (typeof LINK_SPEEDS)[number];
 
-export const LANE_SPEEDS = [50, 100, 200] as const;
+export const LANE_SPEEDS = [25, 50, 100, 200] as const;
 export type LaneGbps = (typeof LANE_SPEEDS)[number];
+
+export const SWITCH_VENDORS = ['nvidia', 'dell'] as const;
+/** Broadcom NICs are Ethernet only (ADR-0028); switches stay Dell + NVIDIA. */
+export const NIC_VENDORS = ['nvidia', 'broadcom'] as const;
 
 export const CABLE_MEDIA = ['dac', 'active-copper', 'aoc', 'optics'] as const;
 export type CableMedium = (typeof CABLE_MEDIA)[number];
@@ -23,3 +28,5 @@ export type CableMedium = (typeof CABLE_MEDIA)[number];
 /** Specification for an HPC fabric switch (a cage may be twin-port) and NIC, inferred from the schemas. */
 export type HPCSwitchSpec = z.infer<typeof HPCSwitchSpecSchema>;
 export type HPCNicSpec = z.infer<typeof HPCNicSpecSchema>;
+/** One speed a NIC cage can run, with the links it splits into. */
+export type NicMode = NonNullable<HPCNicSpec['modes'][FabricTech]>[number];
