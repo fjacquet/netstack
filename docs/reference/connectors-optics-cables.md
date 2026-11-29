@@ -1,7 +1,7 @@
-# Reference — Connectors, Optics and Cables (400G / 800G / 1.6T)
+# Reference — Connectors, Optics and Cables (100G / 200G / 400G / 800G / 1.6T)
 
 **Purpose:** help choose the cage, optic, cable and fiber connector for a link, and know its capacity. Presales reference first; the app's catalog uses the same figures.
-**Updated:** 2026-11-28
+**Updated:** 2026-11-29
 **Verification:**
 - ✅ means the figure comes from an official vendor document.
 - ⚠️ means it comes from an OEM or reseller page, or vendors disagree.
@@ -27,19 +27,36 @@ Switches and NICs are covered in the companion reference: `hpc-ai-hardware-catal
 | Form factor | Lanes × speed | Capacity | Typical use | ✔ |
 |---|---|---|---|---|
 | SFP28 | 1×25G | 25G | Server frontend (existing NetStack) | *(std)* |
-| QSFP28 | 4×25G | 100G | Existing leaf uplinks | *(std)* |
-| QSFP56 | 4×50G | 200G | HDR | ⚠️ |
+| QSFP28 | 4×25G NRZ | 100G | EDR/100GbE: SB7800, SN2700, SN4600C, S5232F-ON, Z9264F-ON | ✅ (NVIDIA parts list) |
+| QSFP56 | 4×50G PAM4 | 200G | HDR/200GbE: QM8700, SN3700, ConnectX-6 | ✅ (NVIDIA parts list) |
 | QSFP-DD | 8×50G | 400G | Z9332F/Z9432F | *(std)* |
 | QSFP112 | 4×100G | 400G | ConnectX-7/8 dual-port cards; fits a QSFP-DD cage in 4-lane mode | ⚠️ |
 | QSFP-DD800 | 8×100G | 800G | | ⚠️ |
 | OSFP (NDR) | 8×100G | 800G = **twin-port 2×400G** on switches; single-port 400G (4 lanes) on ConnectX-7 | QM9700, SN5600 | ✅ / ⚠️ lane count |
 | OSFP112 | 8×100G | 800G | Dell term for Z9864F-ON ports | ✅ |
-| OSFP224 | 8×200G | 1.6T = **twin-port 2×800G** on XDR switches; single-port 800G on ConnectX-8 | Q3400-RA, Z9964 (cage type not confirmed) | ✅ / ⚠️ |
+| OSFP224 | 8×200G | 1.6T cage capacity = **twin-port 2×800G** on XDR switches; single-port 800G on ConnectX-8/9 | Q3400-RA, Z9964F-ON, SN6600 (64 OSFP224/OSFP cages) | ✅ |
 
 Key points:
 - **Cage ≠ port.** A twin-port OSFP cage on a switch is 2 logical ports, so 32 cages give 64 ports (QM9700). Always count logical ports for sizing and cages for optics.
+- **1.6T is cage capacity, not a link speed in NetStack.** No NIC runs a 1.6T link (ConnectX-9: 800G per port). Z9964F-ON and SN6600 are sized at 800G and below.
 - **"1.6T" on InfiniBand** usually means a twin-port XDR cage (2×800G), not a 1.6T link.
 - **Heat sinks.** Switch-side optics are often finned-top (IHS). NIC-side optics are often flat-top (RHS). They are different SKUs for the same speed.
+
+## 2b. Reach by lane speed (NVIDIA LinkX parts list, all ✅ unless noted)
+
+Source: [NVIDIA 400G/200G/100G cables and transceivers parts list](https://docs.nvidia.com/400g-and-200g-50g-pam4-and-100g-25g-nrz-cables-and-transceivers-parts-list.pdf).
+
+| Lane | Cage | Passive DAC (max listed) | AOC (max listed) | Multimode optic | Single-mode optics |
+|---|---|---|---|---|---|
+| 25G NRZ | QSFP28 (100G) | 5 m (26 AWG; 3 m on 30 AWG Ethernet CA-L; IB EDR 5 m) | 100 m | SR4 100 m (OM4) | DR1 500 m, CWDM4 2 km, LR4 10 km, ER 40 km (IB) |
+| 50G PAM4 | QSFP56 (200G) | IB HDR 2 m, Ethernet 2.5 m (0.5 m on 30 AWG) | 150 m (HDR) | SR4 100 m | FR4 2 km |
+| 50G PAM4 | QSFP-DD (400G) | 2.5 m | 50 m (Ethernet) | SR8 100 m | DR4 500 m, FR4 2 km, LR4 10 km |
+| 100G PAM4 | OSFP / QSFP112 | ≤3 m (800G passive ≤2 m, see section 4) | 30 m | SR8 50 m, see section 3 | DR8 500 m, 2×FR4 2 km |
+| 200G PAM4 | OSFP224 | < 0.7 m passive; active copper 2.5–3 m | ⚠️ not found | — | 1.6T 2×DR4: 500 m ✅ ([NVIDIA MMS4A00 datasheet](https://docs.nvidia.com/networking/display/nvidia-mms4a00-1600gbps-2xdr4-twin-port-osfp-2xmpo-1310nm-single-mode-transceiver-up-to-500m.pdf)); 2×FR4 2 km ⚠️ |
+
+- **1.6T copper:** no passive or active 1.6T Ethernet copper cable for Z9964F-ON/SN6600 was found in vendor documents (❌ unpublished). XDR active copper to 2×800G is the only ✅ data point.
+- **Reach rule for the app:** keyed by the switch's native lane speed. A breakout (for example 100G from a 200G-lane OSFP224 cage) keeps the native lane row, which is conservative.
+- 100G lane breakouts of 200G-lane cages would allow longer copper in practice. Not sourced, so not used.
 
 ## 3. Optic types (pluggable transceivers)
 
@@ -113,3 +130,5 @@ Rules:
 - [AscentOptics – 400G OSFP transceiver types](https://ascentoptics.com/blog/400g-osfp-transceiver-types/)
 - [FS – QSFP-DD vs QSFP family](https://www.fs.com/blog/differences-between-qsfpdd-and-qsfp-qsfp28-qsfp56-osfp-cfp8-cobo-1213.html)
 - [Fibermall – QSFP-DD vs OSFP vs QSFP112](https://www.fibermall.com/blog/400g-qsfp-dd-vs-osfp-vs-qsfp56.htm)
+- [NVIDIA 400G/200G/100G cables and transceivers parts list](https://docs.nvidia.com/400g-and-200g-50g-pam4-and-100g-25g-nrz-cables-and-transceivers-parts-list.pdf)
+- [NVIDIA MMS4A00 1.6T 2xDR4 OSFP datasheet](https://docs.nvidia.com/networking/display/nvidia-mms4a00-1600gbps-2xdr4-twin-port-osfp-2xmpo-1310nm-single-mode-transceiver-up-to-500m.pdf)

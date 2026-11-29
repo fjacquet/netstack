@@ -225,3 +225,25 @@ New:
 - [Network World – UEC 1.0](https://www.networkworld.com/article/4006285/ultra-ethernet-consortium-publishes-1-0-specification-readies-ethernet-for-hpc-ai.html)
 - [Lenovo Press – GB300 NVL72](https://lenovopress.lenovo.com/lp2357)
 - [Supermicro GB300 NVL72](https://www.supermicro.com/en/products/system/gpu/48u/srs-gb300-nvl72)
+
+## 13. v7.1 speed range research (2026-11-29)
+
+Method: Perplexity MCP was docs-scoped only (unusable), so research used extended WebSearch, then NVIDIA, Dell and Broadcom documents opened directly. Full tables are in `docs/reference/hpc-ai-hardware-catalog.md` section 5b.
+
+Findings:
+- **No NIC runs a 1.6T link.** ConnectX-9 datasheet: 800 Gb/s max per port; "1.6 Tb/s" is per-GPU aggregate. ConnectX-8 C8180 Ethernet tops at 2x400 (no 800GbE mode); ConnectX-9 C9180 adds 1x800GbE. Broadcom Thor Ultra is 1x800.
+- **No InfiniBand product has a 1.6T per-port link.** XDR is 800G per port; 1.6T is the twin-port OSFP224 cage.
+- **1.6T Ethernet switches (air-cooled):** Dell Z9964F-ON (64 OSFP224, 3U, 4,987 W max) and NVIDIA SN6600 (64 OSFP, 3U, 3.94 kW typ). Per the user's decision they are sized as 800G and below; 1600 is cage capacity only.
+- **Excluded:** SN6810-LD, SN6800-LD (co-packaged optics, liquid, 48 VDC busbar; SN6800 is 4 ASICs), SN6600-LD, Z9964FL-ON (liquid), Z9332F-ON 2x200 (Dell publishes no 200G mode), Broadcom P1100G (no document), N1400GD (OCP variant), Q3400-RA 400G split (Dell table misaligned).
+- **Z9432F-ON** moves from unverified to verified (Dell quick reference). **S5232F-ON** and **Z9264F-ON** are verified too.
+- Z9332F-ON power differs between Dell docs (1,004 W typ / 1,245 W max in the install guide, 900 / 1,500 W in the spec sheet). The existing catalog uses 900/1,500.
+- Reach rows for 25G and 50G lanes come from the NVIDIA LinkX parts list. No 1.6T copper is published.
+
+Open questions:
+- Mixed-speed uplinks (for example 400G to servers, 800G leaf-spine) are future work; v7.1 keeps one link speed per fabric.
+- Native-lane reach is conservative for 100G breakouts of 200G-lane cages.
+- Z9964F-ON typical power and a stand-alone spec sheet are unpublished; Dell PDFs return 403 to scripts, so Dell-hosted copies of the quick reference and Z9264F sheet were not reachable.
+- ConnectX-9 C9220/C9210 per-port speed lists; ConnectX-7 per-OPN speeds.
+- SN6800 port count: NVIDIA docs say 2048x200G, an NVIDIA blog says 512x800G.
+- QM8700/QM8790 EoL status is from a search summary, not read in the manual.
+
