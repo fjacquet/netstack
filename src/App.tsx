@@ -9,16 +9,14 @@ import { TopBar } from '@/components/TopBar'
 import { InputPage } from '@/features/input/InputPage'
 import { ResultsPage } from '@/features/sizing/ResultsPage'
 import { RackElevationTab, ConvergedRackElevationTab } from '@/features/rack-elevation'
-import { TopologyTab, FCTopologyTab, ConvergedTopologyTab } from '@/features/topology'
+import { TopologyTab, FCTopologyTab, ConvergedTopologyTab, HPCTopologyTab } from '@/features/topology'
 import { cn } from '@/lib/utils'
 import type { AppMode } from '@/domain/schemas/mode'
 import { PlaceholderTab } from '@/features/placeholder/PlaceholderTab'
 
-/** Temporary HPC tab content until the real topology and rack views exist. */
-function HPCPlaceholder({ kind }: { kind: 'topology' | 'rack' }) {
-  return kind === 'topology'
-    ? <PlaceholderTab headingKey="placeholders.topologyHeading" bodyKey="placeholders.topologyBody" phase={11} icon="topology" />
-    : <PlaceholderTab headingKey="placeholders.rackElevationHeading" bodyKey="placeholders.rackElevationBody" phase={12} icon="rackElevation" />
+/** Temporary HPC rack tab content until the real rack view exists. */
+function HPCRackPlaceholder() {
+  return <PlaceholderTab headingKey="placeholders.rackElevationHeading" bodyKey="placeholders.rackElevationBody" phase={12} icon="rackElevation" />
 }
 
 function AppContent() {
@@ -82,11 +80,11 @@ function AppContent() {
           <Route path="/input" element={<InputPage mode={mode} />} />
           <Route path="/" element={<ResultsPage mode={mode} />} />
           <Route path="/topology" element={
-            mode === 'fc' ? <FCTopologyTab /> : mode === 'converged' ? <ConvergedTopologyTab /> : mode === 'hpc' ? <HPCPlaceholder kind="topology" /> : <TopologyTab />
+            mode === 'fc' ? <FCTopologyTab /> : mode === 'converged' ? <ConvergedTopologyTab /> : mode === 'hpc' ? <HPCTopologyTab /> : <TopologyTab />
           } />
           {mode !== 'fc' && (
             <Route path="/rack" element={
-              mode === 'converged' ? <ConvergedRackElevationTab /> : mode === 'hpc' ? <HPCPlaceholder kind="rack" /> : <RackElevationTab />
+              mode === 'converged' ? <ConvergedRackElevationTab /> : mode === 'hpc' ? <HPCRackPlaceholder /> : <RackElevationTab />
             } />
           )}
         </Routes>

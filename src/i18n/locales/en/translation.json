@@ -345,6 +345,15 @@
     "closePanelAriaLabel": "Close configurations panel"
   },
   "hpc": {
+    "topology": {
+      "compute": "Compute fabric",
+      "storage": "Storage fabric",
+      "status": {
+        "existing": "Existing",
+        "this-phase": "This phase",
+        "future": "Future"
+      }
+    },
     "sizePhases": "Size & phases",
     "node": "Node",
     "computeFabric": "Compute fabric",
