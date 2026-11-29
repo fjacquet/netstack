@@ -38,8 +38,8 @@ describe('parseHPCProfileInput', () => {
     expect(parsed.frontend).toEqual(DEFAULT_HPC_INPUT.frontend)
   })
 
-  it('falls back to defaults on an unknown model id', () => {
-    expect(parseHPCProfileInput({ compute: { leafModel: 'GONE-9000' } })).toEqual(DEFAULT_HPC_INPUT)
+  it('returns null on an unknown model id', () => {
+    expect(parseHPCProfileInput({ compute: { leafModel: 'GONE-9000' } })).toBeNull()
   })
 })
 
@@ -52,5 +52,17 @@ describe('result store on invalid input', () => {
       compute: { ...DEFAULT_HPC_INPUT.compute, leafModel: 'GONE-9000' as never },
     })
     expect(useHPCResultStore.getState().bom).toBeNull()
+  })
+})
+
+describe('rehydrate merge', () => {
+  beforeEach(() => useHPCInputStore.getState().resetInput())
+
+  it('falls back to defaults on an unknown leafModel and still computes the BOM', () => {
+    const merge = useHPCInputStore.persist.getOptions().merge!
+    const merged = merge({ input: { compute: { leafModel: 'GONE-9000' } } }, useHPCInputStore.getState())
+    useHPCInputStore.setState(merged as never)
+    expect(useHPCInputStore.getState().input).toEqual(DEFAULT_HPC_INPUT)
+    expect(useHPCResultStore.getState().bom).not.toBeNull()
   })
 })

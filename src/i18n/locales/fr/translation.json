@@ -331,6 +331,7 @@
     "namePlaceholder": "ex: DC-Nord 200 serveurs",
     "saveSuccess": "Profil enregistre",
     "deleteConfirm": "Supprimer le profil \"{{name}}\" ?",
+    "invalidProfile": "Le profil \"{{name}}\" n'est pas valide pour cette version et n'a pas été chargé.",
     "deleteSuccess": "Profil supprime",
     "loadSuccess": "Profil \"{{name}}\" charge",
     "emptyList": "Aucun profil enregistre",

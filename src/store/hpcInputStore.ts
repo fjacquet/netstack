@@ -28,10 +28,10 @@ export function mergeHPCInput(persisted: unknown): HPCSizingInput {
   }
 }
 
-/** Loaded profile state -> a valid input: merged over defaults, defaults again if the schema rejects it. */
-export function parseHPCProfileInput(inputState: unknown): HPCSizingInput {
+/** Loaded profile state -> a valid input merged over defaults, or null when the schema rejects it. */
+export function parseHPCProfileInput(inputState: unknown): HPCSizingInput | null {
   const parsed = HPCSizingInputSchema.safeParse(mergeHPCInput({ input: inputState }))
-  return parsed.success ? parsed.data : DEFAULT_HPC_INPUT
+  return parsed.success ? parsed.data : null
 }
 
 export const useHPCInputStore = create<HPCInputState>()(
@@ -45,7 +45,11 @@ export const useHPCInputStore = create<HPCInputState>()(
       name: 'netstack-hpc-input',
       version: 1,
       storage: createLazyStorage<HPCInputState>(),
-      merge: (persisted, current) => ({ ...current, input: mergeHPCInput(persisted) }),
+      // Rehydrate keeps the app usable: invalid persisted state falls back to defaults.
+      merge: (persisted, current) => ({
+        ...current,
+        input: parseHPCProfileInput((persisted as { input?: unknown } | undefined)?.input) ?? DEFAULT_HPC_INPUT,
+      }),
     }
   )
 )

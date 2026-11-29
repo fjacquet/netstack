@@ -331,6 +331,7 @@
     "namePlaceholder": "z.B. RZ-Nord 200 Server",
     "saveSuccess": "Profil gespeichert",
     "deleteConfirm": "Profil \"{{name}}\" loeschen?",
+    "invalidProfile": "Profil \"{{name}}\" ist für diese Version nicht gültig und wurde nicht geladen.",
     "deleteSuccess": "Profil geloescht",
     "loadSuccess": "Profil \"{{name}}\" geladen",
     "emptyList": "Keine gespeicherten Profile",

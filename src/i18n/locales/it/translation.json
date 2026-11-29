@@ -331,6 +331,7 @@
     "namePlaceholder": "es: DC-Nord 200 server",
     "saveSuccess": "Profilo salvato",
     "deleteConfirm": "Eliminare il profilo \"{{name}}\"?",
+    "invalidProfile": "Il profilo \"{{name}}\" non è valido per questa versione e non è stato caricato.",
     "deleteSuccess": "Profilo eliminato",
     "loadSuccess": "Profilo \"{{name}}\" caricato",
     "emptyList": "Nessun profilo salvato",

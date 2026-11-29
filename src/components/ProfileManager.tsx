@@ -73,9 +73,14 @@ export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileMan
   const handleLoad = (profile: Profile) => {
     const loaded = loadProfile(profile.id)
     if (!loaded) return
+    const hpcInput = loaded.mode === 'hpc' ? parseHPCProfileInput(loaded.inputState) : null
+    if (loaded.mode === 'hpc' && !hpcInput) {
+      window.alert(t('profiles.invalidProfile', { name: profile.name }))
+      return
+    }
     if (loaded.mode !== mode) onModeChange(loaded.mode)
-    if (loaded.mode === 'hpc') {
-      setHPCInput(parseHPCProfileInput(loaded.inputState))
+    if (hpcInput) {
+      setHPCInput(hpcInput)
     } else if (loaded.mode === 'fc') {
       setFCInput(loaded.inputState as Partial<FCSizingInput>)
     } else if (loaded.mode === 'converged') {

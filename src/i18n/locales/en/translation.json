@@ -331,6 +331,7 @@
     "namePlaceholder": "e.g., DC-North 200 servers",
     "saveSuccess": "Profile saved",
     "deleteConfirm": "Delete profile \"{{name}}\"?",
+    "invalidProfile": "Profile \"{{name}}\" is not valid for this version and was not loaded.",
     "deleteSuccess": "Profile deleted",
     "loadSuccess": "Profile \"{{name}}\" loaded",
     "emptyList": "No saved profiles",
