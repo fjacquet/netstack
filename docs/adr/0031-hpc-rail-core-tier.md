@@ -28,5 +28,6 @@ ADR-0030 sized rail fabrics in 2 levels and blocked above one spine radix of lea
 
 ## Consequences
 - Fat-tree and multi-plane fat-tree results are untouched.
-- The QM9700 as GB200 spine/core is a warning-level provenance: the RA text was read from the public GB200 pages; the exact core count per group should be re-checked against the NVIDIA document before a quote (the Q3400/QM9700 entries keep their catalog `verified` flags).
+- `rail.podLeafs` must be <= floor(R / 2): a pod spine needs a leaf-facing radix of R / 2, so larger values report `HPC_RAIL_POD_LIMIT` (its pod count is then not meaningful). The input UI caps the value.
+- The QM9700 as GB200 leaf/spine is a warning-level provenance: the GB200 RA components page (dgx-superpod-components.html) names "NVIDIA Quantum QM9700 InfiniBand switches" for the compute fabric, while the network-fabrics page does not name the switch (it gives 8 leafs and 6 spines per SLG); the exact core count per group should be re-checked against the NVIDIA document before a quote (the Q3400/QM9700 entries keep their catalog `verified` flags).
 - An automatic pod fills only floor(R / 2) leafs, so the rail grouping of a pod is not preserved; use a preset for rail-aligned pods.

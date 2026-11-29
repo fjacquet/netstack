@@ -108,6 +108,7 @@ export function railTargetDesign(
 
   const podLeafs = rail.podLeafs ?? Math.floor(p.spineRadix / 2);
   const pods = podsFor(leafs, rail, railsPerPlane, podLeafs);
+  // shortcut: a preset podLeafs > floor(R / 2) leaves no pod spine count and is reported as the pod limit; the UI caps it
   const spinesPerPod = upperTierCount(podLeafs, up, Math.floor(p.spineRadix / 2));
   if (pods > p.spineRadix || spinesPerPod === undefined) return limit(pods);
   const spineUp = (podLeafs * up) / spinesPerPod;

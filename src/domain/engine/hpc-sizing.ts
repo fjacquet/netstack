@@ -290,12 +290,13 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
   // Rail-optimized applies to the compute fabric only; storage ignores `rail`.
   const rail = fabric === 'compute' && f.rail ? { ...f.rail, railsPerPlane: linksPerNode / planes } : null;
   const railOrLimit = rail ? railTargetDesign(input.targetNodes, rail, rail.railsPerPlane, params) : null;
-  const design = railOrLimit ?? designFatTree(endpoints, params);
-  if (design && !('levels' in design)) return fail({ code: 'HPC_RAIL_POD_LIMIT', fabric, ...design });
+  if (railOrLimit && !('levels' in railOrLimit)) return fail({ code: 'HPC_RAIL_POD_LIMIT', fabric, ...railOrLimit });
+  const railDesign = railOrLimit;
+  const design = railDesign ?? designFatTree(endpoints, params);
   if (!design) {
     return fail({ code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric, endpoints, maxEndpoints: threeLevelCapacity(params) });
   }
-  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, railDesign: railOrLimit && 'cageDown' in railOrLimit ? railOrLimit : null, linksPerNic, planes, rail, input };
+  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, railDesign, linksPerNic, planes, rail, input };
   const existing = countsAt(c, input.deployedNodes);
   const after = countsAt(c, input.deployedNodes + input.quoteNodes);
   const target = countsAt(c, input.targetNodes);

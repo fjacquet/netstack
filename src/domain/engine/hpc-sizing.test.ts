@@ -359,6 +359,12 @@ describe('calculateHPCBOM rail-optimized', () => {
       expect(c?.rail).toMatchObject({ spinesPerPod: 6, corePerGroup, podLeafs: 8 });
     },
   );
+  it('H100 rail, 8 NICs over 2 planes, 1024 nodes: 2 x per-plane 128 leafs / 128 aggregations / 64 core', () => {
+    const i = railIn('dgx-h100', 1024);
+    const c = calculateHPCBOM({ ...i, compute: { ...i.compute, planes: 2 } }).compute;
+    expect(c?.levels).toBe(3);
+    expect(c?.target).toMatchObject({ leafs: 256, aggregations: 256, spines: 128 });
+  });
   it('DGX H100 stays 2 levels at 256 nodes and goes 3 levels at 288', () => {
     expect(size('dgx-h100', 256).compute).toMatchObject({ levels: 2, target: { leafs: 64, spines: 32 } });
     expect(size('dgx-h100', 288).compute?.levels).toBe(3);
