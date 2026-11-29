@@ -46,7 +46,7 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
   const countCell = (n: number) => (
     <>
       {n}
-      {fabric.planes > 1 && (
+      {fabric.planes > 1 && n > 0 && (
         <span className="block text-xs text-muted-foreground">{t('hpc.bom.perPlane', { perPlane: n / fabric.planes, planes: fabric.planes })}</span>
       )}
     </>

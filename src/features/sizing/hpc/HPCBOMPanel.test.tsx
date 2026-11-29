@@ -125,6 +125,15 @@ describe('HPCBOMPanel', () => {
       expect(cell.textContent).toContain('32 per plane × 2')
     })
 
+    it('2 planes: zero count gets no per-plane line, target keeps it', () => {
+      renderPanel()
+      const c = twoPlanes.compute!
+      const zeroExisting = { ...twoPlanes, compute: { ...c, existing: { ...c.existing, leafs: 0, spines: 0 } } }
+      act(() => useHPCResultStore.setState({ bom: zeroExisting }))
+      expect(screen.getByTestId('compute-leafs-existing').textContent).not.toMatch(/per plane/)
+      expect(screen.getByTestId('compute-leafs-target').textContent).toContain('32 per plane × 2')
+    })
+
     it('1 plane: no badge, no per-plane text', () => {
       renderPanel()
       expect(screen.queryByText(/planes?$/)).toBeNull()
