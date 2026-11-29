@@ -34,4 +34,47 @@ describe('HPCInputAccordion', () => {
     fireEvent.click(toggle)
     expect(useHPCInputStore.getState().input.storage).toBeNull()
   })
+
+  it('withTech keeps models of the same tech, replaces only mismatching ones', () => {
+    const ib = DEFAULT_HPC_INPUT.compute
+    expect(withTech(ib, ib.tech)).toEqual(ib)
+    const mixed = withTech({ ...ib, tech: 'infiniband', spineModel: 'SN5600' }, 'infiniband')
+    expect(mixed.leafModel).toBe(ib.leafModel)
+    expect(HPC_SWITCH_CATALOG[mixed.spineModel].tech).toBe('infiniband')
+    const eth = withTech({ ...ib, leafModel: 'SN5600' }, 'ethernet')
+    expect(eth.leafModel).toBe('SN5600')
+    expect(HPC_SWITCH_CATALOG[eth.spineModel].tech).toBe('ethernet')
+  })
+
+  it('storage off hides storage fabric fields', () => {
+    render(<HPCInputAccordion />)
+    expect(screen.queryByText('Blocking ratio (down:up)', { selector: 'label[for="hpc-s-blocking"]' })).toBeNull()
+    fireEvent.click(screen.getByLabelText('Enable storage fabric'))
+    expect(document.getElementById('hpc-s-blocking')).not.toBeNull()
+  })
+
+  it('clamps out-of-range numbers and rounds integers before persisting', () => {
+    render(<HPCInputAccordion />)
+    const f = screen.getByLabelText('NICs per node')
+    fireEvent.change(f, { target: { value: '99' } })
+    expect(useHPCInputStore.getState().input.compute.nicsPerNode).toBe(16)
+    fireEvent.change(f, { target: { value: '-5' } })
+    expect(useHPCInputStore.getState().input.compute.nicsPerNode).toBe(1)
+    fireEvent.change(f, { target: { value: '2.6' } })
+    expect(useHPCInputStore.getState().input.compute.nicsPerNode).toBe(3)
+  })
+
+  it('can be cleared, then retyped; blur restores the stored value', () => {
+    render(<HPCInputAccordion />)
+    const f = screen.getByLabelText('Target nodes') as HTMLInputElement
+    const before = useHPCInputStore.getState().input.targetNodes
+    fireEvent.change(f, { target: { value: '' } })
+    expect(f.value).toBe('')
+    expect(useHPCInputStore.getState().input.targetNodes).toBe(before)
+    fireEvent.change(f, { target: { value: '300' } })
+    expect(useHPCInputStore.getState().input.targetNodes).toBe(300)
+    fireEvent.change(f, { target: { value: '' } })
+    fireEvent.blur(f)
+    expect(f.value).toBe('300')
+  })
 })

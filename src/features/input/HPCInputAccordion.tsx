@@ -3,6 +3,7 @@
  * so there is no local form state to keep in sync. Model selects only list models of the
  * chosen fabric technology (withTech re-picks them when the technology changes).
  */
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useHPCInputStore } from '@/store/hpcInputStore'
@@ -38,18 +39,28 @@ interface NumFieldProps {
   step?: number
 }
 
+/** Local text state lets the field be cleared; only finite, clamped (and integer when step is integral) values reach the store. */
 function NumField({ id, label, value, onChange, min, max, step }: NumFieldProps) {
+  const [text, setText] = useState<string | null>(null)
+  const commit = (raw: string) => {
+    setText(raw)
+    const n = Number(raw)
+    if (raw.trim() === '' || !Number.isFinite(n)) return
+    const whole = step === undefined || Number.isInteger(step) ? Math.round(n) : n
+    onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, whole)))
+  }
   return (
     <div className="space-y-1">
       <Label htmlFor={id} className="text-sm text-muted-foreground">{label}</Label>
       <Input
         id={id}
         type="number"
-        value={value}
+        value={text ?? String(value)}
         min={min}
         max={max}
         step={step}
-        onChange={(e) => e.target.value !== '' && onChange(Number(e.target.value))}
+        onChange={(e) => commit(e.target.value)}
+        onBlur={() => setText(null)}
       />
     </div>
   )
@@ -81,11 +92,13 @@ const plain = (ids: readonly string[]) => ids.map((v) => ({ value: v, label: v }
 
 interface FabricFieldsProps {
   prefix: string
+  /** Compute NIC fields live in the Node section, so only storage shows them here */
+  showNic?: boolean
   fabric: FabricInput
   onChange: (f: FabricInput) => void
 }
 
-function FabricFields({ prefix, fabric, onChange }: FabricFieldsProps) {
+function FabricFields({ prefix, showNic = false, fabric, onChange }: FabricFieldsProps) {
   const { t } = useTranslation()
   const set = (p: Partial<FabricInput>) => onChange({ ...fabric, ...p })
   const models = switchModelsFor(fabric.tech).map((id) => ({
@@ -98,10 +111,14 @@ function FabricFields({ prefix, fabric, onChange }: FabricFieldsProps) {
       <SelField id={`${prefix}-tech`} label={t('hpc.tech')} value={fabric.tech}
         options={FABRIC_TECHS.map((x) => ({ value: x, label: t(`hpc.${TECH_KEYS[x]}`) }))}
         onChange={(v) => onChange(withTech(fabric, v as FabricTech))} />
+      {showNic && (
+        <>
       <SelField id={`${prefix}-nic`} label={t('hpc.nicModel')} value={fabric.nicModel}
         options={plain(HPC_NIC_MODEL_IDS)} onChange={(v) => set({ nicModel: v as FabricInput['nicModel'] })} />
       <NumField id={`${prefix}-nics`} label={t('hpc.nicsPerNode')} value={fabric.nicsPerNode} min={1} max={16}
         onChange={(n) => set({ nicsPerNode: n })} />
+        </>
+      )}
       <SelField id={`${prefix}-leaf`} label={t('hpc.leafModel')} value={fabric.leafModel} options={models}
         onChange={(v) => set({ leafModel: v as FabricInput['leafModel'] })} />
       <SelField id={`${prefix}-spine`} label={t('hpc.spineModel')} value={fabric.spineModel} options={models}
@@ -161,7 +178,7 @@ export function HPCInputAccordion() {
           <Label htmlFor="hpc-storage-on" className="text-sm">{t('hpc.storageEnable')}</Label>
         </div>
         {input.storage && (
-          <FabricFields prefix="hpc-s" fabric={input.storage} onChange={(storage) => setInput({ storage })} />
+          <FabricFields prefix="hpc-s" showNic fabric={input.storage} onChange={(storage) => setInput({ storage })} />
         )}
       </>)}
       {section('frontend', 'hpc.frontend', <>
