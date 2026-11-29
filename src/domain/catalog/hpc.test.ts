@@ -5,7 +5,15 @@ import {
   HPC_SWITCH_CATALOG,
   logicalPorts,
   mergeHPCSwitchCatalog,
+  switchModelsFor,
 } from './hpc';
+
+describe('switchModelsFor', () => {
+  it('ethernet lists SN5600 but not QM9700', () => {
+    expect(switchModelsFor('ethernet')).toContain('SN5600');
+    expect(switchModelsFor('ethernet')).not.toContain('QM9700');
+  });
+});
 
 describe('HPC catalog', () => {
   it('QM9700 exposes 64 logical NDR ports over 32 twin-port cages', () => {

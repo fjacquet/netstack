@@ -1,0 +1,198 @@
+/**
+ * HPC cluster input accordion (spec 5.7). Controlled directly against hpcInputStore,
+ * so there is no local form state to keep in sync. Model selects only list models of the
+ * chosen fabric technology (withTech re-picks them when the technology changes).
+ */
+import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/shallow'
+import { useHPCInputStore } from '@/store/hpcInputStore'
+import { HPC_NIC_MODEL_IDS, HPC_SWITCH_CATALOG, switchModelsFor } from '@/domain/catalog/hpc'
+import { CABLE_MEDIA, FABRIC_TECHS, type FabricTech } from '@/domain/catalog/hpc-types'
+import { SPINE_POLICIES } from '@/domain/engine/hpc/phases'
+import { SizingInputSchema } from '@/domain/schemas/input'
+import type { FabricInput, HPCSizingInput } from '@/domain/schemas/hpc-input'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
+
+const MEDIUM_KEYS = { dac: 'mediumDac', 'active-copper': 'mediumActiveCopper', aoc: 'mediumAoc', optics: 'mediumOptics' } as const
+const POLICY_KEYS = { 'day-one': 'policyDayOne', 'pro-rata': 'policyProRata' } as const
+const TECH_KEYS = { infiniband: 'techInfiniband', ethernet: 'techEthernet' } as const
+const FRONTEND = SizingInputSchema.shape
+
+/** Change a fabric's technology; leaf/spine keep their model only if it matches the new tech. */
+export function withTech(f: FabricInput, tech: FabricTech): FabricInput {
+  const [first] = switchModelsFor(tech)
+  const keep = (m: FabricInput['leafModel']) => (HPC_SWITCH_CATALOG[m].tech === tech ? m : first)
+  return { ...f, tech, leafModel: keep(f.leafModel), spineModel: keep(f.spineModel) }
+}
+
+interface NumFieldProps {
+  id: string
+  label: string
+  value: number
+  onChange: (n: number) => void
+  min?: number
+  max?: number
+  step?: number
+}
+
+function NumField({ id, label, value, onChange, min, max, step }: NumFieldProps) {
+  return (
+    <div className="space-y-1">
+      <Label htmlFor={id} className="text-sm text-muted-foreground">{label}</Label>
+      <Input
+        id={id}
+        type="number"
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        onChange={(e) => e.target.value !== '' && onChange(Number(e.target.value))}
+      />
+    </div>
+  )
+}
+
+interface SelField {
+  id: string
+  label: string
+  value: string
+  options: readonly { value: string; label: string }[]
+  onChange: (v: string) => void
+}
+
+function SelField({ id, label, value, options, onChange }: SelField) {
+  return (
+    <div className="space-y-1">
+      <Label htmlFor={id} className="text-sm text-muted-foreground">{label}</Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger id={id}><SelectValue /></SelectTrigger>
+        <SelectContent>
+          {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+
+const plain = (ids: readonly string[]) => ids.map((v) => ({ value: v, label: v }))
+
+interface FabricFieldsProps {
+  prefix: string
+  fabric: FabricInput
+  onChange: (f: FabricInput) => void
+}
+
+function FabricFields({ prefix, fabric, onChange }: FabricFieldsProps) {
+  const { t } = useTranslation()
+  const set = (p: Partial<FabricInput>) => onChange({ ...fabric, ...p })
+  const models = switchModelsFor(fabric.tech).map((id) => ({
+    value: id,
+    label: HPC_SWITCH_CATALOG[id].verified ? id : `${id} (${t('hpc.unverified')})`,
+  }))
+  const media = CABLE_MEDIA.map((m) => ({ value: m, label: t(`hpc.${MEDIUM_KEYS[m]}`) }))
+  return (
+    <div className="space-y-4">
+      <SelField id={`${prefix}-tech`} label={t('hpc.tech')} value={fabric.tech}
+        options={FABRIC_TECHS.map((x) => ({ value: x, label: t(`hpc.${TECH_KEYS[x]}`) }))}
+        onChange={(v) => onChange(withTech(fabric, v as FabricTech))} />
+      <SelField id={`${prefix}-nic`} label={t('hpc.nicModel')} value={fabric.nicModel}
+        options={plain(HPC_NIC_MODEL_IDS)} onChange={(v) => set({ nicModel: v as FabricInput['nicModel'] })} />
+      <NumField id={`${prefix}-nics`} label={t('hpc.nicsPerNode')} value={fabric.nicsPerNode} min={1} max={16}
+        onChange={(n) => set({ nicsPerNode: n })} />
+      <SelField id={`${prefix}-leaf`} label={t('hpc.leafModel')} value={fabric.leafModel} options={models}
+        onChange={(v) => set({ leafModel: v as FabricInput['leafModel'] })} />
+      <SelField id={`${prefix}-spine`} label={t('hpc.spineModel')} value={fabric.spineModel} options={models}
+        onChange={(v) => set({ spineModel: v as FabricInput['spineModel'] })} />
+      <NumField id={`${prefix}-blocking`} label={t('hpc.blockingRatio')} value={fabric.blockingRatio} min={1} max={4} step={0.5}
+        onChange={(n) => set({ blockingRatio: n })} />
+      <SelField id={`${prefix}-nodemedium`} label={t('hpc.nodeLeafMedium')} value={fabric.nodeLeafMedium} options={media}
+        onChange={(v) => set({ nodeLeafMedium: v as FabricInput['nodeLeafMedium'] })} />
+      <SelField id={`${prefix}-switchmedium`} label={t('hpc.switchMedium')} value={fabric.switchMedium} options={media}
+        onChange={(v) => set({ switchMedium: v as FabricInput['switchMedium'] })} />
+      <div className="flex items-center gap-2">
+        <input id={`${prefix}-ufm`} type="checkbox" checked={fabric.forceUfm}
+          onChange={(e) => set({ forceUfm: e.target.checked })} />
+        <Label htmlFor={`${prefix}-ufm`} className="text-sm">{t('hpc.forceUfm')}</Label>
+      </div>
+    </div>
+  )
+}
+
+export function HPCInputAccordion() {
+  const { t } = useTranslation()
+  const { input, setInput } = useHPCInputStore(useShallow((s) => ({ input: s.input, setInput: s.setInput })))
+  const setFrontend = (p: Partial<HPCSizingInput['frontend']>) => setInput({ frontend: { ...input.frontend, ...p } })
+  const section = (value: string, titleKey: string, body: React.ReactNode) => (
+    <AccordionItem value={value}>
+      <AccordionTrigger className="text-base font-semibold px-6 py-4">{t(titleKey)}</AccordionTrigger>
+      <AccordionContent className="px-6 pb-6"><div className="space-y-4">{body}</div></AccordionContent>
+    </AccordionItem>
+  )
+
+  return (
+    <Accordion type="multiple" defaultValue={['size', 'node', 'compute', 'storage']} className="w-full">
+      {section('size', 'hpc.sizePhases', <>
+        <NumField id="hpc-target" label={t('hpc.targetNodes')} value={input.targetNodes} min={1} max={100000}
+          onChange={(n) => setInput({ targetNodes: n })} />
+        <NumField id="hpc-quote" label={t('hpc.quoteNodes')} value={input.quoteNodes} min={0}
+          onChange={(n) => setInput({ quoteNodes: n })} />
+        <NumField id="hpc-deployed" label={t('hpc.deployedNodes')} value={input.deployedNodes} min={0}
+          onChange={(n) => setInput({ deployedNodes: n })} />
+        <SelField id="hpc-policy" label={t('hpc.spinePolicy')} value={input.spinePolicy}
+          options={SPINE_POLICIES.map((p) => ({ value: p, label: t(`hpc.${POLICY_KEYS[p]}`) }))}
+          onChange={(v) => setInput({ spinePolicy: v as HPCSizingInput['spinePolicy'] })} />
+      </>)}
+      {section('node', 'hpc.node', <>
+        <SelField id="hpc-node-nic" label={t('hpc.nicModel')} value={input.compute.nicModel}
+          options={plain(HPC_NIC_MODEL_IDS)}
+          onChange={(v) => setInput({ compute: { ...input.compute, nicModel: v as FabricInput['nicModel'] } })} />
+        <NumField id="hpc-node-nics" label={t('hpc.nicsPerNode')} value={input.compute.nicsPerNode} min={1} max={16}
+          onChange={(n) => setInput({ compute: { ...input.compute, nicsPerNode: n } })} />
+      </>)}
+      {section('compute', 'hpc.computeFabric',
+        <FabricFields prefix="hpc-c" fabric={input.compute} onChange={(compute) => setInput({ compute })} />)}
+      {section('storage', 'hpc.storageFabric', <>
+        <div className="flex items-center gap-2">
+          <input id="hpc-storage-on" type="checkbox" checked={input.storage !== null}
+            onChange={(e) => setInput({ storage: e.target.checked ? { ...input.compute } : null })} />
+          <Label htmlFor="hpc-storage-on" className="text-sm">{t('hpc.storageEnable')}</Label>
+        </div>
+        {input.storage && (
+          <FabricFields prefix="hpc-s" fabric={input.storage} onChange={(storage) => setInput({ storage })} />
+        )}
+      </>)}
+      {section('frontend', 'hpc.frontend', <>
+        <NumField id="hpc-fe-ports" label={t('hpc.portsPerNode')} value={input.frontend.portsPerNode} min={0}
+          onChange={(n) => setFrontend({ portsPerNode: n })} />
+        <NumField id="hpc-fe-oob" label={t('hpc.oobPortsPerNode')} value={input.frontend.oobPortsPerNode} min={0}
+          onChange={(n) => setFrontend({ oobPortsPerNode: n })} />
+        <SelField id="hpc-fe-conn" label={t('hpc.connectivity')} value={input.frontend.connectivityType}
+          options={plain(FRONTEND.connectivityType.options)}
+          onChange={(v) => setFrontend({ connectivityType: v as HPCSizingInput['frontend']['connectivityType'] })} />
+        <SelField id="hpc-fe-cable" label={t('hpc.cableType')} value={input.frontend.cableType}
+          options={plain(FRONTEND.cableType.options)}
+          onChange={(v) => setFrontend({ cableType: v as HPCSizingInput['frontend']['cableType'] })} />
+        <SelField id="hpc-fe-leaf" label={t('hpc.frontendLeaf')} value={input.frontend.leafModel}
+          options={plain(FRONTEND.leafModel.options)}
+          onChange={(v) => setFrontend({ leafModel: v as HPCSizingInput['frontend']['leafModel'] })} />
+      </>)}
+      {section('racks', 'hpc.racks', <>
+        <NumField id="hpc-npr" label={t('hpc.nodesPerRack')} value={input.nodesPerRack} min={1} max={500}
+          onChange={(n) => setInput({ nodesPerRack: n })} />
+        <SelField id="hpc-rack-size" label={t('hpc.rackSize')} value={input.rackSize}
+          options={plain(FRONTEND.rackSize.options)}
+          onChange={(v) => setInput({ rackSize: v as HPCSizingInput['rackSize'] })} />
+        <SelField id="hpc-node-u" label={t('hpc.nodeUHeight')} value={input.nodeUHeight}
+          options={plain(FRONTEND.serverUHeight.unwrap().options)}
+          onChange={(v) => setInput({ nodeUHeight: v as HPCSizingInput['nodeUHeight'] })} />
+        <NumField id="hpc-d-node" label={t('hpc.nodeLeafDistanceM')} value={input.nodeLeafDistanceM} min={0} step={0.5}
+          onChange={(n) => setInput({ nodeLeafDistanceM: n })} />
+        <NumField id="hpc-d-switch" label={t('hpc.switchDistanceM')} value={input.switchDistanceM} min={0} step={0.5}
+          onChange={(n) => setInput({ switchDistanceM: n })} />
+      </>)}
+    </Accordion>
+  )
+}

@@ -8,6 +8,7 @@
 import { HPCSwitchSpecSchema } from '../schemas/catalog';
 import type {
   CableMedium,
+  FabricTech,
   HPCNicSpec,
   HPCSwitchSpec,
   LaneGbps,
@@ -112,4 +113,9 @@ export function logicalPorts(spec: HPCSwitchSpec, speed: LinkSpeedGbps): number 
 /** Merges a validated JSON override into the HPC switch catalog (ADR-0012 parity). */
 export function mergeHPCSwitchCatalog(overrideJson?: string): Record<string, HPCSwitchSpec> {
   return mergeValidated<HPCSwitchSpec>(HPC_SWITCH_CATALOG, overrideJson, HPCSwitchSpecSchema);
+}
+
+/** Switch models of a fabric technology, in catalog order (unverified ones included). */
+export function switchModelsFor(tech: FabricTech): HPCSwitchModelId[] {
+  return HPC_SWITCH_MODEL_IDS.filter((id) => HPC_SWITCH_CATALOG[id].tech === tech);
 }

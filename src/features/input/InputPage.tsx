@@ -3,8 +3,8 @@ import { Card } from '@/components/ui/card'
 import { EthInputAccordion } from './EthInputAccordion'
 import { FCInputAccordion } from './FCInputAccordion'
 import { ConvergedInputAccordion } from './ConvergedInputAccordion'
+import { HPCInputAccordion } from './HPCInputAccordion'
 import type { AppMode } from '@/domain/schemas/mode'
-import { PlaceholderTab } from '@/features/placeholder/PlaceholderTab'
 
 interface InputPageProps {
   mode: AppMode
@@ -21,9 +21,7 @@ export function InputPage({ mode }: InputPageProps) {
         {mode === 'ethernet' && <EthInputAccordion />}
         {mode === 'fc' && <FCInputAccordion />}
         {mode === 'converged' && <ConvergedInputAccordion />}
-        {mode === 'hpc' && (
-          <PlaceholderTab headingKey="input.pageTitle" bodyKey="input.pageDescription" phase={8} icon="export" />
-        )}
+        {mode === 'hpc' && <HPCInputAccordion />}
       </Card>
     </div>
   )
