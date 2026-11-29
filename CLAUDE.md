@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-NetStack is a client-side network sizing calculator supporting three modes: **Ethernet** (Dell Leaf-Spine + OOB under SONiC), **FC SAN** (Brocade Fibre Channel fabrics), and **Converged** (combined Ethernet + FC in a single design — v3.0, in progress). It takes server count and connectivity inputs and produces a Bill of Materials with topology diagrams. No backend — pure browser PWA deployed to GitHub Pages with offline support via Workbox service worker.
+NetStack is a client-side network sizing calculator supporting four modes: **Ethernet** (Dell Leaf-Spine + OOB under SONiC), **FC SAN** (Brocade Fibre Channel fabrics), **Converged** (combined Ethernet + FC in a single design — v3.0, in progress), and **HPC Cluster** (InfiniBand/Ethernet fat-tree compute and storage fabrics with phased growth, plus a frontend/OOB network — v7.0). It takes server count and connectivity inputs and produces a Bill of Materials with topology diagrams. No backend — pure browser PWA deployed to GitHub Pages with offline support via Workbox service worker.
 
 **Status**: v2.0 shipped (Ethernet + FC SAN complete), v3.0 in progress (converged mode).
 
@@ -62,6 +62,17 @@ Pure TypeScript — zero React dependencies. Testable in isolation with Vitest (
 - **`schemas/converged-input.ts`** — `ConvergedSizingInput` schema combining Ethernet + FC inputs
 - **`engine/converged-sizing.ts`** — Converged engine orchestrating both sizing functions
 
+#### HPC Domain (v7.0)
+
+Parallel to Ethernet and FC (ADR-0024); `calculateBOM`, `calculateThreeTierBOM`, `calculateFCBOM` and `calculateConvergedBOM` are untouched.
+
+- **`catalog/hpc.ts`** — `HPC_SWITCH_CATALOG` (7 NVIDIA/Dell models), `HPC_NIC_CATALOG` (ConnectX-7, ConnectX-8), `HPC_REACH_M`; types in `catalog/hpc-types.ts`
+- **`schemas/hpc-input.ts`**, **`schemas/hpc-bom.ts`** — `HPCSizingInput` and `HPCBOM` Zod schemas; `DEFAULT_HPC_INPUT` in `schemas/defaults.ts`
+- **`engine/hpc/fat-tree.ts`** — `designFatTree()` radix-driven fat-tree design (ADR-0027)
+- **`engine/hpc/phases.ts`** — `builtSwitches()` / `diffCounts()` for phased growth (ADR-0025)
+- **`engine/hpc/cabling.ts`** — links, cables and optics per tier and cable medium
+- **`engine/hpc-sizing.ts`** — `calculateHPCBOM()` composes the fabric engines and the existing `calculateBOM()` for the frontend
+
 ### Store Layer (`src/store/`)
 
 - `inputStore` — persisted to localStorage (Ethernet user inputs)
@@ -70,6 +81,8 @@ Pure TypeScript — zero React dependencies. Testable in isolation with Vitest (
 - `fcResultStore` — derived (recomputed from fcInputStore)
 - `convergedInputStore` — persisted (converged mode inputs, v3.0)
 - `convergedResultStore` — derived (converged mode results, v3.0)
+- `hpcInputStore` — persisted to localStorage (HPC Cluster user inputs, nested defaults merged on load)
+- `hpcResultStore` — derived (recomputed from hpcInputStore)
 
 ### Features Layer (`src/features/`)
 
@@ -101,6 +114,18 @@ React components organized by feature: input form, BOM panel, topology diagram, 
 | X7-4 | Gen7 | 64G | 192 | 48 | Yes |
 | X7-8 | Gen7 | 64G | 384 | 96 | Yes |
 
+### HPC — Switches (7 models, `src/domain/catalog/hpc.ts`)
+
+| Model | Tech | Cages | Max logical ports | Verified |
+|-------|------|-------|-------------------|----------|
+| QM9700 / QM9790 | InfiniBand NDR | 32 | 64×400G | Yes |
+| Q3400-RA | InfiniBand XDR | 72 | 144×800G | Yes |
+| SN5600 / SN5610 | Ethernet | 64 | 64×800G or 128×400G | Yes |
+| Z9864F-ON | Ethernet (Dell) | 64 | 64×800G or 128×400G | Yes |
+| Z9432F-ON | Ethernet (Dell) | 32 | 32×400G | No (no spec sheet) |
+
+Q3200-RA is excluded (two independent 36-port switches in one chassis). Full values and sources: `docs/reference/hpc-ai-hardware-catalog.md`.
+
 ## Sizing Formulas
 
 - **Racks**: `ceil(totalServers / serversPerRack)`
@@ -109,6 +134,15 @@ React components organized by feature: input form, BOM panel, topology diagram, 
 - **OOB**: `racks × ceil((serversPerRack + 2) / 48)` — alert when ports > 48
 - **Cables**: computed from link counts, not port sums (avoids off-by-2 error)
 - **Oversubscription**: required field on every BOM output
+
+### HPC fat tree (ADR-0027)
+
+- **Leaf split**: `down = floor(k·b / (b+1))`, `up = k − down` (64 ports: 32/32 at 1:1, 42/22 at 2:1)
+- **Upper tier**: smallest divisor of the uplinks per lower switch that is at least `ceil(lowerCount · uplinks / upperRadix)`; the minimum of 2 spines is applied before rounding; `HPC_SPINE_ROUNDING` advisory when inflated
+- **Levels**: 2 when `endpoints ≤ spineRadix · down`, else 3 up to `spineRadix · floor(spineRadix/2) · down`, else `null` (`HPC_FABRIC_CAPACITY_EXCEEDED`)
+- **3 levels**: `leafsPerPod = floor(spineRadix/2)`, `pods = ceil(leafs / leafsPerPod)`, `aggregations = pods · up`
+- **Phases**: to order = built(after) − built(before) on the target structure; spine policy `day-one` or `pro-rata` (`HPC_RECABLING_REQUIRED`)
+- Default fixture (QM9700, 1:1, target 1024, quote 256): 32 target leafs, 16 spines; 8 leafs to order
 
 ## Key Conventions
 

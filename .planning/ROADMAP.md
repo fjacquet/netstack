@@ -9,6 +9,7 @@
 - ✅ **v4.0 Three-Tier Topology** — Phases 18-20 (shipped 2026-03-19)
 - ✅ **v5.0 Unified Ethernet & Configurations** — Phases 21-24 (shipped 2026-03-19)
 - ✅ **v6.0 Physical Planning** — Phases 25-28 (shipped 2026-03-19)
+- 🚧 **v7.0 HPC Cluster** — Phases 29-41 (in progress)
 
 ## Phases
 
@@ -93,6 +94,27 @@ Full details: `.planning/milestones/v5.0-ROADMAP.md`
 - [x] Phase 28: Export (1/1 plan) — completed 2026-03-19
 
 Full details: `.planning/milestones/v6.0-ROADMAP.md`
+
+</details>
+
+<details>
+<summary>v7.0 HPC Cluster (Phases 29-41) — IN PROGRESS</summary>
+
+Plan: `docs/superpowers/specs/2026-11-28-hpc-cluster-mode-design.md` (ADR-0023 to ADR-0027). Phases 29-40 are complete on branch `feat/hpc-cluster-mode`.
+
+- [x] Phase 29: Task 1 — HPC catalog and types
+- [x] Phase 30: Task 2 — Fat-tree design functions
+- [x] Phase 31: Task 3 — Phase counts and cabling
+- [x] Phase 32: Task 4 — HPC input and BOM schemas
+- [x] Phase 33: Task 5 — HPC sizing engine
+- [x] Phase 34: Task 6 — Phased BOM, UFM and advisories
+- [x] Phase 35: Task 7 — HPC stores
+- [x] Phase 36: Task 8 — Mode selector and input form
+- [x] Phase 37: Task 9 — BOM panel and i18n
+- [x] Phase 38: Task 10 — Topology diagram
+- [x] Phase 39: Task 11 — Rack elevation
+- [x] Phase 40: Task 12 — CSV and PDF export
+- [ ] Phase 41: Task 13 — Documentation
 
 </details>
 

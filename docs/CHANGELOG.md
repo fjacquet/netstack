@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **HPC Cluster mode** — fourth mode sizing InfiniBand or Ethernet fat-tree compute (and optional storage) fabrics for HPC/AI clusters, with a frontend/OOB network, phased growth (to order / existing / target), day-one or pro-rata spine policy, UFM appliances, cabling per tier and medium, topology, rack elevation, CSV and PDF export.
+- HPC catalogs: NVIDIA QM9700, QM9790, Q3400-RA, SN5600, SN5610, Dell Z9864F-ON and Z9432F-ON (unverified), ConnectX-7 and ConnectX-8 NICs, and cable reach by medium.
+- Alerts: `HPC_NODE_COUNT_EXCEEDS_TARGET`, `HPC_SWITCH_TECH_MISMATCH`, `HPC_SPEED_UNSUPPORTED`, `HPC_FABRIC_CAPACITY_EXCEEDED` (violations); `HPC_RECABLING_REQUIRED`, `HPC_REACH_EXCEEDED`, `HPC_UNVERIFIED_CATALOG`, `HPC_SPINE_ROUNDING` (advisories).
+- Architecture Decision Records: ADR-0023 through ADR-0027 (HPC/AI scope, composed mode, phased growth, reference catalogs, fat-tree sizing rules).
+- Reference catalogs: `docs/reference/hpc-ai-hardware-catalog.md` and `docs/reference/connectors-optics-cables.md`.
+- User guide section "HPC Cluster Mode".
+
 ## [5.0.0] - 2026-03-19
 
 ### Added

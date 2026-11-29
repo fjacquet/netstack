@@ -1,6 +1,6 @@
 # Reference — HPC / AI Hardware Catalog (Dell + NVIDIA)
 
-**Purpose:** quick reference for presales, and source of truth for the app catalog (`src/domain/catalog/hpc.ts`, to come).
+**Purpose:** quick reference for presales, and source of truth for the app catalog (`src/domain/catalog/hpc.ts`).
 **Updated:** 2026-11-28
 **Verification column:**
 - ✅ means the figure comes from an official vendor document (NVIDIA docs, Dell spec sheet).
@@ -22,6 +22,7 @@ Connectors, optics and cables are covered in the companion reference: `connector
 | Q3450-LD | XDR, CPO | 144×800G | Co-packaged optics | — | 115.2 Tb/s | — | — | — | ⚠️ liquid-cooled; NVIDIA planned early 2026 |
 
 Notes:
+- Q3200-RA is not offered in the NetStack catalog: it is two independent 36-port switches in one chassis, not one 72-port fabric switch, so the radix-based fat-tree sizing does not apply.
 - The power gap between passive and active cabling is large (Q3400: 2.9 kW → 7 kW). The cabling choice changes the power budget.
 - Liquid-cooled and 48 VDC bus-bar variants exist with other ratings. Do not mix them with the -RA air-cooled models.
 - The ~2,000-node internal SM limit is official (QM97xx manual). No official UFM node limit was found.
@@ -46,6 +47,7 @@ Notes:
 | Z9964FL-ON | Tomahawk 6 | same, direct liquid cooling | ❌ | ❌ | ❌ | GA 2H26 | ⚠️ |
 
 Notes:
+- Z9432F-ON is in the NetStack catalog with `verified: false`: it has no spec sheet here (only the SONiC platform matrix lists it), so it is not ✅. The app raises the `HPC_UNVERIFIED_CATALOG` advisory when it is selected.
 - Z9864F-ON: Dell's spec sheet says OSFP112. The SONiC 4.4 matrix says QSFP112-DD. Use the spec sheet.
 - Z9864F-ON claim: up to 8K GPUs in a 2-tier 400G fabric. This matches k=128 at 400G: 128²/2 = 8,192.
 - Z9964: do not put it in a quote until Dell publishes a spec sheet with the cage type and power.
