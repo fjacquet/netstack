@@ -62,6 +62,16 @@ export const FabricBOMSchema = z.object({
     spinesPerPod: count,
     corePerGroup: count,
   }).nullable(),
+  /** Dragonfly+ design of the compute fabric, per plane; null for fat-tree, rail and storage */
+  dragonfly: z.object({
+    leafsPerGroup: count,
+    spinesPerGroup: count,
+    linksPerLeafSpine: count,
+    groups: count,
+    maxGroups: count,
+    globalPortsPerGroup: count,
+    linksPerGroupPair: count,
+  }).nullable(),
   target: FabricCountsSchema,
   existing: FabricCountsSchema,
   toOrder: FabricCountsSchema,
@@ -104,6 +114,12 @@ export const HPCConstraintViolationSchema = z.discriminatedUnion('code', [
     pods: z.number(),
     maxPods: z.number(),
   }),
+  z.object({
+    code: z.literal('HPC_DRAGONFLY_GROUP_LIMIT'),
+    fabric: FabricRoleSchema,
+    groups: z.number(),
+    maxGroups: z.number(),
+  }),
 ]);
 
 export const HPCAdvisorySchema = z.discriminatedUnion('code', [
@@ -136,6 +152,7 @@ export const HPCAdvisorySchema = z.discriminatedUnion('code', [
     suNodes: z.number(),
     freeSlots: z.number(),
   }),
+  z.object({ code: z.literal('HPC_DRAGONFLY_SINGLE_GROUP'), fabric: FabricRoleSchema }),
 ]);
 
 export const HPCBOMSchema = z.object({

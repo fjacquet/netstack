@@ -21,3 +21,6 @@ Domain research: `docs/research-v7.0-hpc-ai-domain.md`.
 - The hardware catalog grows with NVIDIA switch families and 800G/1.6T Dell models. These generations change every ~18 months, so the JSON catalog override (ADR-0012) becomes the primary maintenance path.
 - Catalog entries sourced from resellers stay flagged until checked against the vendor datasheet (see the research doc, §12 "Open gaps").
 - Engine, schema and UI decisions (parallel InfiniBand domain, port model, cluster mode) are taken in later ADRs once the design is approved.
+
+## Amendment 2026-11-29: Dragonfly+
+Dragonfly+ is in scope for InfiniBand compute fabrics (ADR-0032). The earlier exclusion of dragonfly topologies no longer applies to them; Slingshot and other vendors stay out of scope.

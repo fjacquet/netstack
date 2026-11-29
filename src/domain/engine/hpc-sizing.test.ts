@@ -3,6 +3,8 @@ import { DEFAULT_HPC_INPUT } from '../schemas/defaults';
 import type { FabricCounts } from '../schemas/hpc-bom';
 import type { HPCSizingInput } from '../schemas/hpc-input';
 import { type RailPresetId, applyRailPreset } from '../catalog/hpc-rail-presets';
+import { normalizeFabric } from '../catalog/hpc';
+import { HPCSizingInputSchema } from '../schemas/hpc-input';
 import { calculateHPCBOM, chunkRacks, diffFabricCounts } from './hpc-sizing';
 
 const base: HPCSizingInput = {
@@ -409,4 +411,80 @@ describe('calculateHPCBOM rail-optimized', () => {
     expect(railed.storage?.rail).toBeNull();
   });
   it('fat-tree has no rail block', () => expect(calculateHPCBOM(base).compute?.rail).toBeNull());
+});
+
+describe('calculateHPCBOM Dragonfly+', () => {
+  const dfIn = (nodes: number, o: Partial<HPCSizingInput> = {}, c: Partial<HPCSizingInput['compute']> = {}): HPCSizingInput => ({
+    ...base, targetNodes: nodes, quoteNodes: nodes, deployedNodes: 0, ...o, compute: { ...base.compute, dragonfly: {}, ...c },
+  });
+  const size = (...a: Parameters<typeof dfIn>) => calculateHPCBOM(dfIn(...a));
+  const tier = (counts: FabricCounts | undefined, t: string) => counts?.cabling.find((x) => x.tier === t);
+  const leonardo = { nicModel: 'CX6-VPI-200', linkSpeedGbps: 200, nicsPerNode: 2, leafModel: 'QM8700', spineModel: 'QM8700', dragonfly: { leafsPerGroup: 18, spinesPerGroup: 18 } } as const;
+
+  it('default shape at 4096 nodes', () => {
+    const c = size(4096).compute;
+    expect(c?.dragonfly).toEqual({
+      leafsPerGroup: 32, spinesPerGroup: 32, linksPerLeafSpine: 1, groups: 4, maxGroups: 1025, globalPortsPerGroup: 1024, linksPerGroupPair: 341,
+    });
+    expect(c?.target).toMatchObject({ leafs: 128, spines: 128, aggregations: 0 });
+    expect(tier(c?.target, 'global')?.links).toBe(2046);
+    expect(c?.rail).toBeNull();
+  });
+  it('Leonardo approximation (200G x2 per node for 4xHDR100; leaf 20 down / 18 up, ~1.11:1)', () => {
+    const c = size(4140, {}, leonardo).compute;
+    expect(c?.dragonfly).toEqual({
+      leafsPerGroup: 18, spinesPerGroup: 18, linksPerLeafSpine: 1, groups: 23, maxGroups: 397, globalPortsPerGroup: 396, linksPerGroupPair: 18,
+    });
+    expect(c?.target).toMatchObject({ leafs: 414, spines: 414, aggregations: 0 });
+    expect(tier(c?.target, 'global')?.links).toBe(4554);
+  });
+  it('raises the group limit', () => {
+    const b = size(71640, {}, leonardo);
+    expect(b.compute).toBeNull();
+    expect(b.violations).toContainEqual({ code: 'HPC_DRAGONFLY_GROUP_LIMIT', fabric: 'compute', groups: 398, maxGroups: 397 });
+  });
+  it('a shape without global ports allows one group', () => {
+    const b = size(4096, {}, { dragonfly: { leafsPerGroup: 64 } });
+    expect(b.violations).toContainEqual({ code: 'HPC_DRAGONFLY_GROUP_LIMIT', fabric: 'compute', groups: 2, maxGroups: 1 });
+  });
+  it('pro-rata growth from 1 group to 4 orders global cables without recabling', () => {
+    const first = size(4096, { quoteNodes: 1024, spinePolicy: 'pro-rata' });
+    expect(first.compute?.toOrder).toMatchObject({ leafs: 32, spines: 32 });
+    expect(tier(first.compute?.toOrder, 'global')?.links).toBe(0);
+    const next = size(4096, { deployedNodes: 1024, quoteNodes: 3072, spinePolicy: 'pro-rata' });
+    expect(next.compute?.toOrder.spines).toBe(96);
+    expect(tier(next.compute?.toOrder, 'global')?.links).toBe(2046);
+    expect(codes(first)).not.toContain('HPC_RECABLING_REQUIRED');
+    expect(codes(next)).not.toContain('HPC_RECABLING_REQUIRED');
+  });
+  it('day-one orders every spine in phase 1', () => {
+    expect(size(4096, { quoteNodes: 1024 }).compute?.toOrder.spines).toBe(128);
+  });
+  it('DAC switch cabling keeps the global tier on optics', () => {
+    const c = size(4096, {}, { switchMedium: 'dac' }).compute;
+    expect(tier(c?.target, 'leaf-upper')?.medium).toBe('dac');
+    expect(tier(c?.target, 'global')?.medium).toBe('optics');
+  });
+  it('is ignored on Ethernet', () => {
+    const eth = { tech: 'ethernet', nicModel: 'CX7-OSFP', leafModel: 'SN5600', spineModel: 'SN5600', linkSpeedGbps: 400 } as const;
+    const plain = calculateHPCBOM({ ...base, compute: { ...base.compute, ...eth } });
+    const df = calculateHPCBOM({ ...base, compute: { ...base.compute, ...eth, dragonfly: {} } });
+    expect(plain.compute).not.toBeNull();
+    expect(df.compute).toEqual(plain.compute);
+    expect(normalizeFabric({ ...base.compute, dragonfly: {}, tech: 'ethernet' }).dragonfly).toBeUndefined();
+  });
+  it('rejects rail together with dragonfly', () => {
+    const bad = { ...base, compute: { ...base.compute, rail: { suNodes: 32 }, dragonfly: {} } };
+    expect(HPCSizingInputSchema.safeParse(bad).success).toBe(false);
+  });
+  it('advises when the target fits one group', () => {
+    const b = size(1024);
+    expect(b.advisories).toContainEqual({ code: 'HPC_DRAGONFLY_SINGLE_GROUP', fabric: 'compute' });
+    expect(b.compute?.dragonfly?.linksPerGroupPair).toBe(0);
+  });
+  it('two planes size per plane', () => {
+    const c = size(2048, {}, { nicsPerNode: 4, planes: 2 }).compute;
+    expect(c?.dragonfly).toMatchObject({ groups: 4, linksPerGroupPair: 341 });
+    expect(c?.target).toMatchObject({ leafs: 256, spines: 256 });
+  });
 });

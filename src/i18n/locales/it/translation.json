@@ -423,7 +423,8 @@
       "tier": {
         "node-leaf": "Nodo verso leaf",
         "leaf-upper": "Leaf verso livello superiore",
-        "aggregation-spine": "Aggregazione verso spine"
+        "aggregation-spine": "Aggregazione verso spine",
+        "global": "Globale (da gruppo a gruppo)"
       },
       "medium": {
         "dac": "Rame passivo (DAC)",
@@ -437,14 +438,16 @@
         "HPC_SPEED_UNSUPPORTED": "Velocità del link non supportata",
         "HPC_FABRIC_CAPACITY_EXCEEDED": "Capacità del fabric superata",
         "HPC_PLANE_SPLIT_UNEVEN": "Suddivisione dei piani non uniforme",
-        "HPC_RAIL_POD_LIMIT": "Limite dei pod rail superato"
+        "HPC_RAIL_POD_LIMIT": "Limite dei pod rail superato",
+        "HPC_DRAGONFLY_GROUP_LIMIT": "Limite di gruppi Dragonfly+ superato"
       },
       "advisoryTitle": {
         "HPC_RECABLING_REQUIRED": "Ricablaggio necessario",
         "HPC_REACH_EXCEEDED": "Portata del cavo superata",
         "HPC_UNVERIFIED_CATALOG": "Voce di catalogo non verificata",
         "HPC_SPINE_ROUNDING": "Numero di spine arrotondato",
-        "HPC_RAIL_PARTIAL_SU": "Unità scalabile parziale"
+        "HPC_RAIL_PARTIAL_SU": "Unità scalabile parziale",
+        "HPC_DRAGONFLY_SINGLE_GROUP": "Gruppo Dragonfly+ singolo"
       },
       "violationNodeCount": "I nodi distribuiti ({{deployedNodes}}) più i nodi da quotare ({{quoteNodes}}) superano il target di {{targetNodes}}.",
       "violationTechMismatch": "{{fabric}}: {{modelId}} non corrisponde alla tecnologia {{tech}}.",
@@ -452,8 +455,10 @@
       "violationCapacity": "{{fabric}}: {{endpoints}} endpoint superano il massimo di {{maxEndpoints}} per questo modello di switch.",
       "violationPlaneSplit": "{{fabric}}: {{linksPerNode}} link per nodo non possono essere suddivisi equamente su {{planes}} piani.",
       "violationRailPodLimit": "{{fabric}}: {{pods}} pod rail per piano superano le {{maxPods}} porte del core.",
+      "violationDragonflyGroupLimit": "{{fabric}}: {{groups}} gruppi Dragonfly+ superano i {{maxGroups}} che i link globali possono collegare.",
       "advisoryRecabling": "{{fabric}}: questa fase installa {{spinesThisPhase}} spine su {{targetSpines}} previste; gli uplink dei leaf andranno ricablati quando si aggiungono le spine rimanenti.",
       "advisoryRailPartialSU": "{{fabric}}: {{nodes}} nodi riempiono una SU parziale di {{suNodes}}; i leaf rail sono acquistati per la SU completa ({{freeSlots}} posti liberi).",
+      "advisoryDragonflySingleGroup": "{{fabric}}: l'obiettivo Dragonfly+ sta in un solo gruppo; le porte globali restano inutilizzate. Un fat-tree costa meno.",
       "advisoryReach": "{{fabric}}, {{tier}} ({{medium}}): la distanza di {{distanceM}} m supera la portata di {{maxReachM}} m.",
       "advisoryUnverified": "{{modelId}} proviene da una voce di catalogo non verificata; controllare la scheda tecnica prima di ordinare.",
       "advisorySpineRounding": "{{fabric}}: servono {{requiredSpines}} spine, arrotondate a {{roundedSpines}} in modo che i {{uplinksPerLeaf}} uplink di ogni leaf si distribuiscano uniformemente.",
