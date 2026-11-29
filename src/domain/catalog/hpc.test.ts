@@ -4,7 +4,6 @@ import {
   HPC_REACH_M,
   HPC_SWITCH_CATALOG,
   logicalPorts,
-  mergeHPCSwitchCatalog,
   switchModelsFor,
 } from './hpc';
 
@@ -42,18 +41,6 @@ describe('HPC catalog', () => {
   it('XDR copper reach: passive 0.7 m, active 3 m', () => {
     expect(HPC_REACH_M[200].dac).toBe(0.7);
     expect(HPC_REACH_M[200]['active-copper']).toBe(3);
-  });
-  it('JSON override adds a validated HPC switch and rejects a bad one', () => {
-    const json = JSON.stringify({ X1: { ...HPC_SWITCH_CATALOG['QM9700'], modelId: 'X1' } });
-    expect(mergeHPCSwitchCatalog(json)['X1'].cages).toBe(32);
-    expect(() => mergeHPCSwitchCatalog(JSON.stringify({ X2: { modelId: 'X2' } }))).toThrow();
-  });
-  it('override with an unknown speed key or lane speed is rejected', () => {
-    const base = HPC_SWITCH_CATALOG['QM9700'];
-    const bad = [{ ...base, portsPerCage: { 600: 2 } }, { ...base, laneGbps: 75 }];
-    bad.forEach((b) =>
-      expect(() => mergeHPCSwitchCatalog(JSON.stringify({ X: b }))).toThrow()
-    );
   });
   it('every entry has a source URL', () => {
     [...Object.values(HPC_SWITCH_CATALOG), ...Object.values(HPC_NIC_CATALOG)].forEach((s) =>

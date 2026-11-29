@@ -5,7 +5,6 @@
  * for rows the reference marks as confirmed. Pure data, no side effects.
  */
 
-import { HPCSwitchSpecSchema } from '../schemas/catalog';
 import type {
   CableMedium,
   FabricTech,
@@ -14,7 +13,6 @@ import type {
   LaneGbps,
   LinkSpeedGbps,
 } from './hpc-types';
-import { mergeValidated } from './loader';
 
 export const HPC_SWITCH_MODEL_IDS = [
   'QM9700',
@@ -113,11 +111,6 @@ export const HPC_REACH_UNVERIFIED: ReadonlySet<string> = new Set([
 /** Logical ports a switch exposes at a given link speed (0 when unsupported). */
 export function logicalPorts(spec: HPCSwitchSpec, speed: LinkSpeedGbps): number {
   return spec.cages * (spec.portsPerCage[speed] ?? 0);
-}
-
-/** Merges a validated JSON override into the HPC switch catalog (ADR-0012 parity). */
-export function mergeHPCSwitchCatalog(overrideJson?: string): Record<string, HPCSwitchSpec> {
-  return mergeValidated<HPCSwitchSpec>(HPC_SWITCH_CATALOG, overrideJson, HPCSwitchSpecSchema);
 }
 
 /** Switch models of a fabric technology, in catalog order (unverified ones included). */

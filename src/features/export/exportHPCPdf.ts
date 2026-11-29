@@ -1,4 +1,5 @@
 import type { HPCBOM } from '@/domain/schemas/hpc-bom'
+import type { DocumentProps } from '@react-pdf/renderer'
 import React from 'react'
 
 /**
@@ -12,8 +13,7 @@ export async function generateHPCPdfBlob(bom: HPCBOM): Promise<Blob> {
   ])
 
   // Double-cast: pdf() expects ReactElement<DocumentProps>, our component wraps Document.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const element = React.createElement(HPCNetStackDocument, { bom }) as unknown as React.ReactElement<any>
+  const element = React.createElement(HPCNetStackDocument, { bom }) as unknown as React.ReactElement<DocumentProps>
 
   return pdf(element).toBlob()
 }

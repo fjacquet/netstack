@@ -20,3 +20,6 @@ Every figure carries a verification mark (official ✅ / reseller ⚠️ / unpub
 - One place to update when a new generation ships; the app catalog follows.
 - Reviewers can trace every catalog value to a source.
 - The documents must be refreshed with each catalog change. A stale reference is a quoting risk.
+
+## Follow-up
+JSON overrides for the HPC catalog are not wired: `HPCSwitchModelId` is a closed union, so wiring them needs dynamic model ids first. The unused `mergeHPCSwitchCatalog` was removed.
