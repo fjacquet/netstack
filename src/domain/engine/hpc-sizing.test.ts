@@ -244,3 +244,47 @@ describe('calculateHPCBOM dual-cage NICs (R16: every cage is cabled)', () => {
     expect(eth('P2100G', 100)?.target.leafs).toBe(2 * (eth('P1400GD', 100)?.target.leafs ?? 0));
   });
 });
+
+describe('calculateHPCBOM multi-plane', () => {
+  const cx8 = { nicModel: 'CX8-C8180' as const }; // IB 400G = 2 links per cage
+  it('planes 1 equals today (absent and explicit 1 give the same BOM)', () => {
+    const { input: _a, ...a } = calculateHPCBOM(withCompute(cx8));
+    const { input: _b, ...b } = calculateHPCBOM(withCompute({ ...cx8, planes: 1 }));
+    expect(b).toEqual(a);
+    expect(calculateHPCBOM(base).compute?.planes).toBe(1);
+  });
+  it('CX-8 over 2 planes: per-plane UFM rule, totals ×2, NIC optics per cage', () => {
+    const one = calculateHPCBOM(withCompute(cx8)).compute;
+    const two = calculateHPCBOM(withCompute({ ...cx8, planes: 2 })).compute;
+    expect(one?.target).toMatchObject({ leafs: 64, spines: 32, ufmAppliances: 2 }); // 2048 > 2000 SM
+    expect(two?.target).toMatchObject({ leafs: 64, spines: 32, ufmAppliances: 0 }); // 1024 per plane
+    expect(two).toMatchObject({ planes: 2, levels: 2, down: 32, up: 32 });
+    const nl = two?.target.cabling.find((c) => c.tier === 'node-leaf');
+    expect(nl).toMatchObject({ links: 2048, nicTransceivers: 1024, switchTransceivers: 1024 });
+    expect(two?.target.cabling.find((c) => c.tier === 'leaf-upper')?.links).toBe(2048);
+  });
+  it('8 NICs over 4 planes stay 2-level where one plane needs 3', () => {
+    const eight = { nicModel: 'CX7-OSFP' as const, nicsPerNode: 8 };
+    expect(calculateHPCBOM(withCompute(eight)).compute?.levels).toBe(3);
+    const four = calculateHPCBOM(withCompute({ ...eight, planes: 4 })).compute;
+    expect(four).toMatchObject({ planes: 4, levels: 2 });
+    expect(four?.target).toMatchObject({ leafs: 256, aggregations: 0, spines: 128, ufmAppliances: 8 });
+    expect(four?.toOrder).toMatchObject({ leafs: 64, spines: 128 }); // day-one, 256 of 1024 nodes
+  });
+  it('rejects an uneven split', () => {
+    const b = calculateHPCBOM(withCompute({ planes: 2 })); // CX7-OSFP, 1 link per node
+    expect(b.compute).toBeNull();
+    expect(b.violations).toContainEqual({ code: 'HPC_PLANE_SPLIT_UNEVEN', fabric: 'compute', linksPerNode: 1, planes: 2 });
+  });
+  it('advisories compare fabric totals', () => {
+    const b = calculateHPCBOM(withCompute({ ...cx8, planes: 2 }, { spinePolicy: 'pro-rata' }));
+    const r = b.advisories.find((a) => a.code === 'HPC_RECABLING_REQUIRED');
+    expect(r).toMatchObject({ targetSpines: 32 });
+    expect(r && 'spinesThisPhase' in r && r.spinesThisPhase % 2).toBe(0);
+  });
+  it('storage planes are independent of compute', () => {
+    const b = calculateHPCBOM({ ...base, storage: { ...base.compute, ...cx8, planes: 2 } });
+    expect(b.compute?.planes).toBe(1);
+    expect(b.storage?.planes).toBe(2);
+  });
+});

@@ -437,6 +437,7 @@
       "violationTechMismatch": "{{fabric}} : {{modelId}} ne correspond pas à la technologie {{tech}}.",
       "violationSpeed": "{{fabric}} : {{modelId}} ne prend pas en charge les liens {{speedGbps}}G.",
       "violationCapacity": "{{fabric}} : {{endpoints}} terminaisons dépassent le maximum de {{maxEndpoints}} pour ce modèle de switch.",
+      "violationPlaneSplit": "{{fabric}} : {{linksPerNode}} liens par nœud ne peuvent pas être répartis uniformément sur {{planes}} plans.",
       "advisoryRecabling": "{{fabric}} : cette phase installe {{spinesThisPhase}} spines sur {{targetSpines}} ; les uplinks des leafs devront être recâblés à l'ajout des spines restants.",
       "advisoryReach": "{{fabric}}, {{tier}} ({{medium}}) : la distance de {{distanceM}} m dépasse la portée de {{maxReachM}} m.",
       "advisoryUnverified": "{{modelId}} provient d'une entrée de catalogue non vérifiée ; vérifiez sa fiche technique avant de commander.",
