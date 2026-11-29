@@ -9,6 +9,7 @@ import { useShallow } from 'zustand/shallow'
 import { useHPCInputStore } from '@/store/hpcInputStore'
 import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG, nicModelsFor, normalizeFabric, speedsFor, switchModelsFor } from '@/domain/catalog/hpc'
 import { CABLE_MEDIA, FABRIC_TECHS, PLANE_COUNTS, type FabricTech } from '@/domain/catalog/hpc-types'
+import { RAIL_PRESETS, RAIL_PRESET_IDS, applyRailPreset, type RailPresetId } from '@/domain/catalog/hpc-rail-presets'
 import { SPINE_POLICIES } from '@/domain/engine/hpc/phases'
 import { SizingInputSchema } from '@/domain/schemas/input'
 import type { FabricInput, HPCSizingInput } from '@/domain/schemas/hpc-input'
@@ -96,6 +97,8 @@ const plain = (ids: readonly string[]) => ids.map((v) => ({ value: v, label: v }
 
 interface FabricFieldsProps {
   prefix: string
+  /** Rail-optimized architecture is compute-only (ADR-0030) */
+  showRail?: boolean
   /** Compute NIC fields live in the Node section, so only storage shows them here */
   showNic?: boolean
   fabric: FabricInput
@@ -111,7 +114,39 @@ function CabledField({ id, fabric, onChange }: { id: string; fabric: FabricInput
   ) : null
 }
 
-function FabricFields({ prefix, showNic = false, fabric, onChange }: FabricFieldsProps) {
+/** Preset whose fields all equal the fabric's current values, else 'custom' */
+function matchingPreset(f: FabricInput): string {
+  const same = (id: RailPresetId) => Object.entries(RAIL_PRESETS[id].fields)
+    .every(([k, v]) => JSON.stringify(f[k as keyof FabricInput]) === JSON.stringify(v))
+  return RAIL_PRESET_IDS.find(same) ?? 'custom'
+}
+
+function RailFields({ prefix, fabric, set, onChange }: { prefix: string; fabric: FabricInput; set: (p: Partial<FabricInput>) => void; onChange: (f: FabricInput) => void }) {
+  const { t } = useTranslation()
+  const rail = fabric.rail
+  const setRail = (p: Partial<NonNullable<FabricInput['rail']>>) => rail && set({ rail: { ...rail, ...p } })
+  return (
+    <>
+      <SelField id={`${prefix}-arch`} label={t('hpc.architecture')} value={rail ? 'rail' : 'fat-tree'}
+        options={[{ value: 'fat-tree', label: t('hpc.archFatTree') }, { value: 'rail', label: t('hpc.archRail') }]}
+        onChange={(v) => set({ rail: v === 'rail' ? { suNodes: 32 } : undefined })} />
+      {rail && (
+        <>
+          <SelField id={`${prefix}-preset`} label={t('hpc.railPreset')} value={matchingPreset(fabric)}
+            options={[...RAIL_PRESET_IDS.map((id) => ({ value: id, label: RAIL_PRESETS[id].label })), { value: 'custom', label: t('hpc.railPresetCustom') }]}
+            onChange={(v) => v !== 'custom' && onChange(normalizeFabric(applyRailPreset(fabric, v as RailPresetId)))} />
+          <NumField id={`${prefix}-sunodes`} label={t('hpc.suNodes')} value={rail.suNodes} min={1}
+            onChange={(n) => setRail({ suNodes: n })} />
+          {/* 0 = no limit: the schema field is optional */}
+          <NumField id={`${prefix}-susleaf`} label={t('hpc.susPerRailLeaf')} value={rail.susPerRailLeaf ?? 0} min={0}
+            onChange={(n) => setRail({ susPerRailLeaf: n || undefined })} />
+        </>
+      )}
+    </>
+  )
+}
+
+function FabricFields({ prefix, showNic = false, showRail = false, fabric, onChange }: FabricFieldsProps) {
   const { t } = useTranslation()
   const set = (p: Partial<FabricInput>) => onChange(normalizeFabric({ ...fabric, ...p }))
   const models = switchModelsFor(fabric.tech).map((id) => ({
@@ -139,6 +174,7 @@ function FabricFields({ prefix, showNic = false, fabric, onChange }: FabricField
       <SelField id={`${prefix}-planes`} label={t('hpc.planes')} value={String(fabric.planes ?? 1)}
         options={PLANE_COUNTS.map((v) => ({ value: String(v), label: String(v) }))}
         onChange={(v) => set({ planes: Number(v) as FabricInput['planes'] })} />
+      {showRail && <RailFields prefix={prefix} fabric={fabric} set={set} onChange={onChange} />}
       <SelField id={`${prefix}-leaf`} label={t('hpc.leafModel')} value={fabric.leafModel} options={models}
         onChange={(v) => set({ leafModel: v as FabricInput['leafModel'] })} />
       <SelField id={`${prefix}-spine`} label={t('hpc.spineModel')} value={fabric.spineModel} options={models}
@@ -192,7 +228,7 @@ export function HPCInputAccordion() {
           onChange={(n) => setInput({ compute: normalizeFabric({ ...input.compute, cabledCagesPerNic: n }) })} />
       </>)}
       {section('compute', 'hpc.computeFabric',
-        <FabricFields prefix="hpc-c" fabric={input.compute} onChange={(compute) => setInput({ compute })} />)}
+        <FabricFields prefix="hpc-c" showRail fabric={input.compute} onChange={(compute) => setInput({ compute })} />)}
       {section('storage', 'hpc.storageFabric', <>
         <div className="flex items-center gap-2">
           <input id="hpc-storage-on" type="checkbox" checked={input.storage !== null}
