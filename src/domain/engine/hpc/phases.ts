@@ -27,7 +27,7 @@ export function builtSwitches(
   policy: SpinePolicy,
 ): SwitchCounts {
   if (endpoints <= 0) return { leafs: 0, aggregations: 0, spines: 0 };
-  const { down, up } = splitLeafPorts(p.leafRadix, p.blockingRatio);
+  const { down, up } = splitLeafPorts(p.leafRadix, p.blockingRatio, p.leafPortsPerCage);
   const leafs = Math.ceil(endpoints / down);
   // Fallback to target.spines if no divisor exists (cannot happen within target capacity).
   const proRata = (count: number | undefined, fallback: number): number => count ?? fallback;

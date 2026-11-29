@@ -225,6 +225,7 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
     leafRadix: logicalPorts(leaf, speed),
     spineRadix: logicalPorts(spine, speed),
     blockingRatio: f.blockingRatio,
+    leafPortsPerCage: leaf.portsPerCage[speed] ?? 1,
   };
   const endpoints = input.targetNodes * f.nicsPerNode * linksPerCage;
   const design = designFatTree(endpoints, params);

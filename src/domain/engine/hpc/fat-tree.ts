@@ -12,6 +12,8 @@ export interface FatTreeParams {
   leafRadix: number;
   spineRadix: number;
   blockingRatio: number;
+  /** Leaf logical ports per cage at the link speed; the down/up split is aligned to it. Default 1. */
+  leafPortsPerCage?: number;
 }
 
 export interface FatTreeDesign {
@@ -28,8 +30,14 @@ export interface FatTreeDesign {
   maxEndpoints: number;
 }
 
-export function splitLeafPorts(leafRadix: number, blockingRatio: number): { down: number; up: number } {
-  const down = Math.floor((leafRadix * blockingRatio) / (blockingRatio + 1));
+/** Down ports rounded to whole cages so the two tiers never share a twin-port cage. */
+export function splitLeafPorts(
+  leafRadix: number,
+  blockingRatio: number,
+  portsPerCage = 1,
+): { down: number; up: number } {
+  const raw = Math.floor((leafRadix * blockingRatio) / (blockingRatio + 1));
+  const down = raw - (raw % portsPerCage);
   return { down, up: leafRadix - down };
 }
 
@@ -53,17 +61,17 @@ export function upperTierCount(
 }
 
 export function twoLevelCapacity(p: FatTreeParams): number {
-  return p.spineRadix * splitLeafPorts(p.leafRadix, p.blockingRatio).down;
+  return p.spineRadix * splitLeafPorts(p.leafRadix, p.blockingRatio, p.leafPortsPerCage).down;
 }
 
 export function threeLevelCapacity(p: FatTreeParams): number {
-  return p.spineRadix * Math.floor(p.spineRadix / 2) * splitLeafPorts(p.leafRadix, p.blockingRatio).down;
+  return p.spineRadix * Math.floor(p.spineRadix / 2) * splitLeafPorts(p.leafRadix, p.blockingRatio, p.leafPortsPerCage).down;
 }
 
 export function designFatTree(endpoints: number, p: FatTreeParams): FatTreeDesign | null {
   const threeCap = threeLevelCapacity(p);
   if (endpoints > threeCap) return null;
-  const { down, up } = splitLeafPorts(p.leafRadix, p.blockingRatio);
+  const { down, up } = splitLeafPorts(p.leafRadix, p.blockingRatio, p.leafPortsPerCage);
   const leafs = Math.ceil(endpoints / down);
   const twoCap = p.spineRadix * down;
 

@@ -25,6 +25,10 @@ Worked examples (QM9700, radix 64):
 - 1024 nodes at 2:1: 25 leafs, 11 spines (22 uplinks, divisor of 22 at least 9).
 - 2048 nodes stay at 2 levels, 2049 go to 3.
 
+## Amendment: cage-aligned leaf port split
+
+The leaf `down` count is rounded down to a multiple of the leaf's ports-per-cage at the link speed, with `up = radix − down`, so the downlink and uplink tiers never share a twin-port cage. QM9700 at 4:1 gives `down` = 50 and `up` = 14 (25 + 7 cages) instead of 51/13. Ratios 1 and 2 are unchanged on QM9700, SN5600 and Z9432F-ON (single-port cages need no rounding). The spine rounding rules above use the new `up`.
+
 ## Consequences
 - Spine counts can exceed the plain ceiling when the uplink count has few divisors (prime `up`); the BOM shows an advisory.
 - The 3-level construction is an idealised folded Clos; real deployments may differ (rail-optimised, dragonfly), which stays out of scope.

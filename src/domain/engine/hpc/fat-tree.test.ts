@@ -14,6 +14,12 @@ describe('fat-tree', () => {
     expect(splitLeafPorts(64, 1)).toEqual({ down: 32, up: 32 });
     expect(splitLeafPorts(64, 2)).toEqual({ down: 42, up: 22 });
   });
+  it('aligns the split to cages: QM9700 (2 ports/cage) at 4:1 gives 50 down, 14 up = 25 + 7 cages', () => {
+    expect(splitLeafPorts(64, 4, 2)).toEqual({ down: 50, up: 14 });
+    expect(splitLeafPorts(64, 1, 2)).toEqual({ down: 32, up: 32 });
+    expect(splitLeafPorts(64, 2, 2)).toEqual({ down: 42, up: 22 });
+    expect(designFatTree(100, { ...QM, blockingRatio: 4, leafPortsPerCage: 2 })).toMatchObject({ down: 50, up: 14 });
+  });
   it('nextDivisorAtLeast', () => {
     expect(nextDivisorAtLeast(32, 3)).toBe(4);
     expect(nextDivisorAtLeast(22, 9)).toBe(11);
