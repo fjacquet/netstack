@@ -281,6 +281,15 @@ Advisories (amber) do not block the BOM:
 | `HPC_UNVERIFIED_CATALOG` | A selected model comes from a catalog entry without a confirmed spec sheet |
 | `HPC_SPINE_ROUNDING` | The spine count was rounded up to a divisor of the uplinks per leaf |
 
+### Multi-plane fabrics
+
+The **Planes** select (1, 2, 4 or 8, per compute and storage fabric) splits each node's links evenly over P identical, independent fat trees. Each plane has its own leafs, spines, aggregation switches and racks, and UFM is applied per plane on the per-plane endpoints.
+
+- **Even split**: links per node (NICs x cabled ports x links per port) must divide by P. Otherwise the fabric raises the blocking alert "links per node cannot be split evenly over P planes" and is not sized. Nothing is rounded.
+- **Totals vs per plane**: switch counts, links, cables and UFM appliances in the BOM are totals (per plane x P); the BOM panel shows the per-plane figure next to the total, and the topology draws plane 1 of N (identical x N).
+- **NIC optics and copper**: node-to-leaf transceivers and cables follow the physical NIC cages (nodes x NICs x cabled ports), so they do not grow with P.
+- P = 1 (the default) changes nothing. See ADR-0029.
+
 ### Catalog Notes
 
 - **Q3200-RA** is not offered: it is two independent 36-port switches in one chassis, not one 72-port fabric switch.

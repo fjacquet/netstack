@@ -375,6 +375,7 @@
     "linkSpeed": "Velocità del link",
     "nicsPerNode": "NIC per nodo",
     "cabledPerNic": "Porte cablate per NIC",
+    "planes": "Piani",
     "tech": "Tecnologia",
     "techInfiniband": "InfiniBand",
     "techEthernet": "Ethernet",

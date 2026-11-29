@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - In-app **Reference** page (`#/reference`) rendering `docs/reference/*.md`.
 - ADR-0028 (speed range and NIC vendors); ADR-0027 amendment (cage-aligned leaf split).
 - HPC: "Cabled ports per NIC" input for multi-cage NICs (default all cages cabled).
+- **HPC v7.2** — multi-plane fabrics: a "Planes" select (1, 2, 4, 8) per compute and storage fabric sizes P identical fat trees with per-plane racks; BOM shows totals and per-plane lines; topology draws plane 1 of N; blocking violation `HPC_PLANE_SPLIT_UNEVEN` when links per node do not divide by P. ADR-0029. Persisted inputs need no migration (`planes` is optional, absent means 1).
 
 ### Fixed
 - HPC leaf port split aligned to cages, so twin-port leafs no longer split a cage between node and uplink ports (QM9700 at 4:1 gives 50 down, 14 up).

@@ -1,7 +1,7 @@
 # HPC Multi-Plane Fabrics — Design
 
 **Date:** 2026-11-29
-**Status:** Approved 2026-11-29
+**Status:** Implemented 2026-11-29
 **Milestone:** first of three architecture projects. Order: multi-plane, then rail-optimized (sized from NVIDIA reference architectures), then Dragonfly+.
 **Builds on:** `2026-11-28-hpc-cluster-mode-design.md`, ADR-0024 (composed mode), ADR-0025 (phases), ADR-0027 (fat-tree), ADR-0028 (speeds, NICs).
 

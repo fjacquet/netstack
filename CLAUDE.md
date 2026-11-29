@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-NetStack is a client-side network sizing calculator supporting four modes: **Ethernet** (Dell Leaf-Spine + OOB under SONiC), **FC SAN** (Brocade Fibre Channel fabrics), **Converged** (combined Ethernet + FC in a single design — v3.0, in progress), and **HPC Cluster** (InfiniBand/Ethernet fat-tree compute and storage fabrics with phased growth, plus a frontend/OOB network — v7.0, speed range 100G-800G and Broadcom NICs — v7.1). It takes server count and connectivity inputs and produces a Bill of Materials with topology diagrams. No backend — pure browser PWA deployed to GitHub Pages with offline support via Workbox service worker.
+NetStack is a client-side network sizing calculator supporting four modes: **Ethernet** (Dell Leaf-Spine + OOB under SONiC), **FC SAN** (Brocade Fibre Channel fabrics), **Converged** (combined Ethernet + FC in a single design — v3.0, in progress), and **HPC Cluster** (InfiniBand/Ethernet fat-tree compute and storage fabrics with phased growth, plus a frontend/OOB network — v7.0, speed range 100G-800G and Broadcom NICs — v7.1, multi-plane fabrics — v7.2). It takes server count and connectivity inputs and produces a Bill of Materials with topology diagrams. No backend — pure browser PWA deployed to GitHub Pages with offline support via Workbox service worker.
 
-**Status**: v2.0 shipped (Ethernet + FC SAN complete), v3.0 in progress (converged mode), v7.0 HPC Cluster and v7.1 (100G-800G link speeds, 19 NICs incl. Broadcom, in-app Reference page) on branch `feat/hpc-cluster-mode`.
+**Status**: v2.0 shipped (Ethernet + FC SAN complete), v3.0 in progress (converged mode), v7.0 HPC Cluster and v7.1 (100G-800G link speeds, 19 NICs incl. Broadcom, in-app Reference page) on branch `feat/hpc-cluster-mode`, v7.2 multi-plane fabrics (ADR-0029) on branch `feat/hpc-multi-plane`.
 
 ## Build & Test Commands
 
@@ -143,6 +143,7 @@ NICs: NVIDIA ConnectX-6 (3 variants incl. Dx), ConnectX-7 (3), ConnectX-8 (3), C
 - **Levels**: 2 when `endpoints ≤ spineRadix · down`, else 3 up to `spineRadix · floor(spineRadix/2) · down`, else `null` (`HPC_FABRIC_CAPACITY_EXCEEDED`)
 - **3 levels**: `leafsPerPod = floor(spineRadix/2)`, `pods = ceil(leafs / leafsPerPod)`, `aggregations = pods · up`
 - **Phases**: to order = built(after) − built(before) on the target structure; spine policy `day-one` or `pro-rata` (`HPC_RECABLING_REQUIRED`)
+- **Planes**: per-plane fat-tree × P (ADR-0029); links per node must divide by P (`HPC_PLANE_SPLIT_UNEVEN`)
 - Default fixture (QM9700, 1:1, target 1024, quote 256): 32 target leafs, 16 spines; 8 leafs to order
 
 ## Key Conventions

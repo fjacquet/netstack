@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useHPCInputStore } from '@/store/hpcInputStore'
 import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG, nicModelsFor, normalizeFabric, speedsFor, switchModelsFor } from '@/domain/catalog/hpc'
-import { CABLE_MEDIA, FABRIC_TECHS, type FabricTech } from '@/domain/catalog/hpc-types'
+import { CABLE_MEDIA, FABRIC_TECHS, PLANE_COUNTS, type FabricTech } from '@/domain/catalog/hpc-types'
 import { SPINE_POLICIES } from '@/domain/engine/hpc/phases'
 import { SizingInputSchema } from '@/domain/schemas/input'
 import type { FabricInput, HPCSizingInput } from '@/domain/schemas/hpc-input'
@@ -136,6 +136,9 @@ function FabricFields({ prefix, showNic = false, fabric, onChange }: FabricField
       <SelField id={`${prefix}-speed`} label={t('hpc.linkSpeed')} value={String(fabric.linkSpeedGbps)}
         options={speedsFor(fabric).map((v) => ({ value: String(v), label: `${v}G` }))}
         onChange={(v) => set({ linkSpeedGbps: Number(v) as FabricInput['linkSpeedGbps'] })} />
+      <SelField id={`${prefix}-planes`} label={t('hpc.planes')} value={String(fabric.planes ?? 1)}
+        options={PLANE_COUNTS.map((v) => ({ value: String(v), label: String(v) }))}
+        onChange={(v) => set({ planes: Number(v) as FabricInput['planes'] })} />
       <SelField id={`${prefix}-leaf`} label={t('hpc.leafModel')} value={fabric.leafModel} options={models}
         onChange={(v) => set({ leafModel: v as FabricInput['leafModel'] })} />
       <SelField id={`${prefix}-spine`} label={t('hpc.spineModel')} value={fabric.spineModel} options={models}
