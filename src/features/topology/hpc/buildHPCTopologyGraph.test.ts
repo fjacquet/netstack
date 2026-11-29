@@ -85,6 +85,32 @@ describe('buildHPCTopologyGraph', () => {
   })
 })
 
+describe('buildHPCTopologyGraph rail core', () => {
+  const { nodes } = buildHPCTopologyGraph(
+    calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT, targetNodes: 512, quoteNodes: 512,
+      compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-h100'),
+    }),
+    'compute',
+  )
+  const tier = (role: string) => nodes.filter((n) => data(n).role === role)
+  const summary = (role: string) => [...new Set(tier(role).map((n) => `${data(n).label}:${data(n).count}`))]
+
+  it('aggregates the pod spines per pod and the core per group', () => {
+    expect(tier('aggregation').map((n) => data(n).label)).toEqual(['Pod 1', 'Pod 2', 'Pod 3', 'Pod 4'])
+    expect(summary('aggregation')).toEqual(['Pod 1:32', 'Pod 2:32', 'Pod 3:32', 'Pod 4:32'])
+    expect(tier('spine')).toHaveLength(32)
+    expect(data(tier('spine')[0]).label).toBe('Group 1')
+    expect(data(tier('spine')[31]).label).toBe('Group 32')
+    expect(summary('spine')).toHaveLength(32)
+    expect(data(tier('spine')[0]).count).toBe(2)
+  })
+
+  it('draws three rows', () => {
+    expect(new Set(nodes.map((n) => n.position.y)).size).toBe(3)
+  })
+})
+
 describe('buildHPCTopologyGraph rail-optimized', () => {
   const rail = (nodes: number) =>
     buildHPCTopologyGraph(

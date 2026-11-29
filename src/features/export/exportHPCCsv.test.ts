@@ -41,6 +41,22 @@ describe('rail-optimized', () => {
     expect(notes?.endsWith('; rail-optimized, 4 SU of 32 nodes, 8 rails per plane')).toBe(true)
   })
 
+  describe('3 levels (core tier)', () => {
+    const core = calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT, targetNodes: 512, quoteNodes: 512,
+      compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-h100'),
+    })
+    const rows = buildHPCCsvRows(core).filter((r) => r.category === 'Switch')
+
+    it('names the tiers Leaf / Spine / Core', () => {
+      expect(rows.map((r) => r.role)).toEqual(['Leaf', 'Spine', 'Core'])
+    })
+
+    it('leaf notes end with pods and core groups', () => {
+      expect(rows[0].notes.endsWith(', 4 pods, 32 core groups')).toBe(true)
+    })
+  })
+
   it('fat-tree notes have no rail text', () => {
     expect(buildHPCCsvRows(defaultBom).find((r) => r.role === 'Leaf')?.notes).not.toContain('rail')
   })

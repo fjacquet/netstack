@@ -126,6 +126,28 @@ describe('HPCBOMPanel', () => {
       expect(screen.getByText('Rail-optimized · 4 SU · 8 rails')).toBeTruthy()
     })
 
+    it('3 levels: Leaf / Spine / Core rows and the pods badge', () => {
+      const core = calculateHPCBOM({
+        ...DEFAULT_HPC_INPUT, targetNodes: 512, quoteNodes: 512,
+        compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-h100'),
+      })
+      renderPanel()
+      act(() => useHPCResultStore.setState({ bom: core }))
+      const card = screen.getByTestId('hpc-fabric-compute')
+      expect(within(card).getByText('Core')).toBeTruthy()
+      expect(within(card).queryByText('Aggregation')).toBeNull()
+      expect(within(card).getByText('Spine')).toBeTruthy()
+      expect(within(card).getByText('4 pods · 32 core groups')).toBeTruthy()
+    })
+
+    it('fat-tree 3 levels keeps Leaf / Aggregation / Spine', () => {
+      renderPanel()
+      act(() => useHPCResultStore.setState({ bom: calculateHPCBOM({ ...DEFAULT_HPC_INPUT, targetNodes: 4096, quoteNodes: 4096 }) }))
+      const card = screen.getByTestId('hpc-fabric-compute')
+      expect(within(card).getByText('Aggregation')).toBeTruthy()
+      expect(within(card).queryByText('Core')).toBeNull()
+    })
+
     it('fat-tree: no rail badge', () => {
       renderPanel()
       expect(screen.queryByText(/Rail-optimized/)).toBeNull()

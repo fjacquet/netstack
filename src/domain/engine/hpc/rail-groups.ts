@@ -40,3 +40,18 @@ export function railLeaf(r: Rail, index: number): RailLeaf {
     part: (within % r.leafsPerRailPerGroup) + 1,
   }
 }
+
+/** The rail design of a 3-level fabric (pod spines + core), else null. */
+export const railCore = (f: FabricBOM): Rail | null => (f.levels === 3 ? f.rail : null)
+
+/** Pod spine at a plane index: pods fill first, 1-based pod and slot within the pod. */
+export const podSpine = (r: Rail, index: number): { pod: number; slot: number } => ({
+  pod: Math.floor(index / r.spinesPerPod) + 1,
+  slot: (index % r.spinesPerPod) + 1,
+})
+
+/** Core switch at a plane index: groups fill first, 1-based group and switch within the group. */
+export const coreSwitch = (r: Rail, index: number): { group: number; part: number } => ({
+  group: Math.floor(index / r.corePerGroup) + 1,
+  part: (index % r.corePerGroup) + 1,
+})

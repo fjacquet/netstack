@@ -9,6 +9,7 @@ import { useHPCResultStore } from '@/store/hpcResultStore'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { railCore } from '@/domain/engine/hpc/rail-groups'
 import { ClosBOMContent } from '../BOMPanel'
 import { TECH_KEYS, advisoryBody, isHPCAdvisory, isHPCViolation, violationBody } from './hpcMessages'
 import type { ConstraintViolation } from '@/domain/schemas/bom'
@@ -51,6 +52,10 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
       )}
     </>
   )
+  const core = railCore(fabric)
+  // 3-level rail: pod spines (stored as aggregations) and core (stored as spines)
+  const coreRoleKeys: Record<string, string> = { aggregations: 'hpc.bom.roleRailSpine', spines: 'hpc.bom.roleRailCore' }
+  const roleLabel = (key: string) => t((core && coreRoleKeys[key]) || `hpc.bom.role.${key}`)
   const rows = [
     { key: 'leafs', show: true },
     { key: 'aggregations', show: fabric.levels === 3 },
@@ -76,6 +81,11 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
               {t('hpc.bom.railBadge', { sus: fabric.rail.targetSUs, rails: fabric.rail.railsPerPlane })}
             </span>
           )}
+          {core && (
+            <span className="rounded-md border px-2 py-0.5 text-sm font-normal">
+              {t('hpc.bom.railCoreBadge', { pods: core.pods, groups: core.spinesPerPod })}
+            </span>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -94,7 +104,7 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
               {rows.filter((r) => r.show).map(({ key }) => (
                 <TableRow key={key}>
                   <TableCell>
-                    {t(`hpc.bom.role.${key}`)}
+                    {roleLabel(key)}
                     {key !== 'ufmAppliances' && (
                       <span className="ml-2 font-mono text-xs text-muted-foreground">{key === 'leafs' ? fabric.leafModel : fabric.spineModel}</span>
                     )}
