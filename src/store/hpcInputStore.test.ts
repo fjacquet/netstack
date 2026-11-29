@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { mergeHPCInput, parseHPCProfileInput, useHPCInputStore } from './hpcInputStore'
 import { useHPCResultStore } from './hpcResultStore'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
-import { HPCSizingInputSchema } from '@/domain/schemas/hpc-input'
+import { HPCSizingInputSchema, type HPCSizingInput } from '@/domain/schemas/hpc-input'
 
 describe('mergeHPCInput', () => {
   it('merges partial nested persisted state over defaults', () => {
@@ -64,5 +64,33 @@ describe('rehydrate merge', () => {
     useHPCInputStore.setState(merged as never)
     expect(useHPCInputStore.getState().input).toEqual(DEFAULT_HPC_INPUT)
     expect(useHPCResultStore.getState().bom).not.toBeNull()
+  })
+})
+
+describe('v1 -> v2 migration', () => {
+  const { linkSpeedGbps: _drop, ...legacyCompute } = DEFAULT_HPC_INPUT.compute
+  const v1 = (compute: object) => ({ input: { ...DEFAULT_HPC_INPUT, compute } })
+  const migrate = (state: unknown) => useHPCInputStore.persist.getOptions().migrate!(state, 1) as { input: HPCSizingInput }
+
+  it('persists as version 2', () => {
+    expect(useHPCInputStore.persist.getOptions().version).toBe(2)
+  })
+
+  it('gives a v1 fabric the fastest speed of its NIC mode', () => {
+    expect(migrate(v1(legacyCompute)).input.compute.linkSpeedGbps).toBe(400)
+    const cx8 = migrate(v1({ ...legacyCompute, nicModel: 'CX8-C8180', leafModel: 'Q3400-RA', spineModel: 'Q3400-RA' }))
+    expect(cx8.input.compute.linkSpeedGbps).toBe(800)
+  })
+
+  it('normalizes a v1 speed the leaf cannot run', () => {
+    const m = migrate(v1({ ...legacyCompute, nicModel: 'CX8-C8180' }))
+    expect(m.input.compute.linkSpeedGbps).toBe(400)
+  })
+
+  it('migrates the storage fabric too and parses profiles the same way', () => {
+    const { linkSpeedGbps: _s, ...s } = DEFAULT_HPC_INPUT.compute
+    const parsed = parseHPCProfileInput({ ...DEFAULT_HPC_INPUT, compute: legacyCompute, storage: { ...s, nicModel: 'CX8-C8180', leafModel: 'Q3400-RA', spineModel: 'Q3400-RA' } })
+    expect(parsed?.compute.linkSpeedGbps).toBe(400)
+    expect(parsed?.storage?.linkSpeedGbps).toBe(800)
   })
 })

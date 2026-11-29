@@ -1,10 +1,8 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@/i18n'
-import { HPCInputAccordion, withTech } from './HPCInputAccordion'
+import { HPCInputAccordion } from './HPCInputAccordion'
 import { useHPCInputStore } from '@/store/hpcInputStore'
-import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
-import { HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
 
 describe('HPCInputAccordion', () => {
   beforeEach(() => useHPCInputStore.getState().resetInput())
@@ -20,12 +18,6 @@ describe('HPCInputAccordion', () => {
     expect(useHPCInputStore.getState().input.targetNodes).toBe(512)
   })
 
-  it('switching tech to ethernet moves leaf/spine to Ethernet models', () => {
-    const next = withTech(DEFAULT_HPC_INPUT.compute, 'ethernet')
-    expect(HPC_SWITCH_CATALOG[next.leafModel].tech).toBe('ethernet')
-    expect(HPC_SWITCH_CATALOG[next.spineModel].tech).toBe('ethernet')
-  })
-
   it('toggling storage on copies compute, off sets null', () => {
     render(<HPCInputAccordion />)
     const toggle = screen.getByLabelText('Enable storage fabric')
@@ -33,17 +25,6 @@ describe('HPCInputAccordion', () => {
     expect(useHPCInputStore.getState().input.storage).toEqual(useHPCInputStore.getState().input.compute)
     fireEvent.click(toggle)
     expect(useHPCInputStore.getState().input.storage).toBeNull()
-  })
-
-  it('withTech keeps models of the same tech, replaces only mismatching ones', () => {
-    const ib = DEFAULT_HPC_INPUT.compute
-    expect(withTech(ib, ib.tech)).toEqual(ib)
-    const mixed = withTech({ ...ib, tech: 'infiniband', spineModel: 'SN5600' }, 'infiniband')
-    expect(mixed.leafModel).toBe(ib.leafModel)
-    expect(HPC_SWITCH_CATALOG[mixed.spineModel].tech).toBe('infiniband')
-    const eth = withTech({ ...ib, leafModel: 'SN5600' }, 'ethernet')
-    expect(eth.leafModel).toBe('SN5600')
-    expect(HPC_SWITCH_CATALOG[eth.spineModel].tech).toBe('ethernet')
   })
 
   it('storage off hides storage fabric fields', () => {

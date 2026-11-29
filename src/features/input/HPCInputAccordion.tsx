@@ -1,13 +1,13 @@
 /**
  * HPC cluster input accordion (spec 5.7). Controlled directly against hpcInputStore,
  * so there is no local form state to keep in sync. Model selects only list models of the
- * chosen fabric technology (withTech re-picks them when the technology changes).
+ * chosen fabric technology (normalizeFabric re-picks them when the technology changes).
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useHPCInputStore } from '@/store/hpcInputStore'
-import { HPC_NIC_MODEL_IDS, HPC_SWITCH_CATALOG, switchModelsFor } from '@/domain/catalog/hpc'
+import { HPC_NIC_MODEL_IDS, HPC_SWITCH_CATALOG, normalizeFabric, switchModelsFor } from '@/domain/catalog/hpc'
 import { CABLE_MEDIA, FABRIC_TECHS, type FabricTech } from '@/domain/catalog/hpc-types'
 import { SPINE_POLICIES } from '@/domain/engine/hpc/phases'
 import { SizingInputSchema } from '@/domain/schemas/input'
@@ -21,13 +21,6 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/
 const MEDIUM_KEYS = { dac: 'mediumDac', 'active-copper': 'mediumActiveCopper', aoc: 'mediumAoc', optics: 'mediumOptics' } as const
 const POLICY_KEYS = { 'day-one': 'policyDayOne', 'pro-rata': 'policyProRata' } as const
 const FRONTEND = SizingInputSchema.shape
-
-/** Change a fabric's technology; leaf/spine keep their model only if it matches the new tech. */
-export function withTech(f: FabricInput, tech: FabricTech): FabricInput {
-  const [first] = switchModelsFor(tech)
-  const keep = (m: FabricInput['leafModel']) => (HPC_SWITCH_CATALOG[m].tech === tech ? m : first)
-  return { ...f, tech, leafModel: keep(f.leafModel), spineModel: keep(f.spineModel) }
-}
 
 interface NumFieldProps {
   id: string
@@ -110,7 +103,7 @@ function FabricFields({ prefix, showNic = false, fabric, onChange }: FabricField
     <div className="space-y-4">
       <SelField id={`${prefix}-tech`} label={t('hpc.tech')} value={fabric.tech}
         options={FABRIC_TECHS.map((x) => ({ value: x, label: t(TECH_KEYS[x]) }))}
-        onChange={(v) => onChange(withTech(fabric, v as FabricTech))} />
+        onChange={(v) => onChange(normalizeFabric({ ...fabric, tech: v as FabricTech }))} />
       {showNic && (
         <>
       <SelField id={`${prefix}-nic`} label={t('hpc.nicModel')} value={fabric.nicModel}
