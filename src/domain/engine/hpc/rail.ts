@@ -1,0 +1,63 @@
+/**
+ * Rail-optimized leaf arithmetic for HPC compute fabrics (ADR-0030).
+ *
+ * railGroups(suNodes, susPerRailLeaf, down): { k, m }
+ * railLeafsPerPlane(nodes, rail, railsPerPlane, down): leafs of one plane
+ *
+ * Each rail (NIC index) has its own leaf set. One leaf group serves k scalable
+ * units (SUs) with m leafs per rail; leafs per plane = rails x m x ceil(startedSUs / k).
+ */
+
+import { type FatTreeDesign, type FatTreeParams, splitLeafPorts, upperTierCount } from './fat-tree';
+import type { SpinePolicy, SwitchCounts } from './phases';
+
+export interface RailParams {
+  suNodes: number;
+  susPerRailLeaf?: number;
+}
+
+/** k SUs share one rail leaf when an SU fits its down ports; otherwise one SU spans m leafs per rail. */
+export function railGroups(suNodes: number, susPerRailLeaf: number | undefined, down: number): { k: number; m: number } {
+  return suNodes <= down
+    ? { k: Math.min(Math.floor(down / suNodes), susPerRailLeaf ?? Infinity), m: 1 }
+    : { k: 1, m: Math.ceil(suNodes / down) };
+}
+
+export function railLeafsPerPlane(nodes: number, rail: RailParams, railsPerPlane: number, down: number): number {
+  if (nodes <= 0) return 0;
+  const { k, m } = railGroups(rail.suNodes, rail.susPerRailLeaf, down);
+  return railsPerPlane * m * Math.ceil(Math.ceil(nodes / rail.suNodes) / k);
+}
+
+/** Rail leafs (and spines under the spine policy) built once `nodes` are installed, for one plane. */
+export function railBuilt(
+  nodes: number,
+  rail: RailParams,
+  railsPerPlane: number,
+  target: FatTreeDesign,
+  p: FatTreeParams,
+  policy: SpinePolicy,
+): SwitchCounts {
+  const leafs = railLeafsPerPlane(nodes, rail, railsPerPlane, target.down);
+  if (leafs === 0) return { leafs, aggregations: 0, spines: 0 };
+  const proRata = upperTierCount(leafs, target.up, p.spineRadix, 2) ?? target.spines;
+  return { leafs, aggregations: 0, spines: policy === 'day-one' ? target.spines : proRata };
+}
+
+/** Always 2 levels: above spineRadix leafs per plane the design needs a core tier. */
+export function railTargetDesign(
+  nodes: number,
+  rail: RailParams,
+  railsPerPlane: number,
+  p: FatTreeParams,
+): FatTreeDesign | { leafs: number; maxLeafs: number } {
+  const { down, up } = splitLeafPorts(p.leafRadix, p.blockingRatio, p.leafPortsPerCage);
+  const leafs = railLeafsPerPlane(nodes, rail, railsPerPlane, down);
+  const spines = upperTierCount(leafs, up, p.spineRadix, 2);
+  if (leafs > p.spineRadix || spines === undefined) return { leafs, maxLeafs: p.spineRadix };
+  return {
+    levels: 2, down, up, leafs, aggregations: 0, spines,
+    spinesBeforeRounding: Math.max(2, Math.ceil((leafs * up) / p.spineRadix)),
+    leafsPerPod: 0, maxEndpoints: p.spineRadix * down,
+  };
+}
