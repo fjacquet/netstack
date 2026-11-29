@@ -29,3 +29,16 @@ H100/B200 (1-4 SU): 8/4, 16/8, 24/16, 32/16 match. GB300 (2-16 SU): 16/8, 32/18,
 - The 8-SU NVL72 spine count is knowingly conservative (more spines than the RA).
 
 As built: the input is a single optional `rail` object on the fabric, which replaces the spec's `architecture` field.
+
+## Amendment 2026-11-29: leaf uplinks follow used downlinks
+Decision taken knowingly by the user. Rail leafs no longer size uplinks from the cage-aligned split. With `down` from `splitLeafPorts` (still used for k and m): `usedDown = m == 1 ? min(down, k * suNodes) : ceil(suNodes / m)`, `leafUp = ceil(usedDown / blockingRatio)`. The design's `down` is `usedDown`, its `up` is `leafUp`, and the BOM oversubscription is `usedDown / leafUp`. Pro-rata spines use the same `up`.
+
+DGX H100 and GB300 fixtures are unchanged (their SUs fill the leaf). NVL72 (18 trays, 2 SUs per leaf, 36 of 64 downlinks used) now needs fewer spines:
+
+| NVL72 SUs | Leafs | Spines before | Spines after | RA |
+|---|---|---|---|---|
+| 2 | 8 | 4 | 4 | 4 |
+| 4 | 16 | 8 | 6 | 8 |
+| 8 | 32 | 16 | 12 | 12 |
+
+8 SU now matches the RA; 4 SU stays a documented gap (the rule is below the RA). The consequence "8-SU NVL72 spine count is knowingly conservative" is superseded.

@@ -312,7 +312,13 @@ describe('calculateHPCBOM rail-optimized', () => {
 
   it.each([[32, 8, 4], [64, 16, 8], [96, 24, 16], [128, 32, 16]])('DGX H100 %i nodes: %i leafs, %i spines (RA table)', check('dgx-h100'));
   it.each([[288, 16, 8], [576, 32, 18], [1152, 64, 36], [2304, 128, 72]])('DGX GB300 %i trays: %i leafs, %i spines (RA table)', check('dgx-gb300'));
-  it.each([[36, 8, 4], [72, 16, 8], [144, 32, 16]])('NVL72 GB300 %i trays: %i leafs, %i spines (RA: 12 at 144, documented gap)', check('nvl72-gb300-spx'));
+  it.each([[36, 8, 4], [72, 16, 6], [144, 32, 12]])('NVL72 GB300 %i trays: %i leafs, %i spines (RA 4/8/12: 4 SU is the documented gap, 8 SU matches)', check('nvl72-gb300-spx'));
+  it('DGX H100 128 nodes at 2:1 uses 32 down and 16 up per leaf', () => {
+    const i = railIn('dgx-h100', 128);
+    const c = calculateHPCBOM({ ...i, compute: { ...i.compute, blockingRatio: 2 } }).compute;
+    expect(c?.target).toMatchObject({ leafs: 32, spines: 8 });
+    expect(c).toMatchObject({ down: 32, up: 16, oversubscriptionRatio: 2 });
+  });
 
   it('buys the full SU for a partial one and advises', () => {
     const b = size('dgx-h100', 40);

@@ -172,7 +172,7 @@ Rule results against the RAs (leafs/spines):
 | DGX H100/B200 | 1 / 2 / 3 / 4 | 8/4, 16/8, 24/16, 32/16 | same | match |
 | DGX GB300 | 2 / 4 / 8 / 16 | 16/8, 32/18, 64/36, 128/72 | same | match |
 | NVL72 GB300 | 2 / 4 / 8 | leafs 8, 16, 32 | same | match |
-| NVL72 GB300 | 2 / 4 / 8 | spines 4, 8, 16 | 4, 8, 12 | gap at 8 SU: rule gives 16, RA 12 (the RA runs 6 uplinks per leaf, not every port up) |
+| NVL72 GB300 | 2 / 4 / 8 | spines 4, 6, 12 | 4, 8, 12 | rule gives 4/6/12 (uplinks follow the 36 used downlinks, ADR-0030 amendment 2026-11-29); gap only at 4 SU (RA 8) |
 
 ## 8. Open gaps and conflicts
 
