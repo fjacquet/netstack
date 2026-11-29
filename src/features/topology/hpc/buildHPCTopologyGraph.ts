@@ -68,13 +68,28 @@ function meshEdges(lower: Node<SwitchNodeData>[], upper: Node<SwitchNodeData>[])
   )
 }
 
+/** Per-plane view: planes are identical, so one is drawn with every count divided by `planes`. */
+const divide = (c: FabricCounts, planes: number): FabricCounts => ({
+  ...c,
+  leafs: c.leafs / planes,
+  aggregations: c.aggregations / planes,
+  spines: c.spines / planes,
+  ufmAppliances: c.ufmAppliances / planes,
+})
+const onePlane = (f: FabricBOM): FabricBOM => ({
+  ...f,
+  target: divide(f.target, f.planes),
+  existing: divide(f.existing, f.planes),
+  toOrder: divide(f.toOrder, f.planes),
+})
+
 /**
  * Pure function: HPCBOM + fabric role -> { nodes, edges }.
  * One row per tier (spine on top); returns an empty graph when the fabric is absent.
  */
 export function buildHPCTopologyGraph(bom: HPCBOM, fabric: FabricRole): TopologyGraphResult {
-  const f = bom[fabric]
-  if (!f) return { nodes: [], edges: [] }
+  if (!bom[fabric]) return { nodes: [], edges: [] }
+  const f = onePlane(bom[fabric])
   const tiers = (['spines', 'aggregations', 'leafs'] as const).filter(
     (t) => (f.target as FabricCounts)[t] > 0,
   )

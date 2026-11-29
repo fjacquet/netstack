@@ -188,6 +188,26 @@ NIC notes:
 - C9240: from NVIDIA's port configurations page (Ethernet 2×400, 2×200, 1×200, 8×100 with 4 per module; IB 1 or 2×400). C9220/C9210 are listed as TBD there, so they are not added.
 - Excluded: Broadcom P1100G (no document found), N1400GD (OCP variant, brief not read), ConnectX-7 4x SFP56 cards (25/50G, out of scope).
 
+## 5c. Multi-plane configurations
+
+A plane is an independent fabric: the NIC bandwidth is split into P links, each wired to its own set of switches (ADR-0029). Rows without a source stay out.
+
+| NIC | Tech | Planes | Links × speed per plane | ✔ | Source |
+|---|---|---|---|---|---|
+| ConnectX-8 C8180 | Ethernet (Spectrum-X) | 1 (`none`), 2 or 4 (`swplb` / `hwplb`) | 1×800G port as 1 plane, 2 planes × 400G, 4 planes × 200G | ✅ | [NVIDIA Network Operator, Spectrum-X NIC configuration](https://docs.nvidia.com/networking/display/kubernetes2671/spectrum-x/spectrum-x-configuration.html), [Spectrum-X page](https://docs.nvidia.com/networking/display/kubernetes2670/spectrum-x/spectrum-x.html) |
+| ConnectX-8 C8180 | Ethernet, dual plane | 2 | 2 × 400G (one 800G interface broken into 2×400G, one per plane) | ✅ | [NVIDIA HGX AI Factory, physical topologies](https://docs.nvidia.com/enterprise-reference-architectures/hgx-ai-factory/latest/networking-physical-topologies.html), [NVL72 AI Factory](https://docs.nvidia.com/enterprise-reference-architectures/nvl72-ai-factory/latest/networking-physical-topologies.html) |
+| ConnectX-8 C8180 | Ethernet, quad plane | 4 | 4 × 200G from one 800G NIC (Blackwell Ultra cluster) | ⚠️ | [arXiv 2605.21187 (Spectrum-X multiplane)](https://arxiv.org/html/2605.21187v2), a paper, not a vendor manual |
+| ConnectX-9 | Ethernet (Spectrum-X) | 1, 2 or 4 (`hwplb` requires CX-8 or CX-9; `swplb` 2 or 4) | per-plane speed not stated | ⚠️ | [Spectrum-X NIC configuration](https://docs.nvidia.com/networking/display/kubernetes2671/spectrum-x/spectrum-x-configuration.html) |
+| ConnectX-8 / ConnectX-9 | InfiniBand | not published | no vendor document describes planes on InfiniBand | ❌ | Quantum-X800 guidance searched, none found |
+| BlueField-3 | Ethernet | 1 only | single-plane deployments (HGX H100/H200/B200) | ✅ | [Spectrum-X page](https://docs.nvidia.com/networking/display/kubernetes2670/spectrum-x/spectrum-x.html) |
+| Broadcom Thor 2 / Thor Ultra | Ethernet | not published | no Broadcom document describes planes | ❌ | none |
+| any | any | 8 | no vendor document | ❌ | none |
+
+Notes:
+- Spectrum-X RA 2.3 recommends `hwplb`; `swplb` is for software multiplane deployments. B300/GB300 use two planes.
+- The ConnectX-8 modes already in the catalog (800G or 2×400G on InfiniBand; 2×400G, 4×200G and 8×100G on Ethernet) cover every sourced row, so no NIC mode was added.
+- Plane counts of 1, 2, 4 and 8 are a sizing assumption (ADR-0029), not a vendor-published set. Only 1, 2 and 4 are sourced.
+
 ## 6. Sources
 
 - [NVIDIA QM97xx user manual – introduction](https://docs.nvidia.com/networking/display/qm97x0um/introduction)
@@ -226,3 +246,6 @@ NIC notes:
 - [Dell Z9264F-ON spec sheet (mirror)](https://andovercg.com/datasheets/dell-emc-networking-z9264-on-spec-sheet.pdf)
 - [Dell Z9332F-ON installation guide](https://dl.dell.com/content/manual52104333-dell-emc-powerswitch-z9332f-on-installation-guide-march-2022.pdf), [spec sheet (mirror)](https://isp-tech.ru/data/dell/dell-z9332f-ON_datasheet.pdf)
 - [Broadcom PCIe NIC product brief (Thor, Thor2)](https://docs.broadcom.com/doc/NetXtreme-E-PCIENIC-SG), [BCM57608 brief](https://docs.broadcom.com/doc/BCM57608-PB), [BCM57708 brief](https://docs.broadcom.com/doc/57708-PB), [N1800GO page](https://www.broadcom.com/products/ethernet-connectivity/network-adapters/n1800go)
+- [NVIDIA Spectrum-X NIC configuration (Network Operator)](https://docs.nvidia.com/networking/display/kubernetes2671/spectrum-x/spectrum-x-configuration.html), [Spectrum-X page](https://docs.nvidia.com/networking/display/kubernetes2670/spectrum-x/spectrum-x.html)
+- [NVIDIA HGX AI Factory topologies](https://docs.nvidia.com/enterprise-reference-architectures/hgx-ai-factory/latest/networking-physical-topologies.html), [NVL72 AI Factory topologies](https://docs.nvidia.com/enterprise-reference-architectures/nvl72-ai-factory/latest/networking-physical-topologies.html)
+- [arXiv 2605.21187, Spectrum-X hardware-accelerated multiplane networking](https://arxiv.org/html/2605.21187v2)

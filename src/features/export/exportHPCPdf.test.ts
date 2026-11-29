@@ -22,6 +22,17 @@ describe('generateHPCPdfBlob', () => {
   })
 })
 
+describe('HPCFabricPage', () => {
+  it('header mentions planes when more than one', async () => {
+    const { HPCFabricPage } = await import('./pdf/HPCFabricPage')
+    const bom = calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT,
+      compute: { ...DEFAULT_HPC_INPUT.compute, nicModel: 'CX8-C8180', planes: 2, nodeLeafMedium: 'optics' },
+    })
+    expect(JSON.stringify(HPCFabricPage({ fabric: bom.compute! }))).toContain(', 2 planes')
+  })
+})
+
 describe('HPCNetStackDocument', () => {
   it('renders HPC violations, advisories and fabric pages into the element tree', async () => {
     await import('@/i18n')

@@ -27,6 +27,21 @@ describe('buildHPCTopologyGraph', () => {
     ])
   })
 
+  it('draws one plane of a 2-plane fabric (counts divided by planes)', () => {
+    const two = calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT,
+      compute: { ...DEFAULT_HPC_INPUT.compute, nicModel: 'CX8-C8180', planes: 2, nodeLeafMedium: 'optics' },
+    })
+    expect(two.compute!.planes).toBe(2)
+    const g = buildHPCTopologyGraph(two, 'compute')
+    const sum = (role: string) =>
+      g.nodes.filter((n) => data(n).role === role).reduce((s, n) => s + (data(n).count ?? 0), 0)
+    expect(sum('leaf')).toBe(two.compute!.target.leafs / 2)
+    expect(sum('spine')).toBe(two.compute!.target.spines / 2)
+    expect(sum('leaf')).toBe(32)
+    expect(sum('spine')).toBe(16)
+  })
+
   it('has unique node ids and edges that reference existing nodes', () => {
     const ids = nodes.map((n) => n.id)
     expect(new Set(ids).size).toBe(ids.length)

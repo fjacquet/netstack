@@ -10,7 +10,8 @@ const FABRIC_LABEL = { compute: 'Compute fabric', storage: 'Storage fabric' } as
 export const hasHPCExportContent = (bom: HPCBOM): boolean => !!(bom.compute || bom.storage || bom.frontendBom)
 
 const notesFor = (key: keyof Omit<FabricCounts, 'cabling'>, f: FabricBOM): string =>
-  `existing: ${f.existing[key]} / target: ${f.target[key]}`
+  `existing: ${f.existing[key]} / target: ${f.target[key]}` +
+  (f.planes > 1 ? `; ${f.planes} planes × ${f.target[key] / f.planes} per plane` : '')
 
 /** Switch and UFM rows: quantities are to order; existing/target go in the notes. */
 function equipmentRows(f: FabricBOM): CsvRow[] {

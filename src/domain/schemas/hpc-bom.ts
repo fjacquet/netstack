@@ -8,7 +8,7 @@
 
 import { z } from 'zod';
 import { CABLING_TIERS } from '../engine/hpc/cabling';
-import { FABRIC_TECHS, LINK_SPEEDS } from '../catalog/hpc-types';
+import { FABRIC_TECHS, LINK_SPEEDS, PLANE_COUNTS } from '../catalog/hpc-types';
 import { HPC_SWITCH_MODEL_IDS } from '../catalog/hpc';
 import { AdvisorySchema, ConstraintViolationSchema, NetworkBOMSchema } from './bom';
 import { CableMediumSchema, FABRIC_ROLES, HPCSizingInputSchema } from './hpc-input';
@@ -40,6 +40,8 @@ export const FabricBOMSchema = z.object({
   leafModel: z.enum(HPC_SWITCH_MODEL_IDS),
   spineModel: z.enum(HPC_SWITCH_MODEL_IDS),
   speedGbps: z.union(LINK_SPEEDS.map((s) => z.literal(s)) as [z.ZodLiteral<(typeof LINK_SPEEDS)[number]>, ...z.ZodLiteral<(typeof LINK_SPEEDS)[number]>[]]),
+  /** Plane count; counts below are fabric totals, levels/down/up per plane */
+  planes: z.literal(PLANE_COUNTS),
   levels: z.union([z.literal(2), z.literal(3)]),
   /** Leaf ports facing nodes / facing the upper tier */
   down: count,
@@ -75,6 +77,12 @@ export const HPCConstraintViolationSchema = z.discriminatedUnion('code', [
     fabric: FabricRoleSchema,
     endpoints: z.number(),
     maxEndpoints: z.number(),
+  }),
+  z.object({
+    code: z.literal('HPC_PLANE_SPLIT_UNEVEN'),
+    fabric: FabricRoleSchema,
+    linksPerNode: z.number(),
+    planes: z.number(),
   }),
 ]);
 

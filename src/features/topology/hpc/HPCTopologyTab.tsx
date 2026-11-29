@@ -53,6 +53,11 @@ export function HPCTopologyTab() {
           ))}
         </div>
       )}
+      {(bom[selected]?.planes ?? 1) > 1 && (
+        <p className="px-4 py-2 text-sm text-muted-foreground border-b shrink-0">
+          {t('hpc.topology.planeLabel', { planes: bom[selected]?.planes })}
+        </p>
+      )}
       <div className="flex-1 min-h-0" aria-label={t('topology.heading')}>
         <ReactFlowProvider>
           <ReactFlow

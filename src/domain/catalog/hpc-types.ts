@@ -15,6 +15,10 @@ export type FabricTech = (typeof FABRIC_TECHS)[number];
 export const LINK_SPEEDS = [100, 200, 400, 800] as const;
 export type LinkSpeedGbps = (typeof LINK_SPEEDS)[number];
 
+/** Independent fabrics a NIC's links are split over (ADR-0029); 8 is a sizing allowance, not sourced. */
+export const PLANE_COUNTS = [1, 2, 4, 8] as const;
+export type PlaneCount = (typeof PLANE_COUNTS)[number];
+
 export const LANE_SPEEDS = [25, 50, 100, 200] as const;
 export type LaneGbps = (typeof LANE_SPEEDS)[number];
 

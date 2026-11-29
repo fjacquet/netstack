@@ -8,7 +8,7 @@
  */
 
 import { z } from 'zod';
-import { CABLE_MEDIA, FABRIC_TECHS, LINK_SPEEDS } from '../catalog/hpc-types';
+import { CABLE_MEDIA, FABRIC_TECHS, LINK_SPEEDS, PLANE_COUNTS } from '../catalog/hpc-types';
 import { HPC_NIC_MODEL_IDS, HPC_SWITCH_MODEL_IDS } from '../catalog/hpc';
 import { SPINE_POLICIES } from '../engine/hpc/phases';
 import { SizingInputSchema } from './input';
@@ -36,6 +36,8 @@ export const FabricInputSchema = z.object({
   switchMedium: CableMediumSchema,
   /** Force a UFM appliance even when the switch's internal SM suffices (InfiniBand) */
   forceUfm: z.boolean().default(false),
+  /** Planes the NIC links are split over; absent = 1 */
+  planes: z.literal(PLANE_COUNTS).optional(),
 });
 
 const { portsPerServerFrontend, portsPerServerBackend, connectivityType, cableType, leafModel, spineModel } =

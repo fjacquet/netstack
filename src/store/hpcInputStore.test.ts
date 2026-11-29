@@ -39,6 +39,11 @@ describe('parseHPCProfileInput', () => {
     expect(parsed?.frontend).toEqual(DEFAULT_HPC_INPUT.frontend)
   })
 
+  it('accepts a missing planes field and rejects an unsupported count', () => {
+    expect(parseHPCProfileInput({ compute: DEFAULT_HPC_INPUT.compute })?.compute.planes).toBeUndefined()
+    expect(parseHPCProfileInput({ compute: { ...DEFAULT_HPC_INPUT.compute, planes: 3 } })).toBeNull()
+  })
+
   it('returns null on an unknown model id', () => {
     expect(parseHPCProfileInput({ compute: { leafModel: 'GONE-9000' } })).toBeNull()
   })

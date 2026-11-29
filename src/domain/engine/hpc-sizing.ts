@@ -9,7 +9,7 @@
  */
 
 import { HPC_NIC_CATALOG, HPC_REACH_UNVERIFIED, HPC_SWITCH_CATALOG, logicalPorts } from '../catalog/hpc';
-import type { HPCNicSpec, HPCSwitchSpec, LinkSpeedGbps } from '../catalog/hpc-types';
+import type { HPCNicSpec, HPCSwitchSpec, LinkSpeedGbps, PlaneCount } from '../catalog/hpc-types';
 import type { z } from 'zod';
 import { DEFAULT_ETH_INPUT } from '../schemas/defaults';
 import type { AdvisorySchema, ConstraintViolation } from '../schemas/bom';
@@ -42,6 +42,7 @@ interface FabricCtx {
   params: FatTreeParams;
   target: FatTreeDesign;
   linksPerNic: number;
+  planes: PlaneCount;
   input: HPCSizingInput;
 }
 
@@ -71,7 +72,8 @@ export function diffFabricCounts(after: FabricCounts, before: FabricCounts): Fab
   return { ...sw, cabling };
 }
 
-const endpointsFor = (c: FabricCtx, nodes: number): number => nodes * c.f.nicsPerNode * c.linksPerNic;
+/** Endpoints of one plane; the design and UFM rule work per plane, totals multiply by planes. */
+const endpointsFor = (c: FabricCtx, nodes: number): number => (nodes * c.f.nicsPerNode * c.linksPerNic) / c.planes;
 
 /** UFM pair needed for InfiniBand beyond the internal SM capacity (or when forced). */
 function ufmCount(c: FabricCtx, nodes: number): number {
@@ -97,6 +99,11 @@ function aggSpineTier(c: FabricCtx, sw: { aggregations: number; spines: number }
   }];
 }
 
+const scaleTier = (t: TierCabling, k: number): TierCabling => ({
+  ...t, links: t.links * k, cables: t.cables * k, switchTransceivers: t.switchTransceivers * k, nicTransceivers: t.nicTransceivers * k,
+});
+
+/** `sw` is one plane's switches; tiers between switches scale by planes, node-leaf is counted on the whole fabric. */
 function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregations: number; spines: number }): TierCabling[] {
   const leafPpc = c.leaf.portsPerCage[c.speed] ?? 1;
   const spinePpc = c.spine.portsPerCage[c.speed] ?? 1;
@@ -106,9 +113,9 @@ function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregatio
     medium: c.f.nodeLeafMedium,
     ...nodeLeafCounts({
       medium: c.f.nodeLeafMedium,
-      links: endpointsFor(c, nodes),
+      links: endpointsFor(c, nodes) * c.planes,
       nicCages: nodes * c.f.nicsPerNode * cabledCages(c.f, c.nic),
-      leafs: sw.leafs,
+      leafs: sw.leafs * c.planes,
       leafPortsPerCage: leafPpc,
     }),
   };
@@ -125,16 +132,19 @@ function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregatio
       upperPortsPerCage: spinePpc,
     }),
   };
-  return [nodeLeaf, leafUpper, ...aggSpineTier(c, sw)];
+  return [nodeLeaf, ...[leafUpper, ...aggSpineTier(c, sw)].map((t) => scaleTier(t, c.planes))];
 }
 
 function countsAt(c: FabricCtx, nodes: number): CountsWithRounding {
   const sw = builtSwitches(endpointsFor(c, nodes), c.target, c.params, c.input.spinePolicy);
+  const k = c.planes;
   return {
-    ...sw,
-    ufmAppliances: ufmCount(c, nodes),
+    leafs: sw.leafs * k,
+    aggregations: sw.aggregations * k,
+    spines: sw.spines * k,
+    ufmAppliances: ufmCount(c, nodes) * k,
     cabling: cablingFor(c, nodes, sw),
-    spinesBeforeRounding: c.target.spinesBeforeRounding,
+    spinesBeforeRounding: c.target.spinesBeforeRounding * k,
   };
 }
 
@@ -204,6 +214,7 @@ function toBom(c: FabricCtx, existing: FabricCounts, toOrder: FabricCounts, targ
     leafModel: c.f.leafModel,
     spineModel: c.f.spineModel,
     speedGbps: c.speed,
+    planes: c.planes,
     levels: c.target.levels,
     down: c.target.down,
     up: c.target.up,
@@ -232,18 +243,22 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
   if (early) return fail(early);
   const linksPerNic = (nicMode(nic, f.tech, speed)?.linksPerCage ?? 1) * cabledCages(f, nic);
 
+  const planes = f.planes ?? 1;
+  const linksPerNode = f.nicsPerNode * linksPerNic;
+  if (linksPerNode % planes !== 0) return fail({ code: 'HPC_PLANE_SPLIT_UNEVEN', fabric, linksPerNode, planes });
+
   const params: FatTreeParams = {
     leafRadix: logicalPorts(leaf, speed),
     spineRadix: logicalPorts(spine, speed),
     blockingRatio: f.blockingRatio,
     leafPortsPerCage: leaf.portsPerCage[speed] ?? 1,
   };
-  const endpoints = input.targetNodes * f.nicsPerNode * linksPerNic;
+  const endpoints = (input.targetNodes * linksPerNode) / planes;
   const design = designFatTree(endpoints, params);
   if (!design) {
     return fail({ code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric, endpoints, maxEndpoints: threeLevelCapacity(params) });
   }
-  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, linksPerNic, input };
+  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, linksPerNic, planes, input };
   const existing = countsAt(c, input.deployedNodes);
   const after = countsAt(c, input.deployedNodes + input.quoteNodes);
   const target = countsAt(c, input.targetNodes);

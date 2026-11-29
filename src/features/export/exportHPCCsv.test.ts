@@ -29,6 +29,22 @@ describe('buildHPCCsvString', () => {
   })
 })
 
+describe('planes', () => {
+  const two = calculateHPCBOM({
+    ...DEFAULT_HPC_INPUT,
+    compute: { ...DEFAULT_HPC_INPUT.compute, nicModel: 'CX8-C8180', planes: 2, nodeLeafMedium: 'optics' },
+  })
+  const leaf = (b: typeof two) => buildHPCCsvRows(b).find((r) => r.role === 'Leaf')
+
+  it('appends the per-plane split to notes', () => {
+    expect(leaf(two)?.notes).toBe('existing: 0 / target: 64; 2 planes × 32 per plane')
+  })
+
+  it('single plane notes unchanged', () => {
+    expect(leaf(defaultBom)?.notes).toBe('existing: 0 / target: 32')
+  })
+})
+
 describe('buildHPCCsvRows', () => {
   it('adds an Appliance UFM row with forceUfm', () => {
     const bom = calculateHPCBOM({

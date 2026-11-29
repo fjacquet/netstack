@@ -43,6 +43,14 @@ function AdvisoryItem({ a }: { a: HPCAdvisory }) {
 function FabricSection({ fabric }: { fabric: FabricBOM }) {
   const { t } = useTranslation()
   const id = fabric.fabric
+  const countCell = (n: number) => (
+    <>
+      {n}
+      {fabric.planes > 1 && n > 0 && (
+        <span className="block text-xs text-muted-foreground">{t('hpc.bom.perPlane', { perPlane: n / fabric.planes, planes: fabric.planes })}</span>
+      )}
+    </>
+  )
   const rows = [
     { key: 'leafs', show: true },
     { key: 'aggregations', show: fabric.levels === 3 },
@@ -60,6 +68,9 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
           <span className="rounded-md border px-2 py-0.5 text-sm font-normal">
             {t('hpc.bom.ratioBadge', { ratio: fabric.oversubscriptionRatio.toFixed(1) })}
           </span>
+          {fabric.planes > 1 && (
+            <span className="rounded-md border px-2 py-0.5 text-sm font-normal">{t('hpc.bom.planesBadge', { planes: fabric.planes })}</span>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -83,9 +94,9 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
                       <span className="ml-2 font-mono text-xs text-muted-foreground">{key === 'leafs' ? fabric.leafModel : fabric.spineModel}</span>
                     )}
                   </TableCell>
-                  <TableCell data-testid={`${id}-${key}-toOrder`}>{fabric.toOrder[key]}</TableCell>
-                  <TableCell data-testid={`${id}-${key}-existing`}>{fabric.existing[key]}</TableCell>
-                  <TableCell data-testid={`${id}-${key}-target`}>{fabric.target[key]}</TableCell>
+                  <TableCell data-testid={`${id}-${key}-toOrder`}>{countCell(fabric.toOrder[key])}</TableCell>
+                  <TableCell data-testid={`${id}-${key}-existing`}>{countCell(fabric.existing[key])}</TableCell>
+                  <TableCell data-testid={`${id}-${key}-target`}>{countCell(fabric.target[key])}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

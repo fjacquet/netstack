@@ -9,15 +9,24 @@ type RawDevice = Omit<RackDevice, 'uSlot'>
 const repeat = (count: number, make: (n: number) => RawDevice): RawDevice[] =>
   Array.from({ length: count }, (_, i) => make(i + 1))
 
-/** One fabric's devices in order: leafs, aggregations, spines, UFM. Aggregations use the spine model. */
-function fabricDevices(fabric: FabricBOM): RawDevice[] {
-  const { leafs, aggregations, spines, ufmAppliances } = fabric.toOrder
+/**
+ * One fabric's devices in order: leafs, aggregations, spines, UFM. Aggregations use the spine model.
+ * With `plane` set, counts are one plane's share (totals divide evenly) and ids/labels carry the plane.
+ */
+function fabricDevices(fabric: FabricBOM, plane?: number): RawDevice[] {
+  const share = (n: number) => (plane ? n / fabric.planes : n)
+  const leafs = share(fabric.toOrder.leafs)
+  const aggregations = share(fabric.toOrder.aggregations)
+  const spines = share(fabric.toOrder.spines)
+  const ufmAppliances = share(fabric.toOrder.ufmAppliances)
+  const idPrefix = plane ? `hpc-${fabric.fabric}-p${plane}` : `hpc-${fabric.fabric}`
+  const labelPrefix = plane ? `${fabric.fabric} plane ${plane}` : fabric.fabric
   const switches = (role: 'leaf' | 'aggregation' | 'spine', model: FabricBOM['leafModel'], count: number, name: string) =>
     repeat(count, (n) => ({
-      id: `hpc-${fabric.fabric}-${role}-${n}`,
+      id: `${idPrefix}-${role}-${n}`,
       model,
       role,
-      label: `${fabric.fabric} ${name} ${n}`,
+      label: `${labelPrefix} ${name} ${n}`,
       uHeight: HPC_SWITCH_CATALOG[model].uHeight,
       usedPorts: 0,
       totalPorts: 0,
@@ -27,10 +36,10 @@ function fabricDevices(fabric: FabricBOM): RawDevice[] {
     ...switches('aggregation', fabric.spineModel, aggregations, 'Aggregation'),
     ...switches('spine', fabric.spineModel, spines, 'Spine'),
     ...repeat(ufmAppliances, (n) => ({
-      id: `hpc-${fabric.fabric}-ufm-${n}`,
+      id: `${idPrefix}-ufm-${n}`,
       model: 'UFM',
       role: 'ufm' as const,
-      label: `${fabric.fabric} UFM ${n}`,
+      label: `${labelPrefix} UFM ${n}`,
       uHeight: 1,
       usedPorts: 0,
       totalPorts: 0,
@@ -51,15 +60,24 @@ function packRacks(devices: RawDevice[], rackUnits: number): RawDevice[][] {
   ).racks
 }
 
+/** One device group per plane, so no rack mixes planes; a single-plane fabric is one group. */
+const fabricGroups = (fabric: FabricBOM): RawDevice[][] =>
+  fabric.planes === 1
+    ? [fabricDevices(fabric)]
+    : Array.from({ length: fabric.planes }, (_, i) => fabricDevices(fabric, i + 1))
+
 /**
  * Build HPC fabric network racks: to-order leafs, aggregations, spines and UFM (1U),
  * compute fabric first then storage, packed into as many racks as needed.
+ * When every fabric has one plane, compute and storage share racks; otherwise each
+ * fabric is packed separately and each plane starts a new rack.
  * Returns [] when nothing is to be ordered.
  */
 export function buildHPCNetworkRackDevices(bom: HPCBOM, rackUnits: number): RackDevice[][] {
-  const devices = [
-    ...(bom.compute ? fabricDevices(bom.compute) : []),
-    ...(bom.storage ? fabricDevices(bom.storage) : []),
-  ]
-  return packRacks(devices, rackUnits).map((rack) => positionDeviceGroup(rack, 'BoR', rackUnits))
+  const fabrics = [bom.compute, bom.storage].filter((f): f is FabricBOM => f !== null)
+  const groups = fabrics.every((f) => f.planes === 1)
+    ? [fabrics.flatMap((f) => fabricDevices(f))]
+    : fabrics.flatMap(fabricGroups)
+  return groups.flatMap((g) => packRacks(g, rackUnits))
+    .map((rack) => positionDeviceGroup(rack, 'BoR', rackUnits))
 }

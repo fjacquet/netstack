@@ -3,6 +3,8 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import '@/i18n'
 import { HPCInputAccordion } from './HPCInputAccordion'
 import { useHPCInputStore } from '@/store/hpcInputStore'
+import { HPCBOMPanel } from '@/features/sizing/hpc/HPCBOMPanel'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { HPC_NIC_CATALOG, normalizeFabric, speedsFor } from '@/domain/catalog/hpc'
 
 // jsdom lacks the pointer-capture and scroll APIs Radix Select calls when opening
@@ -118,5 +120,26 @@ describe('HPCInputAccordion', () => {
     expect(compute().nicModel).toBe(lacking)
     expect(speedsFor(compute())).toContain(compute().linkSpeedGbps)
     expect(compute().linkSpeedGbps).not.toBe(800)
+  })
+
+  it('planes select lists 1/2/4/8, defaults to 1, and each fabric has its own', () => {
+    useHPCInputStore.getState().setInput({ storage: { ...compute() } })
+    render(<HPCInputAccordion />)
+    expect(document.getElementById('hpc-c-planes')!.textContent).toBe('1')
+    expect(open('hpc-c-planes')).toEqual(['1', '2', '4', '8'])
+    fireEvent.click(screen.getByRole('option', { name: '2' }))
+    expect(compute().planes).toBe(2)
+    expect(useHPCInputStore.getState().input.storage?.planes).toBeUndefined()
+    expect(document.getElementById('hpc-s-planes')).toBeTruthy()
+  })
+
+  it('keeps planes when the NIC changes and surfaces the uneven split', () => {
+    useHPCInputStore.getState().setInput({ compute: { ...compute(), tech: 'ethernet', nicModel: 'CX8-C8180', leafModel: 'Z9864F-ON', spineModel: 'Z9864F-ON', linkSpeedGbps: 400, nicsPerNode: 1, cabledCagesPerNic: undefined, planes: 2 } })
+    render(<TooltipProvider><HPCInputAccordion /><HPCBOMPanel /></TooltipProvider>)
+    fireEvent.pointerDown(document.getElementById('hpc-node-nic')!, { button: 0, pointerType: 'mouse' })
+    fireEvent.click(screen.getByRole('option', { name: /CX7-OSFP/ }))
+    expect(compute().nicModel).toBe('CX7-OSFP')
+    expect(document.getElementById('hpc-c-planes')!.textContent).toBe('2')
+    expect(screen.getByTestId('hpc-violations').textContent).toMatch(/cannot be split evenly over 2 planes/)
   })
 })
