@@ -4,7 +4,7 @@
  * plus a `beforematch` listener that switches the tab). Markdown is trusted build-time content;
  * raw HTML is not rendered. Chrome is i18n, content stays English.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
+import { useEffect, useMemo, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -23,11 +23,32 @@ const TAB_CLASS =
   'flex-none rounded-none bg-transparent relative data-[state=active]:bg-transparent data-[state=active]:shadow-none ' +
   'after:absolute after:inset-x-0 after:bottom-0 after:border-b-2 after:border-transparent data-[state=active]:after:border-primary'
 
-function MarkdownComponents(regionLabel: string): Components {
+/** Region name per table, keyed by the table's start line: nearest preceding heading, else (or when repeated) a numbered fallback. */
+export function regionNames(md: string, fallback: (n: number) => string): Map<number, string> {
+  const names = new Map<number, string>()
+  const used = new Set<string>()
+  let heading = ''
+  let prevTable = false
+  md.split('\n').forEach((line, i) => {
+    const h = /^#{1,6}\s+(.*)$/.exec(line)
+    if (h) heading = h[1].replace(/[*_`]/g, '').trim()
+    const isTable = line.trimStart().startsWith('|')
+    if (isTable && !prevTable) {
+      const n = names.size + 1
+      const name = heading && !used.has(heading) ? heading : fallback(n)
+      used.add(name)
+      names.set(i + 1, name)
+    }
+    prevTable = isTable
+  })
+  return names
+}
+
+function markdownComponents(names: Map<number, string>): Components {
   return {
     // Keyboard-scrollable labelled region; sticky opaque header via the .ref-table rules in index.css
-    table: ({ node: _node, ...props }: ComponentProps<'table'> & { node?: unknown }) => (
-      <div role="region" tabIndex={0} aria-label={regionLabel} className="ref-region">
+    table: ({ node, ...props }: ComponentProps<'table'> & { node?: { position?: { start: { line: number } } } }) => (
+      <div role="region" tabIndex={0} aria-label={names.get(node?.position?.start.line ?? 0)} className="ref-region">
         <table {...props} className="ref-table" />
       </div>
     ),
@@ -62,7 +83,16 @@ function Panel({ id, active, onFound, children }: { id: DocId; active: boolean; 
 export default function ReferencePage() {
   const { t } = useTranslation()
   const [tab, setTab] = useState<DocId>('hardware')
-  const components = MarkdownComponents(t('reference.region'))
+  const components = useMemo(
+    () =>
+      Object.fromEntries(
+        DOCS.map((d) => [
+          d.id,
+          markdownComponents(regionNames(d.md, (n) => t('reference.tableName', { doc: t(d.labelKey), n }))),
+        ]),
+      ) as Record<DocId, Components>,
+    [t],
+  )
   return (
     <Tabs value={tab} onValueChange={(v) => setTab(v as DocId)} className="p-4">
       <TabsList aria-label={t('reference.tabs')} className="h-auto w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0">
@@ -73,7 +103,7 @@ export default function ReferencePage() {
       {DOCS.map((d) => (
         <Panel key={d.id} id={d.id} active={tab === d.id} onFound={setTab}>
           <article className="ref-md">
-            <Markdown remarkPlugins={[remarkGfm]} components={components}>{d.md}</Markdown>
+            <Markdown remarkPlugins={[remarkGfm]} components={components[d.id]}>{d.md}</Markdown>
           </article>
         </Panel>
       ))}

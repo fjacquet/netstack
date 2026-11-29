@@ -459,6 +459,6 @@
     "hardware": "Hardwarekatalog",
     "connectors": "Steckverbinder, Optiken, Kabel",
     "tabs": "Referenzdokumente",
-    "region": "Referenzkataloge"
+    "tableName": "{{doc}} – Tabelle {{n}}"
   }
 }

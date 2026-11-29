@@ -18,7 +18,18 @@ describe('ReferencePage', () => {
     const panel = screen.getByRole('heading', { level: 1, name: /Connectors, Optics and Cables/, hidden: true }).closest('[role="tabpanel"]')!
     panel.dispatchEvent(new Event('beforematch'))
     return screen.findByRole('tab', { selected: true, name: 'Connectors, optics, cables' }).then(() => {
-      expect(document.querySelector('[role="region"][tabindex="0"]')?.getAttribute('aria-label')).toBe('Reference catalogs')
+      const names = [...document.querySelectorAll('[role="region"][tabindex="0"]')].map((r) => r.getAttribute('aria-label'))
+      expect(names.length).toBeGreaterThan(1)
+      expect(names.every(Boolean)).toBe(true)
+      expect(new Set(names).size).toBe(names.length)
     })
+  })
+
+  it('hides the inactive panel again when switching back', () => {
+    render(<ReferencePage />)
+    const conn = screen.getByRole('heading', { level: 1, name: /Connectors, Optics and Cables/, hidden: true }).closest('[role="tabpanel"]')!
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Connectors, optics, cables' }), { button: 0 })
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Hardware catalog' }), { button: 0 })
+    expect(conn.getAttribute('hidden')).toBe('until-found')
   })
 })

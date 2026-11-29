@@ -459,6 +459,6 @@
     "hardware": "Catalogue matériel",
     "connectors": "Connecteurs, optiques, câbles",
     "tabs": "Documents de référence",
-    "region": "Catalogues de référence"
+    "tableName": "{{doc}} – tableau {{n}}"
   }
 }

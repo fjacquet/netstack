@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest'
+import { describe, expect, it, beforeEach, beforeAll, afterAll } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@/i18n'
 import { HPCInputAccordion } from './HPCInputAccordion'
@@ -6,7 +6,18 @@ import { useHPCInputStore } from '@/store/hpcInputStore'
 import { HPC_NIC_CATALOG, speedsFor } from '@/domain/catalog/hpc'
 
 // jsdom lacks the pointer-capture and scroll APIs Radix Select calls when opening
-Object.assign(Element.prototype, { hasPointerCapture: () => false, setPointerCapture: () => {}, releasePointerCapture: () => {}, scrollIntoView: () => {} })
+const STUBS = { hasPointerCapture: () => false, setPointerCapture: () => {}, releasePointerCapture: () => {}, scrollIntoView: () => {} }
+const saved: Record<string, unknown> = {}
+beforeAll(() => {
+  for (const k of Object.keys(STUBS)) saved[k] = (Element.prototype as unknown as Record<string, unknown>)[k]
+  Object.assign(Element.prototype, STUBS)
+})
+afterAll(() => {
+  for (const k of Object.keys(STUBS)) {
+    if (saved[k] === undefined) delete (Element.prototype as unknown as Record<string, unknown>)[k]
+    else (Element.prototype as unknown as Record<string, unknown>)[k] = saved[k]
+  }
+})
 
 describe('HPCInputAccordion', () => {
   beforeEach(() => useHPCInputStore.getState().resetInput())
