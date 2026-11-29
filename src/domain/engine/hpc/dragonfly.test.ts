@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dragonflyBuilt, dragonflyGlobalLinks, dragonflyTargetDesign } from './dragonfly';
+import { dragonflyBuilt, dragonflyGlobalLinks, dragonflyTargetDesign, isDragonflyDesign } from './dragonfly';
 
 const p = { leafRadix: 64, spineRadix: 64, blockingRatio: 1, leafPortsPerCage: 2 };
 
@@ -10,7 +10,9 @@ describe('dragonflyTargetDesign', () => {
       leafsPerGroup: 32, spinesPerGroup: 32, linksPerLeafSpine: 1, groups: 4, leafs: 128, spines: 128,
       globalPortsPerGroup: 1024, maxGroups: 1025, linksPerGroupPair: 341, aggregations: 0, levels: 2, down: 32, up: 32,
     });
-    expect(dragonflyGlobalLinks(4, d as Parameters<typeof dragonflyGlobalLinks>[1])).toBe(2046);
+    if (!isDragonflyDesign(d)) throw new Error('expected a design');
+    expect(dragonflyGlobalLinks(4, d)).toBe(2046);
+    expect(Object.is(dragonflyGlobalLinks(0, d), 0)).toBe(true);
   });
   it('a shape leaving no global port allows one group only', () => {
     expect(dragonflyTargetDesign(4096, { leafsPerGroup: 64 }, p)).toEqual({ groups: 2, maxGroups: 1 });

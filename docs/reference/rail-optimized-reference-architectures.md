@@ -257,4 +257,4 @@ Legend: ✅ confirmed by a primary source, ⚠️ single or secondary source.
 
 Leonardo check against the model: 18 + 18 per group with QM8700 gives 396 global ports per group (22 per spine x 18), 23 groups, 18 links per group pair, 4554 global links (ADR-0032).
 
-MLNXSM / OpenSM routing for Dragonfly+: the `dfp` and `dfp2` engines (InfiniBand only), which is why NetStack offers Dragonfly+ on InfiniBand compute fabrics only. Engine details are from the MLNX OpenSM documentation; check the release notes of the target UFM/OpenSM version before quoting.
+MLNXSM / OpenSM routing for Dragonfly+: the `dfp` and `dfp2` routing engines (InfiniBand only), which is why NetStack offers Dragonfly+ on InfiniBand compute fabrics only. ✅ NVIDIA MLNXSM release notes: v5.12 (SHIELD for `dfp2`), v5.14 (persistent AR groups for `dfp`), v5.15 — https://docs.nvidia.com/networking/display/mlnxsmrnv5150/changes+and+new+features

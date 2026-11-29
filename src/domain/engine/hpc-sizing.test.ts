@@ -429,6 +429,7 @@ describe('calculateHPCBOM Dragonfly+', () => {
     expect(c?.target).toMatchObject({ leafs: 128, spines: 128, aggregations: 0 });
     expect(tier(c?.target, 'global')?.links).toBe(2046);
     expect(c?.rail).toBeNull();
+    expect(Object.is(tier(calculateHPCBOM(dfIn(4096, { quoteNodes: 0 })).compute?.existing, 'global')?.links, 0)).toBe(true);
   });
   it('Leonardo approximation (200G x2 per node for 4xHDR100; leaf 20 down / 18 up, ~1.11:1)', () => {
     const c = size(4140, {}, leonardo).compute;
@@ -458,7 +459,9 @@ describe('calculateHPCBOM Dragonfly+', () => {
     expect(codes(next)).not.toContain('HPC_RECABLING_REQUIRED');
   });
   it('day-one orders every spine in phase 1', () => {
-    expect(size(4096, { quoteNodes: 1024 }).compute?.toOrder.spines).toBe(128);
+    const o = size(4096, { quoteNodes: 1024 }).compute?.toOrder;
+    expect(o?.spines).toBe(128);
+    expect(tier(o, 'global')?.links).toBe(0);
   });
   it('DAC switch cabling keeps the global tier on optics', () => {
     const c = size(4096, {}, { switchMedium: 'dac' }).compute;
@@ -474,8 +477,9 @@ describe('calculateHPCBOM Dragonfly+', () => {
     expect(normalizeFabric({ ...base.compute, dragonfly: {}, tech: 'ethernet' }).dragonfly).toBeUndefined();
   });
   it('rejects rail together with dragonfly', () => {
-    const bad = { ...base, compute: { ...base.compute, rail: { suNodes: 32 }, dragonfly: {} } };
-    expect(HPCSizingInputSchema.safeParse(bad).success).toBe(false);
+    const railOnly = { ...base, compute: { ...base.compute, rail: { suNodes: 32 } } };
+    expect(HPCSizingInputSchema.safeParse(railOnly).success).toBe(true);
+    expect(HPCSizingInputSchema.safeParse({ ...railOnly, compute: { ...railOnly.compute, dragonfly: {} } }).success).toBe(false);
   });
   it('advises when the target fits one group', () => {
     const b = size(1024);

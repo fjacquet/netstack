@@ -317,10 +317,11 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
   if (railOrLimit && !('levels' in railOrLimit)) return fail({ code: 'HPC_RAIL_POD_LIMIT', fabric, ...railOrLimit });
   const railDesign = railOrLimit;
   // Dragonfly+ applies to an InfiniBand compute fabric; elsewhere it is ignored, as rail is on storage.
+  // rail wins if both are set (the schema refine forbids it)
   const dragonfly = !rail && fabric === 'compute' && f.tech === 'infiniband' ? f.dragonfly : undefined;
   const dragonflyOrLimit = dragonfly ? dragonflyTargetDesign(endpoints, dragonfly, params) : null;
   if (dragonflyOrLimit && !isDragonflyDesign(dragonflyOrLimit)) return fail({ code: 'HPC_DRAGONFLY_GROUP_LIMIT', fabric, ...dragonflyOrLimit });
-  const dragonflyDesign = dragonflyOrLimit && isDragonflyDesign(dragonflyOrLimit) ? dragonflyOrLimit : null;
+  const dragonflyDesign = dragonflyOrLimit;
   const design: FatTreeDesign | null = dragonflyDesign ?? railDesign ?? designFatTree(endpoints, params);
   if (!design) {
     return fail({ code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric, endpoints, maxEndpoints: threeLevelCapacity(params) });

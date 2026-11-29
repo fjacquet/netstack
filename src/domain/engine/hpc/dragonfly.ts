@@ -78,4 +78,4 @@ export function dragonflyBuilt(
 }
 
 export const dragonflyGlobalLinks = (groups: number, target: DragonflyDesign): number =>
-  (groups * (groups - 1) * target.linksPerGroupPair) / 2;
+  groups < 2 ? 0 : (groups * (groups - 1) * target.linksPerGroupPair) / 2;
