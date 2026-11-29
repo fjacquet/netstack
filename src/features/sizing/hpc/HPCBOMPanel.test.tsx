@@ -201,6 +201,8 @@ describe('HPCBOMPanel Dragonfly+', () => {
     expect(within(card).getByText('Spine')).toBeTruthy()
     const row = within(card).getByText('Global (group to group)').closest('tr')!
     expect(within(row).getAllByText('2046').length).toBeGreaterThan(0)
+    expect(within(card).getByText('Leaf to spine')).toBeTruthy()
+    expect(within(card).queryByText('Leaf to upper tier')).toBeNull()
     expect(within(card).queryByText(/Rail-optimized/)).toBeNull()
   })
   it('badge shows a dash, not infinity, when spines have no global port', () => {
