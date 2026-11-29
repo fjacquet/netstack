@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A client-side network sizing calculator supporting three modes: **Ethernet** (Dell Clos or Three-Tier under SONiC, topology selector), **Fibre Channel** (Brocade FC SAN, dual-fabric), and **Converged** (Ethernet + FC combined). Engineers input server count and connectivity requirements, and the tool produces a complete Bill of Materials with interactive topology diagrams, rack elevation views, and CSV/PDF export. Full-page accordion input form at `/#/input`; all views deep-linkable via React Router. Pure browser PWA deployed to GitHub Pages.
+A client-side network sizing calculator supporting four modes: **Ethernet** (Dell Clos or Three-Tier under SONiC, topology selector), **Fibre Channel** (Brocade FC SAN, dual-fabric), **Converged** (Ethernet + FC combined), and **HPC Cluster** (InfiniBand/Ethernet fat-tree fabrics, phased growth). Engineers input server count and connectivity requirements, and the tool produces a complete Bill of Materials with interactive topology diagrams, rack elevation views, and CSV/PDF export. Full-page accordion input form at `/#/input`; all views deep-linkable via React Router. Pure browser PWA deployed to GitHub Pages.
 
 ## Core Value
 
@@ -75,7 +75,21 @@ Answer the question *"How many boxes and cables do I need to order?"* instantly 
 - ✓ UI wiring, amber advisory cards, i18n EN/FR/DE/IT — Phase 27 complete
 - ✓ CSV/PDF cable schedule export — Phase 28 complete
 
-### Future (v7.0+)
+### Active (v7.0 HPC Cluster)
+
+- [ ] HPC Cluster mode: fourth mode with a compute fabric, optional storage fabric and Ethernet frontend/OOB network — v7.0
+- [ ] Radix-driven fat-tree sizing (2 or 3 levels, divisor-rounded spines, blocking ratio 1-4) — v7.0
+- [ ] Phased growth: to order / existing / target, day-one or pro-rata spine policy, recabling advisory — v7.0
+- [ ] HPC catalogs for NVIDIA InfiniBand/Spectrum-X and Dell switches, ConnectX-7/8 NICs, cable reach (ADR-0026) — v7.0
+- [ ] HPC topology, rack elevation, CSV/PDF export and i18n EN/FR/DE/IT — v7.0
+
+### Active (v7.1 HPC speed range)
+
+- [x] One link speed per fabric (100/200/400/800G), 20 switches and 19 NICs incl. Broadcom, 1.6T switches sized at 800G (ADR-0028) — v7.1
+- [x] Store v2 migration, validated rehydrate, cage-aligned leaf split (ADR-0027 amendment) — v7.1
+- [x] In-app Reference page for the HPC catalogs (`#/reference`) — v7.1
+
+### Future (v8.0+)
 
 - JSON export / import for sharing configurations
 - Multi-pod support for large deployments

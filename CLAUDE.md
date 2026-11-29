@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-NetStack is a client-side network sizing calculator supporting three modes: **Ethernet** (Dell Leaf-Spine + OOB under SONiC), **FC SAN** (Brocade Fibre Channel fabrics), and **Converged** (combined Ethernet + FC in a single design — v3.0, in progress). It takes server count and connectivity inputs and produces a Bill of Materials with topology diagrams. No backend — pure browser PWA deployed to GitHub Pages with offline support via Workbox service worker.
+NetStack is a client-side network sizing calculator supporting four modes: **Ethernet** (Dell Leaf-Spine + OOB under SONiC), **FC SAN** (Brocade Fibre Channel fabrics), **Converged** (combined Ethernet + FC in a single design — v3.0, in progress), and **HPC Cluster** (InfiniBand/Ethernet fat-tree compute and storage fabrics with phased growth, plus a frontend/OOB network — v7.0, speed range 100G-800G and Broadcom NICs — v7.1). It takes server count and connectivity inputs and produces a Bill of Materials with topology diagrams. No backend — pure browser PWA deployed to GitHub Pages with offline support via Workbox service worker.
 
-**Status**: v2.0 shipped (Ethernet + FC SAN complete), v3.0 in progress (converged mode).
+**Status**: v2.0 shipped (Ethernet + FC SAN complete), v3.0 in progress (converged mode), v7.0 HPC Cluster and v7.1 (100G-800G link speeds, 19 NICs incl. Broadcom, in-app Reference page) on branch `feat/hpc-cluster-mode`.
 
 ## Build & Test Commands
 
@@ -62,6 +62,17 @@ Pure TypeScript — zero React dependencies. Testable in isolation with Vitest (
 - **`schemas/converged-input.ts`** — `ConvergedSizingInput` schema combining Ethernet + FC inputs
 - **`engine/converged-sizing.ts`** — Converged engine orchestrating both sizing functions
 
+#### HPC Domain (v7.0)
+
+Parallel to Ethernet and FC (ADR-0024); `calculateBOM`, `calculateThreeTierBOM`, `calculateFCBOM` and `calculateConvergedBOM` are untouched.
+
+- **`catalog/hpc.ts`** — `HPC_SWITCH_CATALOG` (20 NVIDIA/Dell models), `HPC_NIC_CATALOG` (19 NICs: ConnectX-6/7/8/9, BlueField-3, Broadcom Thor), `HPC_REACH_M`; types in `catalog/hpc-types.ts`
+- **`schemas/hpc-input.ts`**, **`schemas/hpc-bom.ts`** — `HPCSizingInput` and `HPCBOM` Zod schemas; `DEFAULT_HPC_INPUT` in `schemas/defaults.ts`
+- **`engine/hpc/fat-tree.ts`** — `designFatTree()` radix-driven fat-tree design (ADR-0027)
+- **`engine/hpc/phases.ts`** — `builtSwitches()` / `diffCounts()` for phased growth (ADR-0025)
+- **`engine/hpc/cabling.ts`** — links, cables and optics per tier and cable medium
+- **`engine/hpc-sizing.ts`** — `calculateHPCBOM()` composes the fabric engines and the existing `calculateBOM()` for the frontend
+
 ### Store Layer (`src/store/`)
 
 - `inputStore` — persisted to localStorage (Ethernet user inputs)
@@ -70,6 +81,8 @@ Pure TypeScript — zero React dependencies. Testable in isolation with Vitest (
 - `fcResultStore` — derived (recomputed from fcInputStore)
 - `convergedInputStore` — persisted (converged mode inputs, v3.0)
 - `convergedResultStore` — derived (converged mode results, v3.0)
+- `hpcInputStore` — persisted to localStorage, version 2 (HPC Cluster user inputs; v1 states keep their models and gain a link speed; rehydrate is validated)
+- `hpcResultStore` — derived (recomputed from hpcInputStore)
 
 ### Features Layer (`src/features/`)
 
@@ -101,6 +114,19 @@ React components organized by feature: input form, BOM panel, topology diagram, 
 | X7-4 | Gen7 | 64G | 192 | 48 | Yes |
 | X7-8 | Gen7 | 64G | 384 | 96 | Yes |
 
+### HPC — Switches (20 models) and NICs (19), `src/domain/catalog/hpc.ts`
+
+One link speed per fabric: `linkSpeedGbps` ∈ 100/200/400/800. 1.6T switches are sized as 128×800G (ADR-0028).
+
+| Top speed | Switches (most also run lower speeds by breakout) |
+|-----------|----------|
+| 100G | NVIDIA SB7800 (IB), SN2700, SN4600C; Dell S5232F-ON, Z9264F-ON |
+| 200G | NVIDIA QM8700/QM8790 (IB), SN3700 |
+| 400G | NVIDIA QM9700/QM9790 (IB), SN4700, SN5400; Dell Z9332F-ON, Z9432F-ON |
+| 800G | NVIDIA Q3400-RA (IB), SN5600, SN5610, SN6600 (1.6T cages); Dell Z9864F-ON, Z9964F-ON (1.6T cages) |
+
+NICs: NVIDIA ConnectX-6 (3 variants incl. Dx), ConnectX-7 (3), ConnectX-8 (3), ConnectX-9 (2), BlueField-3 (3); Broadcom Thor (5, Ethernet only). Only CX6DX-100 is unverified. Q3200-RA is excluded (two independent 36-port switches in one chassis). Full values and sources: `docs/reference/hpc-ai-hardware-catalog.md` and `docs/reference/connectors-optics-cables.md`, also rendered in the app at `#/reference` (`src/features/reference/`).
+
 ## Sizing Formulas
 
 - **Racks**: `ceil(totalServers / serversPerRack)`
@@ -109,6 +135,15 @@ React components organized by feature: input form, BOM panel, topology diagram, 
 - **OOB**: `racks × ceil((serversPerRack + 2) / 48)` — alert when ports > 48
 - **Cables**: computed from link counts, not port sums (avoids off-by-2 error)
 - **Oversubscription**: required field on every BOM output
+
+### HPC fat tree (ADR-0027)
+
+- **Leaf split**: `down = floor(k·b / (b+1))`, `up = k − down`, aligned to cages (64 ports: 32/32 at 1:1; QM9700 at 4:1: 50/14, ADR-0027 amendment)
+- **Upper tier**: smallest divisor of the uplinks per lower switch that is at least `ceil(lowerCount · uplinks / upperRadix)`; the minimum of 2 spines is applied before rounding; `HPC_SPINE_ROUNDING` advisory when inflated
+- **Levels**: 2 when `endpoints ≤ spineRadix · down`, else 3 up to `spineRadix · floor(spineRadix/2) · down`, else `null` (`HPC_FABRIC_CAPACITY_EXCEEDED`)
+- **3 levels**: `leafsPerPod = floor(spineRadix/2)`, `pods = ceil(leafs / leafsPerPod)`, `aggregations = pods · up`
+- **Phases**: to order = built(after) − built(before) on the target structure; spine policy `day-one` or `pro-rata` (`HPC_RECABLING_REQUIRED`)
+- Default fixture (QM9700, 1:1, target 1024, quote 256): 32 target leafs, 16 spines; 8 leafs to order
 
 ## Key Conventions
 

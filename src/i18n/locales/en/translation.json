@@ -154,12 +154,14 @@
     "configure": "Configure Inputs",
     "results": "Results",
     "topology": "Topology",
-    "rack": "Rack Elevation"
+    "rack": "Rack Elevation",
+    "reference": "Reference"
   },
   "mode": {
     "ethernet": "Ethernet",
     "fc": "Fibre Channel",
     "converged": "Converged",
+    "hpc": "HPC Cluster",
     "selectLabel": "Mode",
     "topologyLabel": "Topology",
     "topologyClos": "Clos (Spine-Leaf)",
@@ -330,6 +332,7 @@
     "namePlaceholder": "e.g., DC-North 200 servers",
     "saveSuccess": "Profile saved",
     "deleteConfirm": "Delete profile \"{{name}}\"?",
+    "invalidProfile": "Profile \"{{name}}\" is not valid for this version and was not loaded.",
     "deleteSuccess": "Profile deleted",
     "loadSuccess": "Profile \"{{name}}\" loaded",
     "emptyList": "No saved profiles",
@@ -342,5 +345,121 @@
     "colActions": "Actions",
     "managerTitle": "Saved Configurations",
     "closePanelAriaLabel": "Close configurations panel"
+  },
+  "hpc": {
+    "selectRack": "Select rack to view",
+    "fabricRack": "Fabric Rack {{n}}",
+    "topology": {
+      "compute": "Compute fabric",
+      "storage": "Storage fabric",
+      "status": {
+        "existing": "Existing",
+        "this-phase": "This phase",
+        "future": "Future"
+      }
+    },
+    "sizePhases": "Size & phases",
+    "node": "Node",
+    "computeFabric": "Compute fabric",
+    "storageFabric": "Storage fabric",
+    "frontend": "Frontend & OOB",
+    "racks": "Racks & distances",
+    "targetNodes": "Target nodes",
+    "quoteNodes": "Nodes to quote",
+    "deployedNodes": "Nodes deployed",
+    "spinePolicy": "Spine policy",
+    "policyDayOne": "Day one (full spine)",
+    "policyProRata": "Pro rata",
+    "nicModel": "NIC model",
+    "linkSpeed": "Link speed",
+    "nicsPerNode": "NICs per node",
+    "cabledPerNic": "Cabled ports per NIC",
+    "tech": "Technology",
+    "techInfiniband": "InfiniBand",
+    "techEthernet": "Ethernet",
+    "leafModel": "Leaf model",
+    "spineModel": "Spine model",
+    "blockingRatio": "Blocking ratio (down:up)",
+    "nodeLeafMedium": "Node-to-leaf cable",
+    "switchMedium": "Switch-to-switch cable",
+    "forceUfm": "Force UFM appliance",
+    "storageEnable": "Enable storage fabric",
+    "mediumDac": "Passive copper (DAC)",
+    "mediumActiveCopper": "Active copper",
+    "mediumAoc": "AOC",
+    "mediumOptics": "Optics",
+    "unverified": "unverified",
+    "portsPerNode": "Frontend ports per node",
+    "oobPortsPerNode": "OOB ports per node",
+    "connectivity": "Frontend connectivity",
+    "cableType": "Frontend cable",
+    "frontendLeaf": "Frontend leaf model",
+    "nodesPerRack": "Nodes per rack",
+    "rackSize": "Rack size",
+    "nodeUHeight": "Node height",
+    "nodeLeafDistanceM": "Node-to-leaf distance (m)",
+    "switchDistanceM": "Switch-to-switch distance (m)",
+    "bom": {
+      "fabric": {
+        "compute": "Compute fabric",
+        "storage": "Storage fabric"
+      },
+      "role": {
+        "leafs": "Leaf",
+        "aggregations": "Aggregation",
+        "spines": "Spine",
+        "ufmAppliances": "UFM appliance"
+      },
+      "tier": {
+        "node-leaf": "Node to leaf",
+        "leaf-upper": "Leaf to upper tier",
+        "aggregation-spine": "Aggregation to spine"
+      },
+      "medium": {
+        "dac": "Passive copper (DAC)",
+        "active-copper": "Active copper",
+        "aoc": "AOC",
+        "optics": "Optics"
+      },
+      "violationTitle": {
+        "HPC_NODE_COUNT_EXCEEDS_TARGET": "Node count exceeds target",
+        "HPC_SWITCH_TECH_MISMATCH": "Switch technology mismatch",
+        "HPC_SPEED_UNSUPPORTED": "Unsupported link speed",
+        "HPC_FABRIC_CAPACITY_EXCEEDED": "Fabric capacity exceeded"
+      },
+      "advisoryTitle": {
+        "HPC_RECABLING_REQUIRED": "Recabling required",
+        "HPC_REACH_EXCEEDED": "Cable reach exceeded",
+        "HPC_UNVERIFIED_CATALOG": "Unverified catalog entry",
+        "HPC_SPINE_ROUNDING": "Spine count rounded"
+      },
+      "violationNodeCount": "Deployed nodes ({{deployedNodes}}) plus nodes to quote ({{quoteNodes}}) exceed the target of {{targetNodes}}.",
+      "violationTechMismatch": "{{fabric}}: {{modelId}} does not match the {{tech}} technology.",
+      "violationSpeed": "{{fabric}}: {{modelId}} does not support {{speedGbps}}G links.",
+      "violationCapacity": "{{fabric}}: {{endpoints}} endpoints exceed the maximum of {{maxEndpoints}} for this switch model.",
+      "advisoryRecabling": "{{fabric}}: this phase installs {{spinesThisPhase}} of {{targetSpines}} target spines; leaf uplinks must be recabled when the remaining spines are added.",
+      "advisoryReach": "{{fabric}}, {{tier}} ({{medium}}): distance {{distanceM}} m exceeds the {{maxReachM}} m reach.",
+      "advisoryUnverified": "{{modelId}} comes from an unverified catalog entry; check its specification before ordering.",
+      "advisorySpineRounding": "{{fabric}}: {{requiredSpines}} spines required, rounded to {{roundedSpines}} so each of the {{uplinksPerLeaf}} uplinks per leaf spreads evenly.",
+      "levelsBadge": "{{levels}} levels, {{tech}} {{speedGbps}}G",
+      "ratioBadge": "Ratio {{ratio}}:1",
+      "switchesHeading": "Switches",
+      "colToOrder": "To order",
+      "colExisting": "Existing",
+      "colTarget": "Target",
+      "cablingHeading": "Cabling (to order)",
+      "colTier": "Tier",
+      "colMedium": "Medium",
+      "colLinks": "Links",
+      "colCables": "Cables",
+      "colSwitchOptics": "Switch optics",
+      "colNicOptics": "NIC optics"
+    }
+  },
+  "reference": {
+    "hardware": "Hardware catalog",
+    "connectors": "Connectors, optics, cables",
+    "tabs": "Reference documents",
+    "tableName": "{{doc}} – table {{n}}"
   }
 }

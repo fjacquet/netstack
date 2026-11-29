@@ -18,7 +18,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Progress } from '@/components/ui/progress'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import type { ConstraintViolation } from '@/domain/schemas/bom'
+import type { ConstraintViolation, NetworkBOM } from '@/domain/schemas/bom'
 import type { ThreeTierBOM, ThreeTierConstraintViolation } from '@/domain/schemas/three-tier-bom'
 import { AdvisoryAlert } from './AdvisoryAlert'
 
@@ -452,54 +452,9 @@ function ThreeTierBOMContent({ bom, violations, existingCoreDeployed }: { bom: T
   )
 }
 
-// -- BOMPanel component --
-
-export function BOMPanel() {
+/** Prop-driven Clos BOM rendering, shared with the HPC panel (frontend & OOB). */
+export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bom: NetworkBOM; violations: ConstraintViolation[]; existingSpinesDeployed: boolean }) {
   const { t } = useTranslation()
-  const { bom, threeTierBom, violations } = useResultStore(
-    useShallow((s) => ({ bom: s.bom, threeTierBom: s.threeTierBom, violations: s.violations }))
-  )
-  const { topology, existingSpinesDeployed, existingCoreDeployed } = useInputStore(
-    useShallow((s) => ({
-      topology: s.input.topology,
-      existingSpinesDeployed: s.input.existingSpinesDeployed,
-      existingCoreDeployed: s.input.existingCoreDeployed,
-    }))
-  )
-
-  // -- Three-Tier rendering --
-  if (topology === 'three-tier') {
-    if (!threeTierBom) {
-      return (
-        <Card>
-          <CardContent>
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <BarChart3 className="mb-3 h-12 w-12 text-muted-foreground" />
-              <h3 className="mb-2 text-lg font-medium">{t('bom.emptyHeading')}</h3>
-              <p className="max-w-sm text-sm text-muted-foreground">{t('bom.emptyBody')}</p>
-            </div>
-          </CardContent>
-        </Card>
-      )
-    }
-    return <ThreeTierBOMContent bom={threeTierBom} violations={violations as ThreeTierConstraintViolation[]} existingCoreDeployed={existingCoreDeployed} />
-  }
-
-  // -- Clos (leaf-spine) rendering --
-  if (!bom) {
-    return (
-      <Card>
-        <CardContent>
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <BarChart3 className="mb-3 h-12 w-12 text-muted-foreground" />
-            <h3 className="mb-2 text-lg font-medium">{t('bom.emptyHeading')}</h3>
-            <p className="max-w-sm text-sm text-muted-foreground">{t('bom.emptyBody')}</p>
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
-
   // -- Oversubscription ratio --
   const ratio = bom.oversubscriptionRatio
   const ratioFormatted = `${ratio.toFixed(1)}:1`
@@ -800,7 +755,7 @@ export function BOMPanel() {
                 {t('bom.alertsHeading')}
               </p>
               <div className="space-y-2">
-                {(violations as ConstraintViolation[]).map((v) => (
+                {violations.map((v) => (
                   <ViolationAlert key={'rackNumber' in v ? `${v.code}-${v.rackNumber}` : v.code} v={v} />
                 ))}
               </div>
@@ -824,4 +779,55 @@ export function BOMPanel() {
       </CardContent>
     </Card>
   )
+}
+
+// -- BOMPanel component --
+
+export function BOMPanel() {
+  const { t } = useTranslation()
+  const { bom, threeTierBom, violations } = useResultStore(
+    useShallow((s) => ({ bom: s.bom, threeTierBom: s.threeTierBom, violations: s.violations }))
+  )
+  const { topology, existingSpinesDeployed, existingCoreDeployed } = useInputStore(
+    useShallow((s) => ({
+      topology: s.input.topology,
+      existingSpinesDeployed: s.input.existingSpinesDeployed,
+      existingCoreDeployed: s.input.existingCoreDeployed,
+    }))
+  )
+
+  // -- Three-Tier rendering --
+  if (topology === 'three-tier') {
+    if (!threeTierBom) {
+      return (
+        <Card>
+          <CardContent>
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <BarChart3 className="mb-3 h-12 w-12 text-muted-foreground" />
+              <h3 className="mb-2 text-lg font-medium">{t('bom.emptyHeading')}</h3>
+              <p className="max-w-sm text-sm text-muted-foreground">{t('bom.emptyBody')}</p>
+            </div>
+          </CardContent>
+        </Card>
+      )
+    }
+    return <ThreeTierBOMContent bom={threeTierBom} violations={violations as ThreeTierConstraintViolation[]} existingCoreDeployed={existingCoreDeployed} />
+  }
+
+  // -- Clos (leaf-spine) rendering --
+  if (!bom) {
+    return (
+      <Card>
+        <CardContent>
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <BarChart3 className="mb-3 h-12 w-12 text-muted-foreground" />
+            <h3 className="mb-2 text-lg font-medium">{t('bom.emptyHeading')}</h3>
+            <p className="max-w-sm text-sm text-muted-foreground">{t('bom.emptyBody')}</p>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return <ClosBOMContent bom={bom} violations={violations as ConstraintViolation[]} existingSpinesDeployed={existingSpinesDeployed} />
 }

@@ -40,7 +40,14 @@ export function SwitchNode({ data }: NodeProps<SwitchNodeType>) {
               ? 'bg-[hsl(270_91%_92%)] dark:bg-[hsl(270_91%_20%)]'
               : 'bg-muted'
 
-  const borderColor = getSaturationBorderClass(data.usedPorts, data.totalPorts)
+  // HPC phasing (ADR-0019) replaces saturation colouring: muted / primary / dashed
+  const borderColor = data.status
+    ? data.status === 'existing'
+      ? 'border-muted-foreground/40 opacity-70'
+      : data.status === 'this-phase'
+        ? 'border-primary'
+        : 'border-dashed border-muted-foreground'
+    : getSaturationBorderClass(data.usedPorts, data.totalPorts)
 
   return (
     <div
@@ -58,13 +65,21 @@ export function SwitchNode({ data }: NodeProps<SwitchNodeType>) {
         <Icon size={18} className="text-foreground/70" />
         <span className="font-mono text-[12px] leading-tight text-foreground/90 text-center">
           {data.model}
+          {data.count !== undefined && data.count > 1 ? ` ×${data.count}` : ''}
         </span>
         <span className="text-[12px] font-semibold leading-tight text-foreground capitalize text-center">
           {data.role}
         </span>
-        <span className="text-[12px] leading-tight text-muted-foreground text-center">
-          {data.usedPorts}/{data.totalPorts} ports
-        </span>
+        {data.status && (
+          <span className="text-[12px] leading-tight text-muted-foreground text-center">
+            {t(`hpc.topology.status.${data.status}`)}
+          </span>
+        )}
+        {!data.status && (
+          <span className="text-[12px] leading-tight text-muted-foreground text-center">
+            {data.usedPorts}/{data.totalPorts} ports
+          </span>
+        )}
       </div>
       <Handle type="source" position={Position.Top} />
     </div>

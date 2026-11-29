@@ -1,0 +1,110 @@
+import { describe, expect, it, beforeEach } from 'vitest'
+import { render, screen, within, act } from '@testing-library/react'
+import '@/i18n'
+import { HPCBOMPanel } from './HPCBOMPanel'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { useHPCInputStore } from '@/store/hpcInputStore'
+import { useHPCResultStore } from '@/store/hpcResultStore'
+import type { HPCAdvisory, HPCConstraintViolation } from '@/domain/schemas/hpc-bom'
+
+const renderPanel = () => render(<TooltipProvider><HPCBOMPanel /></TooltipProvider>)
+
+describe('HPCBOMPanel', () => {
+  beforeEach(() => useHPCInputStore.getState().resetInput())
+
+  it('default input: 8 leafs to order, 16 target spines', () => {
+    renderPanel()
+    expect(screen.getByTestId('compute-leafs-toOrder').textContent).toBe('8')
+    expect(screen.getByTestId('compute-spines-target').textContent).toBe('16')
+  })
+
+  it('names the leaf and spine models in the role cells', () => {
+    renderPanel()
+    const card = screen.getByTestId('hpc-fabric-compute')
+    expect(within(card).getAllByText('QM9700').length).toBe(2)
+  })
+
+  it('quoteNodes 0 hides the frontend section', () => {
+    act(() => useHPCInputStore.getState().setInput({ quoteNodes: 0 }))
+    renderPanel()
+    expect(screen.queryByTestId('hpc-frontend')).toBeNull()
+  })
+
+  it('default input shows the frontend section', () => {
+    renderPanel()
+    expect(screen.getByTestId('hpc-frontend')).toBeTruthy()
+  })
+
+  it('HPC_RECABLING_REQUIRED renders amber (warning), not red', () => {
+    renderPanel()
+    act(() =>
+      useHPCResultStore.setState({
+        advisories: [{ code: 'HPC_RECABLING_REQUIRED', fabric: 'compute', spinesThisPhase: 8, targetSpines: 16 }],
+      })
+    )
+    const alert = screen.getByTestId('hpc-advisories').querySelector('[role="alert"]') as HTMLElement
+    expect(alert.className).toContain('38_92%_50%')
+    expect(alert.className).not.toContain('destructive')
+    expect(within(alert).getByText(/8/)).toBeTruthy()
+  })
+
+  it('HPC_NODE_COUNT_EXCEEDS_TARGET renders red (destructive)', () => {
+    renderPanel()
+    act(() =>
+      useHPCResultStore.setState({
+        violations: [{ code: 'HPC_NODE_COUNT_EXCEEDS_TARGET', targetNodes: 10, deployedNodes: 8, quoteNodes: 5 }],
+      })
+    )
+    const alert = screen.getByTestId('hpc-violations').querySelector('[role="alert"]') as HTMLElement
+    expect(alert.className).toContain('destructive')
+  })
+
+  const violations: HPCConstraintViolation[] = [
+    { code: 'HPC_NODE_COUNT_EXCEEDS_TARGET', targetNodes: 10, deployedNodes: 8, quoteNodes: 5 },
+    { code: 'HPC_SWITCH_TECH_MISMATCH', fabric: 'compute', modelId: 'QM9700', tech: 'ethernet' },
+    { code: 'HPC_SPEED_UNSUPPORTED', fabric: 'storage', modelId: 'QM9700', speedGbps: 800 },
+    { code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric: 'compute', endpoints: 5000, maxEndpoints: 2048 },
+  ]
+  const advisories: HPCAdvisory[] = [
+    { code: 'HPC_RECABLING_REQUIRED', fabric: 'compute', spinesThisPhase: 8, targetSpines: 16 },
+    { code: 'HPC_REACH_EXCEEDED', fabric: 'compute', tier: 'leaf-upper', medium: 'dac', distanceM: 15, maxReachM: 3 },
+    { code: 'HPC_UNVERIFIED_CATALOG', modelId: 'X' },
+    { code: 'HPC_SPINE_ROUNDING', fabric: 'compute', requiredSpines: 5, roundedSpines: 8, uplinksPerLeaf: 32 },
+  ]
+
+  it.each([...violations, ...advisories])('$code renders with no raw interpolation placeholder', (item) => {
+    renderPanel()
+    act(() => useHPCResultStore.setState(item.code in Object.fromEntries(violations.map((v) => [v.code, 1])) ? { violations: [item as HPCConstraintViolation] } : { advisories: [item as HPCAdvisory] }))
+    const alert = screen.getAllByRole('alert').at(-1) as HTMLElement
+    expect(alert.textContent).not.toContain('{{')
+    expect(alert.textContent).not.toContain('hpc.bom')
+  })
+
+  it('3-level fabric shows the aggregations row; 2-level does not', () => {
+    const { rerender } = renderPanel()
+    expect(screen.queryByTestId('compute-aggregations-toOrder')).toBeNull()
+    const bom = useHPCResultStore.getState().bom!
+    act(() => useHPCResultStore.setState({ bom: { ...bom, compute: { ...bom.compute!, levels: 3 } } }))
+    rerender(<TooltipProvider><HPCBOMPanel /></TooltipProvider>)
+    expect(screen.getByTestId('compute-aggregations-toOrder')).toBeTruthy()
+  })
+
+  it('storage section appears when a storage fabric is present', () => {
+    renderPanel()
+    expect(screen.queryByTestId('hpc-fabric-storage')).toBeNull()
+    const bom = useHPCResultStore.getState().bom!
+    act(() => useHPCResultStore.setState({ bom: { ...bom, storage: { ...bom.compute!, fabric: 'storage' } } }))
+    expect(screen.getByTestId('hpc-fabric-storage')).toBeTruthy()
+  })
+
+  it('UFM row is hidden when all UFM counts are 0', () => {
+    renderPanel()
+    expect(screen.queryByTestId('compute-ufmAppliances-toOrder')).toBeNull()
+  })
+
+  it('Ethernet frontend violations still render', () => {
+    renderPanel()
+    act(() => useHPCResultStore.setState({ violations: [{ code: 'LEAF_PORT_SATURATION', required: 60, available: 48 }] }))
+    expect(screen.getByText(/60/, { selector: '[role="alert"] *' })).toBeTruthy()
+  })
+})

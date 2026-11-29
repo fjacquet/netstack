@@ -12,16 +12,18 @@ import {
   listProfiles,
   deleteProfile,
 } from '@/domain/profiles/profileService'
+import { parseHPCProfileInput, useHPCInputStore } from '@/store/hpcInputStore'
+import type { AppMode } from '@/domain/schemas/mode'
 import type { Profile } from '@/domain/schemas/profile'
 import type { SizingInput } from '@/domain/schemas/input'
 import type { FCSizingInput } from '@/domain/schemas/fc-input'
 import type { ConvergedSizingInput } from '@/domain/schemas/converged-input'
 
 interface ProfileManagerProps {
-  mode: 'ethernet' | 'fc' | 'converged'
+  mode: AppMode
   open: boolean
   onClose: () => void
-  onModeChange: (m: 'ethernet' | 'fc' | 'converged') => void
+  onModeChange: (m: AppMode) => void
 }
 
 export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileManagerProps) {
@@ -36,6 +38,9 @@ export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileMan
   const convergedInput = useConvergedInputStore(useShallow((s) => s.input))
   const setConvergedInput = useConvergedInputStore(useShallow((s) => s.setInput))
 
+  const hpcInput = useHPCInputStore(useShallow((s) => s.input))
+  const setHPCInput = useHPCInputStore(useShallow((s) => s.setInput))
+
   useEffect(() => {
     if (open) setProfiles(listProfiles())
   }, [open])
@@ -43,7 +48,7 @@ export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileMan
   if (!open) return null
 
   const activeInput =
-    mode === 'fc' ? fcInput : mode === 'converged' ? convergedInput : ethernetInput
+    mode === 'fc' ? fcInput : mode === 'converged' ? convergedInput : mode === 'hpc' ? hpcInput : ethernetInput
 
   const activeTopology =
     mode === 'ethernet'
@@ -68,8 +73,15 @@ export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileMan
   const handleLoad = (profile: Profile) => {
     const loaded = loadProfile(profile.id)
     if (!loaded) return
+    const hpcInput = loaded.mode === 'hpc' ? parseHPCProfileInput(loaded.inputState) : null
+    if (loaded.mode === 'hpc' && !hpcInput) {
+      window.alert(t('profiles.invalidProfile', { name: profile.name }))
+      return
+    }
     if (loaded.mode !== mode) onModeChange(loaded.mode)
-    if (loaded.mode === 'fc') {
+    if (hpcInput) {
+      setHPCInput(hpcInput)
+    } else if (loaded.mode === 'fc') {
       setFCInput(loaded.inputState as Partial<FCSizingInput>)
     } else if (loaded.mode === 'converged') {
       setConvergedInput(loaded.inputState as Partial<ConvergedSizingInput>)

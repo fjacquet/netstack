@@ -5,6 +5,7 @@ import { FileSpreadsheet, FileText, Printer, Loader2, FolderOpen } from 'lucide-
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ModeSelector } from '@/components/ModeSelector'
+import type { AppMode } from '@/domain/schemas/mode'
 import { ProfileManager } from '@/components/ProfileManager'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,19 +17,22 @@ import { useResultStore } from '@/store/resultStore'
 import { useInputStore } from '@/store/inputStore'
 import { useFCResultStore } from '@/store/fcResultStore'
 import { useConvergedResultStore } from '@/store/convergedResultStore'
+import { useHPCResultStore } from '@/store/hpcResultStore'
 import { downloadBomCsv } from '@/features/export/exportCsv'
 import { downloadFCBomCsv } from '@/features/export/exportFCCsv'
 import { downloadConvergedBomCsv } from '@/features/export/exportConvergedCsv'
+import { downloadHPCBomCsv, hasHPCExportContent } from '@/features/export/exportHPCCsv'
 import { downloadThreeTierBomCsv } from '@/features/export/exportThreeTierCsv'
 import { generatePdfBlob } from '@/features/export/exportPdf'
 import { generateFCPdfBlob } from '@/features/export/exportFCPdf'
 import { generateConvergedPdfBlob } from '@/features/export/exportConvergedPdf'
+import { generateHPCPdfBlob } from '@/features/export/exportHPCPdf'
 import { generateThreeTierPdfBlob } from '@/features/export/exportThreeTierPdf'
 import { getLastTopologyPng, getLastFCTopologyPng } from '@/features/topology'
 
 interface TopBarProps {
-  mode: 'ethernet' | 'fc' | 'converged'
-  onModeChange: (m: 'ethernet' | 'fc' | 'converged') => void
+  mode: AppMode
+  onModeChange: (m: AppMode) => void
   profilesOpen: boolean
   onToggleProfiles: () => void
 }
@@ -41,10 +45,13 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
   const topology = useInputStore(useShallow((s) => s.input.topology))
   const fcBom = useFCResultStore(useShallow((s) => s.bom))
   const convergedBom = useConvergedResultStore(useShallow((s) => s.bom))
+  const hpcBom = useHPCResultStore(useShallow((s) => s.bom))
 
   const activeBom = mode === 'fc'
     ? fcBom
-    : mode === 'converged'
+    : mode === 'hpc'
+      ? (hpcBom && hasHPCExportContent(hpcBom) ? hpcBom : null)
+      : mode === 'converged'
       ? convergedBom
       : topology === 'three-tier'
         ? threeTierBom
@@ -53,6 +60,10 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
   const [pdfGenerating, setPdfGenerating] = useState(false)
 
   const handleCsv = () => {
+    if (mode === 'hpc') {
+      if (hpcBom) downloadHPCBomCsv(hpcBom)
+      return
+    }
     if (mode === 'ethernet' && topology === 'three-tier' && threeTierBom) {
       downloadThreeTierBomCsv(threeTierBom)
     } else if (mode === 'converged' && convergedBom) {
@@ -65,7 +76,23 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
   }
 
   const handlePdf = async () => {
-    if (mode === 'converged') {
+    if (mode === 'hpc') {
+      if (!hpcBom) return
+      setPdfGenerating(true)
+      try {
+        const blob = await generateHPCPdfBlob(hpcBom)
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = 'netstack-hpc-report.pdf'
+        a.click()
+        URL.revokeObjectURL(url)
+      } catch {
+        // Silently fail -- user can retry
+      } finally {
+        setPdfGenerating(false)
+      }
+    } else if (mode === 'converged') {
       if (!convergedBom) return
       setPdfGenerating(true)
       try {

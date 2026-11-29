@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { PersistStorage, StorageValue } from 'zustand/middleware'
+import { createLazyStorage } from './lazyStorage'
 import type { ConvergedSizingInput } from '@/domain/schemas/converged-input'
 
 interface ConvergedInputState {
@@ -50,40 +50,6 @@ const DEFAULT_CONVERGED_INPUT: ConvergedSizingInput = {
   preferredGeneration: 'any',
 }
 
-/**
- * Lazy localStorage adapter: accesses window.localStorage at call time rather than at module
- * load time. This ensures correct behavior in both browser and jsdom test environments where
- * localStorage may not yet be fully set up when the module is first imported.
- *
- * Implements PersistStorage<ConvergedInputState> -- handles JSON serialization/deserialization
- * in the same way createJSONStorage does, but accesses storage lazily.
- */
-const lazyLocalStorageConverged: PersistStorage<ConvergedInputState> = {
-  getItem: (name: string): StorageValue<ConvergedInputState> | null => {
-    try {
-      const str = window.localStorage.getItem(name)
-      if (str === null) return null
-      return JSON.parse(str) as StorageValue<ConvergedInputState>
-    } catch {
-      return null
-    }
-  },
-  setItem: (name: string, value: StorageValue<ConvergedInputState>): void => {
-    try {
-      window.localStorage.setItem(name, JSON.stringify(value))
-    } catch {
-      // Ignore write errors (e.g. private browsing, storage quota)
-    }
-  },
-  removeItem: (name: string): void => {
-    try {
-      window.localStorage.removeItem(name)
-    } catch {
-      // Ignore errors
-    }
-  },
-}
-
 export const useConvergedInputStore = create<ConvergedInputState>()(
   persist(
     (set) => ({
@@ -95,7 +61,7 @@ export const useConvergedInputStore = create<ConvergedInputState>()(
     {
       name: 'netstack-converged-input',
       version: 1,
-      storage: lazyLocalStorageConverged,
+      storage: createLazyStorage<ConvergedInputState>(),
       /**
        * Merge persisted state with defaults.
        * Simple merge -- no legacy migration needed (new key, no prior versions).

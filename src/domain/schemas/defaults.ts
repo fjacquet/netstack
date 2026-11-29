@@ -9,6 +9,7 @@
 import type { SizingInput } from './input';
 import type { ThreeTierSizingInput } from './three-tier-input';
 import type { ConvergedSizingInput } from './converged-input';
+import type { HPCSizingInput } from './hpc-input';
 
 /**
  * Default Ethernet (Clos leaf-spine) sizing input.
@@ -124,4 +125,38 @@ export const DEFAULT_CONVERGED_INPUT: ConvergedSizingInput = {
   fcSwitchModel: 'G720',
   islPortsPerSwitch: 4,
   preferredGeneration: 'any',
+};
+
+/** Default HPC cluster input: 1024-node InfiniBand compute fabric, 256 nodes quoted, no storage fabric. */
+export const DEFAULT_HPC_INPUT: HPCSizingInput = {
+  targetNodes: 1024,
+  quoteNodes: 256,
+  deployedNodes: 0,
+  spinePolicy: 'day-one',
+  compute: {
+    tech: 'infiniband',
+    nicModel: 'CX7-OSFP',
+    linkSpeedGbps: 400,
+    nicsPerNode: 1,
+    leafModel: 'QM9700',
+    spineModel: 'QM9700',
+    blockingRatio: 1,
+    nodeLeafMedium: 'aoc',
+    switchMedium: 'optics',
+    forceUfm: false,
+  },
+  storage: null,
+  frontend: {
+    portsPerNode: 1,
+    oobPortsPerNode: 1,
+    connectivityType: '25G',
+    cableType: 'DAC',
+    leafModel: 'S5248F-ON',
+    spineModel: 'S5232F-ON',
+  },
+  nodesPerRack: 32,
+  rackSize: '42U',
+  nodeUHeight: '1U',
+  nodeLeafDistanceM: 3,
+  switchDistanceM: 15,
 };

@@ -12,6 +12,7 @@
 
 import type { Profile } from '../schemas/profile';
 import { ProfileListSchema } from '../schemas/profile';
+import type { AppMode } from '../schemas/mode';
 import { DEFAULT_ETH_INPUT, DEFAULT_CONVERGED_INPUT } from '../schemas/defaults';
 
 /** localStorage key for profile persistence */
@@ -20,7 +21,7 @@ const PROFILES_KEY = 'netstack-profiles';
 /** Parameters for creating/updating a profile */
 interface SaveProfileParams {
   name: string;
-  mode: 'ethernet' | 'fc' | 'converged';
+  mode: AppMode;
   topology?: 'leaf-spine' | 'three-tier';
   inputState: Record<string, unknown>;
 }
@@ -30,6 +31,7 @@ interface SaveProfileParams {
  * Returns 0 if racks is not present or not an array.
  */
 function computeServerCount(inputState: Record<string, unknown>): number {
+  if (typeof inputState.targetNodes === 'number') return inputState.targetNodes; // HPC
   const racks = inputState.racks;
   if (!Array.isArray(racks)) return 0;
   return racks.reduce((sum: number, rack: unknown) => {

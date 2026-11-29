@@ -2,11 +2,12 @@
 
 ## Overview
 
-NetStack is a browser-based network sizing calculator that supports three infrastructure modes:
+NetStack is a browser-based network sizing calculator that supports four infrastructure modes:
 
 - **Ethernet** -- Dell PowerSwitch infrastructure under SONiC. Choose **Clos (Spine-Leaf)** topology for standard leaf-spine fabrics, or **Three-Tier (Core/Aggr/Access)** for hierarchical campus-style deployments.
 - **Fibre Channel** -- Brocade / Broadcom dual-fabric SAN sizing with POD licensing
 - **Converged** -- unified Ethernet + FC sizing from a single input form
+- **HPC Cluster** -- InfiniBand or Ethernet fat-tree fabrics (NVIDIA, Dell) for HPC/AI clusters, sized in phases
 
 Enter your server deployment parameters and instantly get a complete Bill of Materials with topology diagrams, rack elevation views, and export options. No backend -- the entire application runs in your web browser with no data sent to any server.
 
@@ -15,7 +16,7 @@ NetStack is also a **Progressive Web App (PWA)**. You can install it on your des
 ## Getting Started
 
 1. Open the application URL in any modern browser (Chrome, Firefox, Edge, Safari).
-2. **Select a mode** using the mode selector buttons in the top bar: **Ethernet**, **Fibre Channel**, or **Converged**. The input form and BOM output adapt to the selected mode.
+2. **Select a mode** using the mode selector buttons in the top bar: **Ethernet**, **Fibre Channel**, **Converged**, or **HPC Cluster**. The input form and BOM output adapt to the selected mode.
 3. Click **Configure Inputs** in the navigation strip to open the accordion input form and enter your parameters.
 4. Click **Results** in the navigation strip to view your Bill of Materials — it updates automatically as you change inputs.
 5. Select your preferred language using the language switcher in the top-right corner (EN, FR, DE, IT).
@@ -38,13 +39,14 @@ The active view is highlighted with an underline. Browser back/forward buttons n
 
 ## Mode Selector
 
-The mode selector appears in the top bar next to the NetStack logo. It contains three buttons:
+The mode selector appears in the top bar next to the NetStack logo. It contains four buttons:
 
 | Button | Mode | Description |
 |--------|------|-------------|
 | **Ethernet** | Ethernet | Dell PowerSwitch + OOB under SONiC. Select **Clos (Spine-Leaf)** or **Three-Tier** topology within this mode. |
 | **Fibre Channel** | FC | Brocade dual-fabric SAN. Calculates per-fabric switches, ISL cables, FC optics, and POD licenses. |
 | **Converged** | Converged | Combined Ethernet + FC from a single form. Produces a merged BOM. FC is optional -- set HBA ports to 0 to size Ethernet only. |
+| **HPC Cluster** | HPC | Non-blocking fat-tree compute (and optional storage) fabric, plus an Ethernet frontend/OOB network, sized for a target node count and ordered in phases. See [HPC Cluster Mode](#hpc-cluster-mode). |
 
 The active mode is highlighted. Switching modes preserves your inputs in each mode -- they are stored independently.
 
@@ -206,6 +208,110 @@ The converged BOM contains:
 - **Ethernet BOM** -- always present, identical to standalone Ethernet mode output
 - **FC BOM** -- present only when HBA Ports per Server > 0; identical to standalone FC mode output; null otherwise
 - **Combined Violations** -- a merged list of all Ethernet and FC alerts
+
+## HPC Cluster Mode
+
+Switch to **HPC Cluster** mode to size the high-speed fabrics of an HPC or AI cluster (NVIDIA InfiniBand or Ethernet, Dell and NVIDIA switches). The fabric is always designed for the **target** node count; you then say how many nodes you quote now, and the BOM splits what to order from what already exists.
+
+### How It Works
+
+- The compute fabric (and an optional storage fabric) is a fat tree sized from the switch radix. With 400G NICs and QM9700 switches (radix 64) at 1:1, a leaf has 32 node ports and 32 uplinks.
+- **2 levels** (leaf + spine) while the endpoint count fits `spine radix x down ports` (2,048 on QM9700). One more endpoint (2,049) gives **3 levels** (leaf + aggregation + spine), up to 65,536 on QM9700. Above that, a capacity alert is raised.
+- Every leaf has the same number of links to every spine. The spine count is therefore the smallest divisor of the uplinks per leaf that terminates all uplinks, with a minimum of 2 spines applied before the rounding. When rounding inflates the count, an advisory shows the required and the rounded counts.
+- A separate Ethernet **frontend and OOB** network (Dell leaf/spine, as in Ethernet mode) is sized for the nodes you quote in this phase.
+- Reference fixture (defaults: QM9700, 400G, 1:1, target 1,024 nodes, quote 256): 32 target leafs and 16 spines; this phase orders 8 leafs, 16 spines and 256 node-to-leaf cables. With 3,000 target nodes the fabric has 3 levels: 94 leafs, 96 aggregations and 64 spines, and 2 UFM appliances (above the 2,000-endpoint internal subnet manager limit of QM9700).
+
+### Input Parameters
+
+| Field | Description |
+|-------|-------------|
+| **Target nodes** | Final cluster size the fabric is designed for |
+| **Nodes to quote** | Nodes ordered in this phase (may be 0) |
+| **Nodes deployed** | Nodes already installed |
+| **Spine policy** | **Day one (full spine)**: all spines are ordered with the first phase. **Pro rata**: spines grow with the leafs; leaf uplinks must be recabled later |
+| **NIC (vendor)** | One of 19 NICs (NVIDIA ConnectX-6/7/8/9 and BlueField-3, Broadcom Thor) of the chosen technology, shown with its vendor prefix and an "unverified" suffix when the catalog entry lacks a confirmed spec sheet. Broadcom NICs are Ethernet only; sets the cages and links per cage |
+| **Link speed** | 100, 200, 400 or 800 Gb/s, one per fabric. Only the speeds common to the NIC, the leaf and the spine are offered |
+| **NICs per node** | NIC cards per node (1-16) |
+| **Cabled ports per NIC** | Cages cabled on each NIC card (1 to the NIC's cage count; default all). Shown only for multi-cage NICs; each cabled cage adds its links and NIC optics |
+| **Technology** | InfiniBand or Ethernet |
+| **Leaf model / Spine model** | Switch models of the chosen technology only |
+| **Blocking ratio (down:up)** | 1 = non-blocking (default); up to 4. Applies to the leaf tier only |
+| **Node-to-leaf cable / Switch-to-switch cable** | Passive copper (DAC), Active copper, AOC or Optics |
+| **Force UFM appliance** | InfiniBand only: order a UFM appliance even when the internal subnet manager suffices |
+| **Enable storage fabric** | Adds a second fabric with the same fields, sized independently |
+| **Frontend ports per node / OOB ports per node** | Ports of the Ethernet frontend and out-of-band network, per node |
+| **Frontend connectivity / Frontend cable / Frontend leaf model** | Frontend link speed, cable type and switch models |
+| **Nodes per rack / Rack size / Node height** | Physical layout of the compute racks |
+| **Node-to-leaf distance (m) / Switch-to-switch distance (m)** | Used to check cable reach |
+
+### Phases and Spine Policy
+
+- Switch counts for a phase are the switches present after the phase minus those already present for the deployed nodes, on the target fat-tree structure.
+- With **Day one**, the whole target spine layer is ordered in the first phase (16 spines in the reference fixture); later phases order leafs only.
+- With **Pro rata**, the first phase of the fixture orders 4 spines instead of 16, and the later phases add spines. Each addition requires recabling.
+- If nodes to quote is 0, or deployed nodes equal the target, the to-order quantities are all zero and no frontend BOM is produced.
+
+### Reading the BOM
+
+Each fabric shows a **Switches** table with three columns:
+
+- **To order** -- quantities for this phase
+- **Existing** -- switches for the nodes already deployed
+- **Target** -- the full design
+
+Below it, **Cabling (to order)** lists, per tier (node to leaf, leaf to upper tier, aggregation to spine) and cable medium, the links, cables, switch optics and NIC optics. A level badge shows the number of levels, technology and speed, and a ratio badge shows the blocking ratio.
+
+### Alerts and Advisories
+
+Violations (red) block the design of the affected fabric:
+
+| Code | Meaning |
+|------|---------|
+| `HPC_NODE_COUNT_EXCEEDS_TARGET` | Deployed plus quoted nodes exceed the target |
+| `HPC_SWITCH_TECH_MISMATCH` | A selected switch does not match the fabric technology |
+| `HPC_SPEED_UNSUPPORTED` | A switch does not support the NIC link speed |
+| `HPC_FABRIC_CAPACITY_EXCEEDED` | The endpoints exceed the 3-level capacity of the switch model |
+
+Advisories (amber) do not block the BOM:
+
+| Code | Meaning |
+|------|---------|
+| `HPC_RECABLING_REQUIRED` | This phase installs fewer spines than the target; leaf uplinks must be recabled when the rest is added |
+| `HPC_REACH_EXCEEDED` | A distance exceeds the reach of the chosen cable medium |
+| `HPC_UNVERIFIED_CATALOG` | A selected model comes from a catalog entry without a confirmed spec sheet |
+| `HPC_SPINE_ROUNDING` | The spine count was rounded up to a divisor of the uplinks per leaf |
+
+### Catalog Notes
+
+- **Q3200-RA** is not offered: it is two independent 36-port switches in one chassis, not one 72-port fabric switch.
+- The catalog holds 20 switches (NVIDIA InfiniBand and Ethernet, Dell Ethernet) and 19 NICs. Entries without a confirmed spec sheet (for example the ConnectX-6 Dx NIC) are suffixed "unverified" in the selects and raise `HPC_UNVERIFIED_CATALOG`.
+- Internal subnet manager limits: QM8700 2,048 endpoints, SB7800 and QM9700 2,000. Above the limit, UFM appliances are added.
+- Saved HPC inputs from an earlier version keep their models and receive a link speed; a model that does not support it shows as a violation.
+- An invalid saved profile is rejected with an alert, and export is disabled while the BOM is empty.
+
+### Limits
+
+- One link speed per fabric (100, 200, 400 or 800 Gb/s). Mixed-speed uplinks are a future extension (ADR-0028).
+- The 1.6T switches (Z9964F-ON, SN6600) are sized as 128 x 800G. No NIC runs a 1.6T link: ConnectX-9 is 800G per port.
+- Fat tree only. The levels are chosen automatically: 2 levels, then 3 when the 2-level capacity is exceeded. Rail-optimized and dragonfly topologies are not offered.
+- On switches with twin-port cages the leaf split follows cages, so the achieved ratio can be slightly under the requested one: QM9700 at 4:1 gives 50 down and 14 up ports.
+- The frontend network is capped at 100G.
+- Power is not budgeted.
+- The 3-level topology drawing is a schematic full mesh without pod or plane structure.
+- The PDF body is in English; only the alerts are translated.
+- UFM appliances are counted without their cabling: no cables, optics or leaf ports are added for them. Fabric switch and UFM management ports are not on the OOB switch, which is sized for node OOB ports only.
+- The internal subnet manager limit compares **endpoints** (nodes x NICs per node x links per NIC) with the switch limit, not nodes. 1,200 nodes with 2 NICs each (2,400 endpoints) therefore get 2 UFM appliances.
+- The frontend and OOB network uses the Ethernet engine on this phase's racks. A single quote above 16 racks (512 nodes at 32 per rack, including the default 1,024-node cluster if quoted at once) raises the Ethernet `SPINE_CAPACITY_EXCEEDED` violation. This is a limit of the frontend engine, not an HPC fabric error. The default `DAC_DISTANCE_ADVISORY` also comes from the frontend engine.
+- UFM appliances are listed in the BOM, CSV and rack elevation but not drawn in the topology diagram.
+- Copper cables at the switch tiers assume cage-to-cage pairing: one cable per twin cage, or `min(lower cages, upper cages)` when the two switch models differ. With a single link per leaf-spine pair the count is a lower bound.
+- Some reach values (DAC at 50G and 100G lanes, active copper at 25G and 50G, AOC at 200G lanes, optics at 25G lanes) are unverified in the reference and raise `HPC_UNVERIFIED_CATALOG` with a `reach:` id.
+- Dual-port NICs are sized with every port cabled by default (each node adds two links); set "Cabled ports per NIC" to 1 to cable a single port. Fiber breakout is counted as one cable per link; shared breakout cables are not modelled.
+
+For the hardware values and sizing rules, see [HPC/AI hardware catalog](reference/hpc-ai-hardware-catalog.md), [connectors, optics and cables](reference/connectors-optics-cables.md) and ADR-0023 to ADR-0028 in `docs/adr/`.
+
+### Reference Page
+
+The **Reference** entry in the top navigation (`#/reference`) shows the two reference documents inside the app, with the same content as `docs/reference/`: the HPC/AI hardware catalog and the connectors, optics and cables tables. It works offline.
 
 ## Topology Diagram
 

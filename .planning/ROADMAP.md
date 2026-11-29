@@ -9,6 +9,8 @@
 - ✅ **v4.0 Three-Tier Topology** — Phases 18-20 (shipped 2026-03-19)
 - ✅ **v5.0 Unified Ethernet & Configurations** — Phases 21-24 (shipped 2026-03-19)
 - ✅ **v6.0 Physical Planning** — Phases 25-28 (shipped 2026-03-19)
+- 🚧 **v7.0 HPC Cluster** — Phases 29-41 (in progress)
+- 🚧 **v7.1 HPC speed range** — Phase 42 (in progress)
 
 ## Phases
 
@@ -96,6 +98,36 @@ Full details: `.planning/milestones/v6.0-ROADMAP.md`
 
 </details>
 
+<details>
+<summary>v7.0 HPC Cluster (Phases 29-41) — IN PROGRESS</summary>
+
+Plan: `docs/superpowers/specs/2026-11-28-hpc-cluster-mode-design.md` (ADR-0023 to ADR-0027). Phases 29-41 are complete on branch `feat/hpc-cluster-mode`.
+
+- [x] Phase 29: Task 1 — HPC catalog and types
+- [x] Phase 30: Task 2 — Fat-tree design functions
+- [x] Phase 31: Task 3 — Phase counts and cabling
+- [x] Phase 32: Task 4 — HPC input and BOM schemas
+- [x] Phase 33: Task 5 — HPC sizing engine
+- [x] Phase 34: Task 6 — Phased BOM, UFM and advisories
+- [x] Phase 35: Task 7 — HPC stores
+- [x] Phase 36: Task 8 — Mode selector and input form
+- [x] Phase 37: Task 9 — BOM panel and i18n
+- [x] Phase 38: Task 10 — Topology diagram
+- [x] Phase 39: Task 11 — Rack elevation
+- [x] Phase 40: Task 12 — CSV and PDF export
+- [x] Phase 41: Task 13 — Documentation
+
+</details>
+
+<details>
+<summary>v7.1 HPC speed range and NIC vendors (Phase 42) — IN PROGRESS</summary>
+
+Plan: ADR-0028. Link speeds 100-800G (one per fabric), 20 switches and 19 NICs incl. Broadcom, store v2 migration, in-app Reference page, code-review fixes (cage-aligned leaf split, validated rehydrate, empty-BOM export disabled). Implemented on branch `feat/hpc-cluster-mode`.
+
+- [x] Phase 42: v7.1 — speed range, NIC vendors, Reference page, documentation
+
+</details>
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -128,3 +160,17 @@ Full details: `.planning/milestones/v6.0-ROADMAP.md`
 | 26. Cable Length Engine | v6.0 | 2/2 | Complete | 2026-03-19 |
 | 27. UI & i18n | v6.0 | 1/1 | Complete | 2026-03-19 |
 | 28. Export | v6.0 | 1/1 | Complete | 2026-03-19 |
+| 29. HPC Catalog & Types | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 30. Fat-Tree Design Functions | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 31. Phase Counts & Cabling | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 32. HPC Input & BOM Schemas | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 33. HPC Sizing Engine | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 34. Phased BOM, UFM & Advisories | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 35. HPC Stores | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 36. Mode Selector & Input Form | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 37. BOM Panel & i18n | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 38. Topology Diagram | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 39. Rack Elevation | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 40. CSV & PDF Export | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 41. Documentation | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 42. HPC Speed Range & NIC Vendors | v7.1 | 1/1 | Complete | 2026-11-29 |

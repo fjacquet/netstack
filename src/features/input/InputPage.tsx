@@ -3,9 +3,11 @@ import { Card } from '@/components/ui/card'
 import { EthInputAccordion } from './EthInputAccordion'
 import { FCInputAccordion } from './FCInputAccordion'
 import { ConvergedInputAccordion } from './ConvergedInputAccordion'
+import { HPCInputAccordion } from './HPCInputAccordion'
+import type { AppMode } from '@/domain/schemas/mode'
 
 interface InputPageProps {
-  mode: 'ethernet' | 'fc' | 'converged'
+  mode: AppMode
 }
 
 export function InputPage({ mode }: InputPageProps) {
@@ -19,6 +21,7 @@ export function InputPage({ mode }: InputPageProps) {
         {mode === 'ethernet' && <EthInputAccordion />}
         {mode === 'fc' && <FCInputAccordion />}
         {mode === 'converged' && <ConvergedInputAccordion />}
+        {mode === 'hpc' && <HPCInputAccordion />}
       </Card>
     </div>
   )

@@ -1,5 +1,5 @@
 export type CsvRow = {
-  category: 'Switch' | 'Cable' | 'Transceiver'
+  category: 'Switch' | 'Cable' | 'Transceiver' | 'Appliance'
   modelOrType: string
   role: string
   quantity: number

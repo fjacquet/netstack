@@ -5,6 +5,7 @@
  */
 
 import { z } from 'zod';
+import { FABRIC_TECHS, LANE_SPEEDS, LINK_SPEEDS, NIC_VENDORS, SWITCH_VENDORS } from '../catalog/hpc-types';
 
 export const SwitchSpecSchema = z.object({
   /** Switch model identifier */
@@ -35,3 +36,31 @@ export const SwitchSpecSchema = z.object({
 
 /** Inferred TypeScript type — do not declare separately */
 export type SwitchSpecInput = z.infer<typeof SwitchSpecSchema>;
+
+/** HPC switch spec: schema is the single source of the HPCSwitchSpec type. */
+export const HPCSwitchSpecSchema = z.object({
+  modelId: z.string().min(1),
+  vendor: z.enum(SWITCH_VENDORS),
+  tech: z.enum(FABRIC_TECHS),
+  cages: z.number().int().min(1),
+  portsPerCage: z.partialRecord(z.enum(LINK_SPEEDS.map(String) as [`${(typeof LINK_SPEEDS)[number]}`]), z.number().int().min(1)),
+  laneGbps: z.literal(LANE_SPEEDS),
+  uHeight: z.number().int().min(1),
+  internalSmMaxNodes: z.number().int().min(1).optional(),
+  verified: z.boolean(),
+  sourceUrl: z.string().url(),
+});
+
+/** HPC NIC spec; one cage may split into several links in Ethernet mode. */
+export const HPCNicSpecSchema = z.object({
+  modelId: z.string().min(1),
+  vendor: z.enum(NIC_VENDORS),
+  cages: z.number().int().min(1),
+  /** Modes per technology, fastest first; a missing technology means the NIC cannot run it. */
+  modes: z.partialRecord(
+    z.enum(FABRIC_TECHS),
+    z.array(z.object({ speedGbps: z.literal(LINK_SPEEDS), linksPerCage: z.number().int().min(1) })).min(1),
+  ),
+  verified: z.boolean(),
+  sourceUrl: z.string().url(),
+});

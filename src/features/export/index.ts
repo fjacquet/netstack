@@ -4,3 +4,5 @@ export { downloadConvergedBomCsv, buildConvergedCsvString } from './exportConver
 export { generateConvergedPdfBlob } from './exportConvergedPdf'
 export { downloadThreeTierBomCsv, buildThreeTierCsvString, buildThreeTierCsvRows } from './exportThreeTierCsv'
 export { generateThreeTierPdfBlob } from './exportThreeTierPdf'
+export { downloadHPCBomCsv, buildHPCCsvString, buildHPCCsvRows } from './exportHPCCsv'
+export { generateHPCPdfBlob } from './exportHPCPdf'

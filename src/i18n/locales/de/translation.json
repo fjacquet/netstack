@@ -154,12 +154,14 @@
     "configure": "Konfigurieren",
     "results": "Ergebnisse",
     "topology": "Topologie",
-    "rack": "Rack-Ansicht"
+    "rack": "Rack-Ansicht",
+    "reference": "Referenz"
   },
   "mode": {
     "ethernet": "Ethernet",
     "fc": "Fibre Channel",
     "converged": "Konvergiert",
+    "hpc": "HPC-Cluster",
     "selectLabel": "Modus",
     "topologyLabel": "Topologie",
     "topologyClos": "Clos (Spine-Leaf)",
@@ -330,6 +332,7 @@
     "namePlaceholder": "z.B. RZ-Nord 200 Server",
     "saveSuccess": "Profil gespeichert",
     "deleteConfirm": "Profil \"{{name}}\" loeschen?",
+    "invalidProfile": "Profil \"{{name}}\" ist für diese Version nicht gültig und wurde nicht geladen.",
     "deleteSuccess": "Profil geloescht",
     "loadSuccess": "Profil \"{{name}}\" geladen",
     "emptyList": "Keine gespeicherten Profile",
@@ -342,5 +345,121 @@
     "colActions": "Aktionen",
     "managerTitle": "Gespeicherte Konfigurationen",
     "closePanelAriaLabel": "Konfigurationspanel schliessen"
+  },
+  "hpc": {
+    "selectRack": "Rack zur Anzeige auswählen",
+    "fabricRack": "Fabric-Rack {{n}}",
+    "topology": {
+      "compute": "Compute-Fabric",
+      "storage": "Storage-Fabric",
+      "status": {
+        "existing": "Vorhanden",
+        "this-phase": "Diese Phase",
+        "future": "Zukünftig"
+      }
+    },
+    "sizePhases": "Größe und Phasen",
+    "node": "Knoten",
+    "computeFabric": "Compute-Fabric",
+    "storageFabric": "Storage-Fabric",
+    "frontend": "Frontend und OOB",
+    "racks": "Racks und Entfernungen",
+    "targetNodes": "Zielknoten",
+    "quoteNodes": "Zu kalkulierende Knoten",
+    "deployedNodes": "Bereitgestellte Knoten",
+    "spinePolicy": "Spine-Richtlinie",
+    "policyDayOne": "Tag eins (volle Spines)",
+    "policyProRata": "Anteilig",
+    "nicModel": "NIC-Modell",
+    "linkSpeed": "Linkgeschwindigkeit",
+    "nicsPerNode": "NICs pro Knoten",
+    "cabledPerNic": "Verkabelte Ports pro NIC",
+    "tech": "Technologie",
+    "techInfiniband": "InfiniBand",
+    "techEthernet": "Ethernet",
+    "leafModel": "Leaf-Modell",
+    "spineModel": "Spine-Modell",
+    "blockingRatio": "Blockierungsverhältnis (down:up)",
+    "nodeLeafMedium": "Kabel Knoten-Leaf",
+    "switchMedium": "Kabel Switch-Switch",
+    "forceUfm": "UFM-Appliance erzwingen",
+    "storageEnable": "Storage-Fabric aktivieren",
+    "mediumDac": "Passives Kupfer (DAC)",
+    "mediumActiveCopper": "Aktives Kupfer",
+    "mediumAoc": "AOC",
+    "mediumOptics": "Optiken",
+    "unverified": "nicht verifiziert",
+    "portsPerNode": "Frontend-Ports pro Knoten",
+    "oobPortsPerNode": "OOB-Ports pro Knoten",
+    "connectivity": "Frontend-Anbindung",
+    "cableType": "Frontend-Kabel",
+    "frontendLeaf": "Frontend-Leaf-Modell",
+    "nodesPerRack": "Knoten pro Rack",
+    "rackSize": "Rack-Größe",
+    "nodeUHeight": "Knotenhöhe",
+    "nodeLeafDistanceM": "Entfernung Knoten-Leaf (m)",
+    "switchDistanceM": "Entfernung Switch-Switch (m)",
+    "bom": {
+      "fabric": {
+        "compute": "Compute-Fabric",
+        "storage": "Storage-Fabric"
+      },
+      "role": {
+        "leafs": "Leaf",
+        "aggregations": "Aggregation",
+        "spines": "Spine",
+        "ufmAppliances": "UFM-Appliance"
+      },
+      "tier": {
+        "node-leaf": "Knoten zu Leaf",
+        "leaf-upper": "Leaf zur oberen Ebene",
+        "aggregation-spine": "Aggregation zu Spine"
+      },
+      "medium": {
+        "dac": "Passives Kupfer (DAC)",
+        "active-copper": "Aktives Kupfer",
+        "aoc": "AOC",
+        "optics": "Optik"
+      },
+      "violationTitle": {
+        "HPC_NODE_COUNT_EXCEEDS_TARGET": "Knotenzahl über dem Ziel",
+        "HPC_SWITCH_TECH_MISMATCH": "Switch-Technologie passt nicht",
+        "HPC_SPEED_UNSUPPORTED": "Link-Geschwindigkeit nicht unterstützt",
+        "HPC_FABRIC_CAPACITY_EXCEEDED": "Fabric-Kapazität überschritten"
+      },
+      "advisoryTitle": {
+        "HPC_RECABLING_REQUIRED": "Neuverkabelung erforderlich",
+        "HPC_REACH_EXCEEDED": "Kabelreichweite überschritten",
+        "HPC_UNVERIFIED_CATALOG": "Ungeprüfter Katalogeintrag",
+        "HPC_SPINE_ROUNDING": "Spine-Anzahl aufgerundet"
+      },
+      "violationNodeCount": "Bereitgestellte Knoten ({{deployedNodes}}) plus anzubietende Knoten ({{quoteNodes}}) überschreiten das Ziel von {{targetNodes}}.",
+      "violationTechMismatch": "{{fabric}}: {{modelId}} passt nicht zur Technologie {{tech}}.",
+      "violationSpeed": "{{fabric}}: {{modelId}} unterstützt keine {{speedGbps}}G-Links.",
+      "violationCapacity": "{{fabric}}: {{endpoints}} Endpunkte überschreiten das Maximum von {{maxEndpoints}} für dieses Switch-Modell.",
+      "advisoryRecabling": "{{fabric}}: Diese Phase installiert {{spinesThisPhase}} von {{targetSpines}} Ziel-Spines; die Leaf-Uplinks müssen beim Hinzufügen der restlichen Spines neu verkabelt werden.",
+      "advisoryReach": "{{fabric}}, {{tier}} ({{medium}}): Die Distanz von {{distanceM}} m überschreitet die Reichweite von {{maxReachM}} m.",
+      "advisoryUnverified": "{{modelId}} stammt aus einem ungeprüften Katalogeintrag; prüfen Sie das Datenblatt vor der Bestellung.",
+      "advisorySpineRounding": "{{fabric}}: {{requiredSpines}} Spines erforderlich, aufgerundet auf {{roundedSpines}}, damit sich die {{uplinksPerLeaf}} Uplinks pro Leaf gleichmäßig verteilen.",
+      "levelsBadge": "{{levels}} Ebenen, {{tech}} {{speedGbps}}G",
+      "ratioBadge": "Verhältnis {{ratio}}:1",
+      "switchesHeading": "Switches",
+      "colToOrder": "Zu bestellen",
+      "colExisting": "Vorhanden",
+      "colTarget": "Ziel",
+      "cablingHeading": "Verkabelung (zu bestellen)",
+      "colTier": "Ebene",
+      "colMedium": "Medium",
+      "colLinks": "Links",
+      "colCables": "Kabel",
+      "colSwitchOptics": "Switch-Optiken",
+      "colNicOptics": "NIC-Optiken"
+    }
+  },
+  "reference": {
+    "hardware": "Hardwarekatalog",
+    "connectors": "Steckverbinder, Optiken, Kabel",
+    "tabs": "Referenzdokumente",
+    "tableName": "{{doc}} – Tabelle {{n}}"
   }
 }

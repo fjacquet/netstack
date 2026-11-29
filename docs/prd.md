@@ -2,7 +2,7 @@
 
 ## 1 Objective
 
-Automate the calculation of network infrastructure BOMs for three deployment modes: **Ethernet** (Dell PowerSwitch Clos or Three-Tier under SONiC), **Fibre Channel** (Brocade dual-fabric SAN), and **Converged** (combined Ethernet + FC). Supports brownfield deployments and named configuration profiles.
+Automate the calculation of network infrastructure BOMs for four deployment modes: **Ethernet** (Dell PowerSwitch Clos or Three-Tier under SONiC), **Fibre Channel** (Brocade dual-fabric SAN), **Converged** (combined Ethernet + FC), and **HPC Cluster** (InfiniBand/Ethernet fat-tree fabrics for HPC/AI clusters, sized in phases; see ADR-0023 to ADR-0027). Supports brownfield deployments and named configuration profiles.
 
 **Core value:** Answer "How many boxes and cables do I need to order?" instantly and accurately for Dell SONiC Ethernet (Clos + Three-Tier), Brocade FC SAN, and Converged deployments.
 
@@ -197,7 +197,7 @@ Domain (pure TS, no React) → Store (Zustand) → Features (React components)
 - **Features layer** (`src/features/`): React components organized by feature (input/, sizing/, topology/, rack-elevation/, export/). Mode selector switches between Ethernet, FC, and converged views.
 - **Routing layer**: React Router (HashRouter) provides URL-based navigation across all views (`/#/input`, `/#/`, `/#/topology`, `/#/rack`). Browser back/forward works across all views.
 
-See `docs/adr/` for architecture decision records (ADR-0001 through ADR-0022).
+See `docs/adr/` for architecture decision records (ADR-0001 through ADR-0027).
 
 ## 11 v5.0 Requirements (Completed 2026-03-19)
 

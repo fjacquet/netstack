@@ -1,0 +1,122 @@
+import { describe, expect, it, beforeEach, beforeAll, afterAll } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
+import '@/i18n'
+import { HPCInputAccordion } from './HPCInputAccordion'
+import { useHPCInputStore } from '@/store/hpcInputStore'
+import { HPC_NIC_CATALOG, normalizeFabric, speedsFor } from '@/domain/catalog/hpc'
+
+// jsdom lacks the pointer-capture and scroll APIs Radix Select calls when opening
+const STUBS = { hasPointerCapture: () => false, setPointerCapture: () => {}, releasePointerCapture: () => {}, scrollIntoView: () => {} }
+const saved: Record<string, unknown> = {}
+beforeAll(() => {
+  for (const k of Object.keys(STUBS)) saved[k] = (Element.prototype as unknown as Record<string, unknown>)[k]
+  Object.assign(Element.prototype, STUBS)
+})
+afterAll(() => {
+  for (const k of Object.keys(STUBS)) {
+    if (saved[k] === undefined) delete (Element.prototype as unknown as Record<string, unknown>)[k]
+    else (Element.prototype as unknown as Record<string, unknown>)[k] = saved[k]
+  }
+})
+
+describe('HPCInputAccordion', () => {
+  beforeEach(() => useHPCInputStore.getState().resetInput())
+
+  it('shows cabled ports per NIC only for multi-cage NICs', () => {
+    const setNic = (nicModel: 'P2100G' | 'P1400GD') =>
+      useHPCInputStore.getState().setInput({ compute: normalizeFabric({ ...useHPCInputStore.getState().input.compute, tech: 'ethernet', nicModel, leafModel: 'SN5600', spineModel: 'SN5600', linkSpeedGbps: 100 }) })
+    setNic('P2100G')
+    const { unmount } = render(<HPCInputAccordion />)
+    expect(screen.getByLabelText('Cabled ports per NIC')).toBeTruthy()
+    unmount()
+    setNic('P1400GD')
+    render(<HPCInputAccordion />)
+    expect(screen.queryByLabelText('Cabled ports per NIC')).toBeNull()
+  })
+
+  it('renders the Target nodes field', () => {
+    render(<HPCInputAccordion />)
+    expect(screen.getByLabelText('Target nodes')).toBeTruthy()
+  })
+
+  it('editing target nodes updates the store', () => {
+    render(<HPCInputAccordion />)
+    fireEvent.change(screen.getByLabelText('Target nodes'), { target: { value: '512' } })
+    expect(useHPCInputStore.getState().input.targetNodes).toBe(512)
+  })
+
+  it('toggling storage on copies compute, off sets null', () => {
+    render(<HPCInputAccordion />)
+    const toggle = screen.getByLabelText('Enable storage fabric')
+    fireEvent.click(toggle)
+    expect(useHPCInputStore.getState().input.storage).toEqual(useHPCInputStore.getState().input.compute)
+    fireEvent.click(toggle)
+    expect(useHPCInputStore.getState().input.storage).toBeNull()
+  })
+
+  it('storage off hides storage fabric fields', () => {
+    render(<HPCInputAccordion />)
+    expect(screen.queryByText('Blocking ratio (down:up)', { selector: 'label[for="hpc-s-blocking"]' })).toBeNull()
+    fireEvent.click(screen.getByLabelText('Enable storage fabric'))
+    expect(document.getElementById('hpc-s-blocking')).not.toBeNull()
+  })
+
+  it('clamps out-of-range numbers and rounds integers before persisting', () => {
+    render(<HPCInputAccordion />)
+    const f = screen.getByLabelText('NICs per node')
+    fireEvent.change(f, { target: { value: '99' } })
+    expect(useHPCInputStore.getState().input.compute.nicsPerNode).toBe(16)
+    fireEvent.change(f, { target: { value: '-5' } })
+    expect(useHPCInputStore.getState().input.compute.nicsPerNode).toBe(1)
+    fireEvent.change(f, { target: { value: '2.6' } })
+    expect(useHPCInputStore.getState().input.compute.nicsPerNode).toBe(3)
+  })
+
+  it('can be cleared, then retyped; blur restores the stored value', () => {
+    render(<HPCInputAccordion />)
+    const f = screen.getByLabelText('Target nodes') as HTMLInputElement
+    const before = useHPCInputStore.getState().input.targetNodes
+    fireEvent.change(f, { target: { value: '' } })
+    expect(f.value).toBe('')
+    expect(useHPCInputStore.getState().input.targetNodes).toBe(before)
+    fireEvent.change(f, { target: { value: '300' } })
+    expect(useHPCInputStore.getState().input.targetNodes).toBe(300)
+    fireEvent.change(f, { target: { value: '' } })
+    fireEvent.blur(f)
+    expect(f.value).toBe('300')
+  })
+
+  const open = (id: string) => {
+    fireEvent.pointerDown(document.getElementById(id)!, { button: 0, ctrlKey: false, pointerType: 'mouse' })
+    return screen.queryAllByRole('option').map((o) => o.textContent ?? '')
+  }
+  const compute = () => useHPCInputStore.getState().input.compute
+
+  it('IB mode lists no Broadcom NIC', () => {
+    useHPCInputStore.getState().setInput({ compute: { ...compute(), tech: 'infiniband', nicModel: 'CX7-OSFP' } })
+    render(<HPCInputAccordion />)
+    const opts = open('hpc-node-nic')
+    expect(opts.some((o) => o.startsWith('NVIDIA CX7'))).toBe(true)
+    expect(opts.some((o) => o.startsWith('Broadcom'))).toBe(false)
+  })
+
+  it('speed select lists only common speeds', () => {
+    render(<HPCInputAccordion />)
+    const expected = speedsFor(compute()).map((s) => `${s}G`)
+    expect(open('hpc-c-speed')).toEqual(expected)
+  })
+
+  it('changing NIC to one lacking the current speed resets the speed', () => {
+    const lacking = (Object.keys(HPC_NIC_CATALOG) as (keyof typeof HPC_NIC_CATALOG)[]).find(
+      (id) => HPC_NIC_CATALOG[id].modes.ethernet && !HPC_NIC_CATALOG[id].modes.ethernet.some((m) => m.speedGbps === 800),
+    )!
+    useHPCInputStore.getState().setInput({ compute: { ...compute(), tech: 'ethernet', nicModel: 'CX8-C8180', leafModel: 'Z9864F-ON', spineModel: 'Z9864F-ON', linkSpeedGbps: 800 } })
+    render(<HPCInputAccordion />)
+    expect(compute().linkSpeedGbps).toBe(800)
+    fireEvent.pointerDown(document.getElementById('hpc-node-nic')!, { button: 0, pointerType: 'mouse' })
+    fireEvent.click(screen.getByRole('option', { name: new RegExp(lacking) }))
+    expect(compute().nicModel).toBe(lacking)
+    expect(speedsFor(compute())).toContain(compute().linkSpeedGbps)
+    expect(compute().linkSpeedGbps).not.toBe(800)
+  })
+})
