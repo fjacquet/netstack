@@ -106,6 +106,11 @@ describe('speedsFor', () => {
 
 describe('normalizeFabric', () => {
   const ib = DEFAULT_HPC_INPUT.compute;
+  it('clamps cabledCagesPerNic to the NIC cages and drops it on a 1-cage NIC', () => {
+    const dual = { ...ib, tech: 'ethernet' as const, nicModel: 'P2100G' as const, leafModel: 'SN5600' as const, spineModel: 'SN5600' as const, linkSpeedGbps: 100 as const };
+    expect(normalizeFabric({ ...dual, cabledCagesPerNic: 5 }).cabledCagesPerNic).toBe(2);
+    expect(normalizeFabric({ ...dual, nicModel: 'P1400GD', cabledCagesPerNic: 2 }).cabledCagesPerNic).toBeUndefined();
+  });
   it('is the identity on a consistent fabric', () => {
     expect(normalizeFabric(ib)).toEqual(ib);
   });

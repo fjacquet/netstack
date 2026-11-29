@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import '@/i18n'
 import { HPCInputAccordion } from './HPCInputAccordion'
 import { useHPCInputStore } from '@/store/hpcInputStore'
-import { HPC_NIC_CATALOG, speedsFor } from '@/domain/catalog/hpc'
+import { HPC_NIC_CATALOG, normalizeFabric, speedsFor } from '@/domain/catalog/hpc'
 
 // jsdom lacks the pointer-capture and scroll APIs Radix Select calls when opening
 const STUBS = { hasPointerCapture: () => false, setPointerCapture: () => {}, releasePointerCapture: () => {}, scrollIntoView: () => {} }
@@ -21,6 +21,18 @@ afterAll(() => {
 
 describe('HPCInputAccordion', () => {
   beforeEach(() => useHPCInputStore.getState().resetInput())
+
+  it('shows cabled ports per NIC only for multi-cage NICs', () => {
+    const setNic = (nicModel: 'P2100G' | 'P1400GD') =>
+      useHPCInputStore.getState().setInput({ compute: normalizeFabric({ ...useHPCInputStore.getState().input.compute, tech: 'ethernet', nicModel, leafModel: 'SN5600', spineModel: 'SN5600', linkSpeedGbps: 100 }) })
+    setNic('P2100G')
+    const { unmount } = render(<HPCInputAccordion />)
+    expect(screen.getByLabelText('Cabled ports per NIC')).toBeTruthy()
+    unmount()
+    setNic('P1400GD')
+    render(<HPCInputAccordion />)
+    expect(screen.queryByLabelText('Cabled ports per NIC')).toBeNull()
+  })
 
   it('renders the Target nodes field', () => {
     render(<HPCInputAccordion />)

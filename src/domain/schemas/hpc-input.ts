@@ -26,6 +26,8 @@ export const FabricInputSchema = z.object({
   linkSpeedGbps: z.literal(LINK_SPEEDS),
   /** NIC cards per node */
   nicsPerNode: z.number().int().min(1).max(16),
+  /** Cages cabled per NIC card; absent = all cages */
+  cabledCagesPerNic: z.number().int().min(1).optional(),
   leafModel: z.enum(HPC_SWITCH_MODEL_IDS),
   spineModel: z.enum(HPC_SWITCH_MODEL_IDS),
   /** Down:up ratio, 1 = non-blocking */

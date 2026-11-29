@@ -102,6 +102,15 @@ interface FabricFieldsProps {
   onChange: (f: FabricInput) => void
 }
 
+/** Shown only when the selected NIC has several cages */
+function CabledField({ id, fabric, onChange }: { id: string; fabric: FabricInput; onChange: (n: number) => void }) {
+  const { t } = useTranslation()
+  const cages = HPC_NIC_CATALOG[fabric.nicModel].cages
+  return cages > 1 ? (
+    <NumField id={id} label={t('hpc.cabledPerNic')} value={fabric.cabledCagesPerNic ?? cages} min={1} max={cages} onChange={onChange} />
+  ) : null
+}
+
 function FabricFields({ prefix, showNic = false, fabric, onChange }: FabricFieldsProps) {
   const { t } = useTranslation()
   const set = (p: Partial<FabricInput>) => onChange(normalizeFabric({ ...fabric, ...p }))
@@ -121,6 +130,7 @@ function FabricFields({ prefix, showNic = false, fabric, onChange }: FabricField
         options={nicOptions(fabric.tech, t('hpc.unverified'))} onChange={(v) => set({ nicModel: v as FabricInput['nicModel'] })} />
       <NumField id={`${prefix}-nics`} label={t('hpc.nicsPerNode')} value={fabric.nicsPerNode} min={1} max={16}
         onChange={(n) => set({ nicsPerNode: n })} />
+      <CabledField id={`${prefix}-cabled`} fabric={fabric} onChange={(n) => set({ cabledCagesPerNic: n })} />
         </>
       )}
       <SelField id={`${prefix}-speed`} label={t('hpc.linkSpeed')} value={String(fabric.linkSpeedGbps)}
@@ -175,6 +185,8 @@ export function HPCInputAccordion() {
           onChange={(v) => setInput({ compute: normalizeFabric({ ...input.compute, nicModel: v as FabricInput['nicModel'] }) })} />
         <NumField id="hpc-node-nics" label={t('hpc.nicsPerNode')} value={input.compute.nicsPerNode} min={1} max={16}
           onChange={(n) => setInput({ compute: { ...input.compute, nicsPerNode: n } })} />
+        <CabledField id="hpc-node-cabled" fabric={input.compute}
+          onChange={(n) => setInput({ compute: normalizeFabric({ ...input.compute, cabledCagesPerNic: n }) })} />
       </>)}
       {section('compute', 'hpc.computeFabric',
         <FabricFields prefix="hpc-c" fabric={input.compute} onChange={(compute) => setInput({ compute })} />)}

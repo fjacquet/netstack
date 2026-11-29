@@ -334,6 +334,9 @@ export function normalizeFabric(f: FabricInput): FabricInput {
     leafModel: keep(f.leafModel, (id) => HPC_SWITCH_CATALOG[id].tech === f.tech, sw),
     spineModel: keep(f.spineModel, (id) => HPC_SWITCH_CATALOG[id].tech === f.tech, sw),
   };
-  const speeds = speedsFor(aligned);
-  return speeds.includes(aligned.linkSpeedGbps) ? aligned : { ...aligned, linkSpeedGbps: speeds[0] ?? aligned.linkSpeedGbps };
+  const cages = HPC_NIC_CATALOG[aligned.nicModel].cages;
+  const cabled = cages > 1 && aligned.cabledCagesPerNic !== undefined ? Math.min(aligned.cabledCagesPerNic, cages) : undefined;
+  const sized: FabricInput = { ...aligned, cabledCagesPerNic: cabled };
+  const speeds = speedsFor(sized);
+  return speeds.includes(sized.linkSpeedGbps) ? sized : { ...sized, linkSpeedGbps: speeds[0] ?? sized.linkSpeedGbps };
 }

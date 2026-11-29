@@ -107,7 +107,7 @@ function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregatio
     ...nodeLeafCounts({
       medium: c.f.nodeLeafMedium,
       links: endpointsFor(c, nodes),
-      nicCages: nodes * c.f.nicsPerNode * c.nic.cages,
+      nicCages: nodes * c.f.nicsPerNode * cabledCages(c.f, c.nic),
       leafs: sw.leafs,
       leafPortsPerCage: leafPpc,
     }),
@@ -218,6 +218,9 @@ const strip = ({ leafs, aggregations, spines, ufmAppliances, cabling }: CountsWi
   leafs, aggregations, spines, ufmAppliances, cabling,
 });
 
+/** R16: cages cabled per NIC card; a dual-port card carries one link set per cabled cage */
+const cabledCages = (f: FabricInput, nic: { cages: number }): number => Math.min(f.cabledCagesPerNic ?? nic.cages, nic.cages);
+
 export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingInput): Outcome {
   const leaf = HPC_SWITCH_CATALOG[f.leafModel];
   const spine = HPC_SWITCH_CATALOG[f.spineModel];
@@ -227,8 +230,7 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
 
   const early = techViolation(fabric, f, leaf, spine) ?? speedViolation(fabric, f, speed, nic, leaf, spine);
   if (early) return fail(early);
-  // R16: every NIC cage is cabled, so a dual-port card carries two cages' links
-  const linksPerNic = (nicMode(nic, f.tech, speed)?.linksPerCage ?? 1) * nic.cages;
+  const linksPerNic = (nicMode(nic, f.tech, speed)?.linksPerCage ?? 1) * cabledCages(f, nic);
 
   const params: FatTreeParams = {
     leafRadix: logicalPorts(leaf, speed),

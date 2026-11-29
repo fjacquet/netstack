@@ -373,6 +373,7 @@
     "nicModel": "Modèle de NIC",
     "linkSpeed": "Débit du lien",
     "nicsPerNode": "NIC par nœud",
+    "cabledPerNic": "Ports câblés par NIC",
     "tech": "Technologie",
     "techInfiniband": "InfiniBand",
     "techEthernet": "Ethernet",
