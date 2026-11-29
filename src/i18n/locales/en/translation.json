@@ -383,6 +383,62 @@
     "rackSize": "Rack size",
     "nodeUHeight": "Node height",
     "nodeLeafDistanceM": "Node-to-leaf distance (m)",
-    "switchDistanceM": "Switch-to-switch distance (m)"
+    "switchDistanceM": "Switch-to-switch distance (m)",
+    "bom": {
+      "fabric": {
+        "compute": "Compute fabric",
+        "storage": "Storage fabric"
+      },
+      "role": {
+        "leafs": "Leaf",
+        "aggregations": "Aggregation",
+        "spines": "Spine",
+        "ufmAppliances": "UFM appliance"
+      },
+      "tier": {
+        "node-leaf": "Node to leaf",
+        "leaf-upper": "Leaf to upper tier",
+        "aggregation-spine": "Aggregation to spine"
+      },
+      "medium": {
+        "dac": "Passive copper (DAC)",
+        "active-copper": "Active copper",
+        "aoc": "AOC",
+        "optics": "Optics"
+      },
+      "violationTitle": {
+        "HPC_NODE_COUNT_EXCEEDS_TARGET": "Node count exceeds target",
+        "HPC_SWITCH_TECH_MISMATCH": "Switch technology mismatch",
+        "HPC_SPEED_UNSUPPORTED": "Unsupported link speed",
+        "HPC_FABRIC_CAPACITY_EXCEEDED": "Fabric capacity exceeded"
+      },
+      "advisoryTitle": {
+        "HPC_RECABLING_REQUIRED": "Recabling required",
+        "HPC_REACH_EXCEEDED": "Cable reach exceeded",
+        "HPC_UNVERIFIED_CATALOG": "Unverified catalog entry",
+        "HPC_SPINE_ROUNDING": "Spine count rounded"
+      },
+      "violationNodeCount": "Deployed nodes ({{deployedNodes}}) plus nodes to quote ({{quoteNodes}}) exceed the target of {{targetNodes}}.",
+      "violationTechMismatch": "{{fabric}}: {{modelId}} is not an {{tech}} switch.",
+      "violationSpeed": "{{fabric}}: {{modelId}} does not support {{speedGbps}}G links.",
+      "violationCapacity": "{{fabric}}: {{endpoints}} endpoints exceed the maximum of {{maxEndpoints}} for this switch model.",
+      "advisoryRecabling": "{{fabric}}: this phase installs {{spinesThisPhase}} of {{targetSpines}} target spines; leaf uplinks must be recabled when the remaining spines are added.",
+      "advisoryReach": "{{fabric}}, {{tier}} ({{medium}}): distance {{distanceM}} m exceeds the {{maxReachM}} m reach.",
+      "advisoryUnverified": "{{modelId}} comes from an unverified catalog entry; check its specification before ordering.",
+      "advisorySpineRounding": "{{fabric}}: {{requiredSpines}} spines required, rounded to {{roundedSpines}} so each of the {{uplinksPerLeaf}} uplinks per leaf spreads evenly.",
+      "levelsBadge": "{{levels}} levels, {{tech}} {{speedGbps}}G",
+      "ratioBadge": "Ratio {{ratio}}:1",
+      "switchesHeading": "Switches",
+      "colToOrder": "To order",
+      "colExisting": "Existing",
+      "colTarget": "Target",
+      "cablingHeading": "Cabling (to order)",
+      "colTier": "Tier",
+      "colMedium": "Medium",
+      "colLinks": "Links",
+      "colCables": "Cables",
+      "colSwitchOptics": "Switch optics",
+      "colNicOptics": "NIC optics"
+    }
   }
 }

@@ -383,6 +383,62 @@
     "rackSize": "Taille de baie",
     "nodeUHeight": "Hauteur de nœud",
     "nodeLeafDistanceM": "Distance nœud-leaf (m)",
-    "switchDistanceM": "Distance switch-switch (m)"
+    "switchDistanceM": "Distance switch-switch (m)",
+    "bom": {
+      "fabric": {
+        "compute": "Fabric de calcul",
+        "storage": "Fabric de stockage"
+      },
+      "role": {
+        "leafs": "Leaf",
+        "aggregations": "Agrégation",
+        "spines": "Spine",
+        "ufmAppliances": "Appliance UFM"
+      },
+      "tier": {
+        "node-leaf": "Nœud vers leaf",
+        "leaf-upper": "Leaf vers niveau supérieur",
+        "aggregation-spine": "Agrégation vers spine"
+      },
+      "medium": {
+        "dac": "Cuivre passif (DAC)",
+        "active-copper": "Cuivre actif",
+        "aoc": "AOC",
+        "optics": "Optique"
+      },
+      "violationTitle": {
+        "HPC_NODE_COUNT_EXCEEDS_TARGET": "Nombre de nœuds supérieur à la cible",
+        "HPC_SWITCH_TECH_MISMATCH": "Technologie de switch incompatible",
+        "HPC_SPEED_UNSUPPORTED": "Vitesse de lien non prise en charge",
+        "HPC_FABRIC_CAPACITY_EXCEEDED": "Capacité du fabric dépassée"
+      },
+      "advisoryTitle": {
+        "HPC_RECABLING_REQUIRED": "Recâblage nécessaire",
+        "HPC_REACH_EXCEEDED": "Portée du câble dépassée",
+        "HPC_UNVERIFIED_CATALOG": "Entrée de catalogue non vérifiée",
+        "HPC_SPINE_ROUNDING": "Nombre de spines arrondi"
+      },
+      "violationNodeCount": "Les nœuds déployés ({{deployedNodes}}) plus les nœuds à chiffrer ({{quoteNodes}}) dépassent la cible de {{targetNodes}}.",
+      "violationTechMismatch": "{{fabric}} : {{modelId}} n'est pas un switch {{tech}}.",
+      "violationSpeed": "{{fabric}} : {{modelId}} ne prend pas en charge les liens {{speedGbps}}G.",
+      "violationCapacity": "{{fabric}} : {{endpoints}} terminaisons dépassent le maximum de {{maxEndpoints}} pour ce modèle de switch.",
+      "advisoryRecabling": "{{fabric}} : cette phase installe {{spinesThisPhase}} spines sur {{targetSpines}} ; les uplinks des leafs devront être recâblés à l'ajout des spines restants.",
+      "advisoryReach": "{{fabric}}, {{tier}} ({{medium}}) : la distance de {{distanceM}} m dépasse la portée de {{maxReachM}} m.",
+      "advisoryUnverified": "{{modelId}} provient d'une entrée de catalogue non vérifiée ; vérifiez sa fiche technique avant de commander.",
+      "advisorySpineRounding": "{{fabric}} : {{requiredSpines}} spines nécessaires, arrondis à {{roundedSpines}} pour répartir uniformément les {{uplinksPerLeaf}} uplinks de chaque leaf.",
+      "levelsBadge": "{{levels}} niveaux, {{tech}} {{speedGbps}}G",
+      "ratioBadge": "Ratio {{ratio}}:1",
+      "switchesHeading": "Switches",
+      "colToOrder": "À commander",
+      "colExisting": "Existant",
+      "colTarget": "Cible",
+      "cablingHeading": "Câblage (à commander)",
+      "colTier": "Niveau",
+      "colMedium": "Média",
+      "colLinks": "Liens",
+      "colCables": "Câbles",
+      "colSwitchOptics": "Optiques switch",
+      "colNicOptics": "Optiques NIC"
+    }
   }
 }
