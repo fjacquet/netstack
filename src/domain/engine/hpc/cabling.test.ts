@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { cagesUsed, nodeLeafCounts, reachExceeded, switchTierCounts } from './cabling';
 
 describe('HPC cabling', () => {
+  it('node-leaf copper is bounded by NIC cages: CX8 Ethernet (2 links/cage) on Z9432F-ON, 100 nodes -> 100 cables', () => {
+    expect(
+      nodeLeafCounts({ medium: 'dac', links: 200, nicCages: 100, leafs: 13, leafPortsPerCage: 1 }).cables,
+    ).toBe(100);
+  });
   it('cagesUsed spreads links evenly with twin-port cages', () => {
     expect(cagesUsed(1024, 32, 2)).toBe(512);
     expect(cagesUsed(256, 16, 2)).toBe(128);

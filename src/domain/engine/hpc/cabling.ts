@@ -46,12 +46,14 @@ function tierCounts(
   lowerCages: number,
   upperCages: number,
   nicCages: number,
+  /** Copper cables are capped by this many cages when the upper end is a NIC (node-leaf tier). */
+  upperCableCages = upperCages,
 ): TierCounts {
   const rule = MEDIUM_RULES[medium];
   return {
     links,
     // shortcut: assumes every twin cage is cabled to its own counterpart; a fan-out cable joins a twin cage to two single cages
-    cables: rule.cablePerCage ? Math.min(lowerCages, upperCages || lowerCages) : links,
+    cables: rule.cablePerCage ? Math.min(lowerCages, upperCableCages || lowerCages) : links,
     switchTransceivers: rule.transceivers ? lowerCages + upperCages : 0,
     nicTransceivers: rule.transceivers ? nicCages : 0,
   };
@@ -64,7 +66,7 @@ export function nodeLeafCounts(a: {
   leafs: number;
   leafPortsPerCage: number;
 }): TierCounts {
-  return tierCounts(a.medium, a.links, cagesUsed(a.links, a.leafs, a.leafPortsPerCage), 0, a.nicCages);
+  return tierCounts(a.medium, a.links, cagesUsed(a.links, a.leafs, a.leafPortsPerCage), 0, a.nicCages, a.nicCages);
 }
 
 export function switchTierCounts(a: {
