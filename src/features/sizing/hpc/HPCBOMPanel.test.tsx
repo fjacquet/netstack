@@ -205,7 +205,7 @@ describe('HPCBOMPanel Dragonfly+', () => {
   })
   it('badge shows a dash, not infinity, when spines have no global port', () => {
     const bom = structuredClone(df)
-    bom.compute.dragonfly!.globalPortsPerGroup = 0
+    bom.compute!.dragonfly!.globalPortsPerGroup = 0
     renderPanel()
     act(() => useHPCResultStore.setState({ bom }))
     const card = screen.getByTestId('hpc-fabric-compute')
