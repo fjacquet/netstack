@@ -23,7 +23,8 @@ function recompute(input: HPCBOM['input']): void {
     const bom = calculateHPCBOM(input)
     useHPCResultStore.setState({ bom, violations: bom.violations, advisories: bom.advisories })
   } catch {
-    // Invalid partial input: keep the previous result
+    // Invalid input: clear the result so a stale BOM cannot be exported
+    useHPCResultStore.setState({ bom: null, violations: [], advisories: [] })
   }
 }
 

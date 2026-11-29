@@ -12,9 +12,8 @@ import {
   listProfiles,
   deleteProfile,
 } from '@/domain/profiles/profileService'
-import { useHPCInputStore } from '@/store/hpcInputStore'
+import { parseHPCProfileInput, useHPCInputStore } from '@/store/hpcInputStore'
 import type { AppMode } from '@/domain/schemas/mode'
-import type { HPCSizingInput } from '@/domain/schemas/hpc-input'
 import type { Profile } from '@/domain/schemas/profile'
 import type { SizingInput } from '@/domain/schemas/input'
 import type { FCSizingInput } from '@/domain/schemas/fc-input'
@@ -76,7 +75,7 @@ export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileMan
     if (!loaded) return
     if (loaded.mode !== mode) onModeChange(loaded.mode)
     if (loaded.mode === 'hpc') {
-      setHPCInput(loaded.inputState as Partial<HPCSizingInput>)
+      setHPCInput(parseHPCProfileInput(loaded.inputState))
     } else if (loaded.mode === 'fc') {
       setFCInput(loaded.inputState as Partial<FCSizingInput>)
     } else if (loaded.mode === 'converged') {

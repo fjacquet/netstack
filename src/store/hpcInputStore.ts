@@ -6,7 +6,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { createLazyStorage } from './lazyStorage'
-import type { HPCSizingInput } from '@/domain/schemas/hpc-input'
+import { HPCSizingInputSchema, type HPCSizingInput } from '@/domain/schemas/hpc-input'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
 
 interface HPCInputState {
@@ -26,6 +26,12 @@ export function mergeHPCInput(persisted: unknown): HPCSizingInput {
     frontend: { ...d.frontend, ...saved.frontend },
     storage: saved.storage ? { ...d.compute, ...saved.storage } : d.storage,
   }
+}
+
+/** Loaded profile state -> a valid input: merged over defaults, defaults again if the schema rejects it. */
+export function parseHPCProfileInput(inputState: unknown): HPCSizingInput {
+  const parsed = HPCSizingInputSchema.safeParse(mergeHPCInput({ input: inputState }))
+  return parsed.success ? parsed.data : DEFAULT_HPC_INPUT
 }
 
 export const useHPCInputStore = create<HPCInputState>()(
