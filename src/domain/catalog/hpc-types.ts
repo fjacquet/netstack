@@ -5,6 +5,9 @@
  * and the types stay derived from a single source.
  */
 
+import type { z } from 'zod';
+import type { HPCNicSpecSchema, HPCSwitchSpecSchema } from '../schemas/catalog';
+
 export const FABRIC_TECHS = ['infiniband', 'ethernet'] as const;
 export type FabricTech = (typeof FABRIC_TECHS)[number];
 
@@ -17,29 +20,6 @@ export type LaneGbps = (typeof LANE_SPEEDS)[number];
 export const CABLE_MEDIA = ['dac', 'active-copper', 'aoc', 'optics'] as const;
 export type CableMedium = (typeof CABLE_MEDIA)[number];
 
-/** Specification for an HPC fabric switch. A cage may be a twin-port (several logical ports). */
-export interface HPCSwitchSpec {
-  modelId: string;
-  vendor: 'nvidia' | 'dell';
-  tech: FabricTech;
-  /** Physical cages (OSFP / QSFP-DD) */
-  cages: number;
-  /** Logical ports each cage exposes, per link speed */
-  portsPerCage: Partial<Record<LinkSpeedGbps, number>>;
-  laneGbps: LaneGbps;
-  uHeight: number;
-  /** Max nodes the internal subnet manager handles (InfiniBand managed switches only) */
-  internalSmMaxNodes?: number;
-  /** true only for rows marked verified in docs/reference/hpc-ai-hardware-catalog.md */
-  verified: boolean;
-  sourceUrl: string;
-}
-
-/** Specification for an HPC NIC; one cage may split into several links in Ethernet mode. */
-export interface HPCNicSpec {
-  modelId: string;
-  cages: number;
-  modes: Record<FabricTech, { speedGbps: LinkSpeedGbps; linksPerCage: number }>;
-  verified: boolean;
-  sourceUrl: string;
-}
+/** Specification for an HPC fabric switch (a cage may be twin-port) and NIC, inferred from the schemas. */
+export type HPCSwitchSpec = z.infer<typeof HPCSwitchSpecSchema>;
+export type HPCNicSpec = z.infer<typeof HPCNicSpecSchema>;

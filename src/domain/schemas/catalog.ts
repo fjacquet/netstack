@@ -37,16 +37,28 @@ export const SwitchSpecSchema = z.object({
 /** Inferred TypeScript type — do not declare separately */
 export type SwitchSpecInput = z.infer<typeof SwitchSpecSchema>;
 
-/** Runtime validator for HPC switch overrides; mirrors the HPCSwitchSpec interface. */
+const literalUnion = <T extends readonly [number, ...number[]]>(values: T) =>
+  z.union(values.map((v) => z.literal(v)) as unknown as [z.ZodLiteral<T[number]>, z.ZodLiteral<T[number]>]);
+
+/** HPC switch spec: schema is the single source of the HPCSwitchSpec type. */
 export const HPCSwitchSpecSchema = z.object({
   modelId: z.string().min(1),
   vendor: z.enum(['nvidia', 'dell']),
   tech: z.enum(FABRIC_TECHS),
   cages: z.number().int().min(1),
   portsPerCage: z.partialRecord(z.enum(LINK_SPEEDS.map(String) as [`${(typeof LINK_SPEEDS)[number]}`]), z.number().int().min(1)),
-  laneGbps: z.union(LANE_SPEEDS.map((s) => z.literal(s)) as [z.ZodLiteral<(typeof LANE_SPEEDS)[number]>, ...z.ZodLiteral<(typeof LANE_SPEEDS)[number]>[]]),
+  laneGbps: literalUnion(LANE_SPEEDS),
   uHeight: z.number().int().min(1),
   internalSmMaxNodes: z.number().int().min(1).optional(),
+  verified: z.boolean(),
+  sourceUrl: z.string().url(),
+});
+
+/** HPC NIC spec; one cage may split into several links in Ethernet mode. */
+export const HPCNicSpecSchema = z.object({
+  modelId: z.string().min(1),
+  cages: z.number().int().min(1),
+  modes: z.record(z.enum(FABRIC_TECHS), z.object({ speedGbps: literalUnion(LINK_SPEEDS), linksPerCage: z.number().int().min(1) })),
   verified: z.boolean(),
   sourceUrl: z.string().url(),
 });
