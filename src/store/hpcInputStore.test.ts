@@ -33,9 +33,9 @@ describe('parseHPCProfileInput', () => {
   it('fills fields missing from a legacy profile', () => {
     const legacy = { targetNodes: 512, compute: { ...DEFAULT_HPC_INPUT.compute, forceUfm: undefined } }
     const parsed = parseHPCProfileInput(legacy)
-    expect(parsed.targetNodes).toBe(512)
-    expect(parsed.compute.forceUfm).toBe(false)
-    expect(parsed.frontend).toEqual(DEFAULT_HPC_INPUT.frontend)
+    expect(parsed?.targetNodes).toBe(512)
+    expect(parsed?.compute.forceUfm).toBe(false)
+    expect(parsed?.frontend).toEqual(DEFAULT_HPC_INPUT.frontend)
   })
 
   it('returns null on an unknown model id', () => {
