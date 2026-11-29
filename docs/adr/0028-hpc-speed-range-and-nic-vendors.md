@@ -20,3 +20,8 @@ v7.0 modelled 400G and 800G links with NVIDIA NICs only (ADR-0023). Presales als
 - NIC modes are per technology and per cage, so the same NIC can offer different speeds in InfiniBand and Ethernet.
 - A future mixed-speed milestone must revisit rule 1 and the lane-speed rule.
 - Dell PDFs return 403 to default scripted fetches but can be fetched with a browser User-Agent; prefer the Dell-hosted URL when reachable.
+
+## Amendment 2026-11-29
+- Dual-port NICs are sized with every port cabled: a 2-port card (for example P2100G or CX7-2P-200) adds two links per node and is billed two cages of NIC optics.
+- Fiber breakout is counted as one cable per link (parked; shared breakout cables are not modelled).
+- `optics@25` joins the unverified reach set: reach at 25G lanes depends on the optic type (SR4 100 m vs DR 500 m).

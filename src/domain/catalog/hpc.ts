@@ -285,9 +285,10 @@ export const HPC_REACH_M: Record<LaneGbps, Record<CableMedium, number>> = {
 /**
  * Reach cells the reference marks unverified (docs/reference/connectors-optics-cables.md), keyed `medium@lane`.
  * Active copper at 25G is not listed by NVIDIA; the value is a placeholder.
+ * Optics at 25G lanes: reach depends on the optic type (SR4 100 m vs DR 500 m).
  */
 export const HPC_REACH_UNVERIFIED: ReadonlySet<string> = new Set([
-  'dac@50', 'dac@100', 'active-copper@25', 'active-copper@50', 'aoc@200',
+  'dac@50', 'dac@100', 'active-copper@25', 'active-copper@50', 'aoc@200', 'optics@25',
 ]);
 
 /** Logical ports a switch exposes at a given link speed (0 when unsupported). */

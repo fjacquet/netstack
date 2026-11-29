@@ -303,7 +303,8 @@ Advisories (amber) do not block the BOM:
 - The frontend and OOB network uses the Ethernet engine on this phase's racks. A single quote above 16 racks (512 nodes at 32 per rack, including the default 1,024-node cluster if quoted at once) raises the Ethernet `SPINE_CAPACITY_EXCEEDED` violation. This is a limit of the frontend engine, not an HPC fabric error. The default `DAC_DISTANCE_ADVISORY` also comes from the frontend engine.
 - UFM appliances are listed in the BOM, CSV and rack elevation but not drawn in the topology diagram.
 - Copper cables at the switch tiers assume cage-to-cage pairing: one cable per twin cage, or `min(lower cages, upper cages)` when the two switch models differ. With a single link per leaf-spine pair the count is a lower bound.
-- Some reach values (DAC at 50G and 100G lanes, active copper at 50G, AOC and optics at 200G lanes) are unverified in the reference and raise `HPC_UNVERIFIED_CATALOG` with a `reach:` id.
+- Some reach values (DAC at 50G and 100G lanes, active copper at 25G and 50G, AOC at 200G lanes, optics at 25G and 200G lanes) are unverified in the reference and raise `HPC_UNVERIFIED_CATALOG` with a `reach:` id.
+- Dual-port NICs are sized with every port cabled (a 2-port card uses both ports, so each node adds two links). Fiber breakout is counted as one cable per link; shared breakout cables are not modelled.
 
 For the hardware values and sizing rules, see [HPC/AI hardware catalog](reference/hpc-ai-hardware-catalog.md), [connectors, optics and cables](reference/connectors-optics-cables.md) and ADR-0023 to ADR-0028 in `docs/adr/`.
 

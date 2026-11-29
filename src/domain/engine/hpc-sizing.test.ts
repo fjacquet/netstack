@@ -112,7 +112,7 @@ describe('calculateHPCBOM link speed range', () => {
   const eth = (c: Partial<HPCSizingInput['compute']>, o: Partial<HPCSizingInput> = {}) =>
     calculateHPCBOM(withCompute({ tech: 'ethernet', switchMedium: 'optics', ...c }, { targetNodes: 1024, quoteNodes: 1024, ...o }));
   it('sizes a 100G Ethernet fabric on SN4600C + ConnectX-6 VPI', () => {
-    const b = eth({ nicModel: 'CX6-VPI-200', leafModel: 'SN4600C', spineModel: 'SN4600C', linkSpeedGbps: 100 }, { targetNodes: 256, quoteNodes: 256 });
+    const b = eth({ nicModel: 'CX6-VPI-200', leafModel: 'SN4600C', spineModel: 'SN4600C', linkSpeedGbps: 100, nodeLeafMedium: 'aoc', switchMedium: 'aoc' }, { targetNodes: 256, quoteNodes: 256 });
     expect(b.compute).toMatchObject({ speedGbps: 100, levels: 2 });
     expect(b.compute?.target).toMatchObject({ leafs: 8, spines: 4 });
     expect(codes(b)).not.toContain('HPC_UNVERIFIED_CATALOG');
@@ -164,7 +164,7 @@ describe('calculateHPCBOM advisories on unverified and rounded fabrics', () => {
   );
   const b = calculateHPCBOM(z9432);
   it('flags unverified models once across both fabrics', () => {
-    const f = { ...base.compute, tech: 'ethernet' as const, nicModel: 'CX6DX-100' as const, leafModel: 'SN4600C' as const, spineModel: 'SN4600C' as const, linkSpeedGbps: 100 as const };
+    const f = { ...base.compute, tech: 'ethernet' as const, nicModel: 'CX6DX-100' as const, leafModel: 'SN4600C' as const, spineModel: 'SN4600C' as const, linkSpeedGbps: 100 as const, nodeLeafMedium: 'aoc' as const, switchMedium: 'aoc' as const };
     const u = calculateHPCBOM({ ...base, compute: f, storage: f }).advisories.filter((a) => a.code === 'HPC_UNVERIFIED_CATALOG');
     expect(u).toEqual([{ code: 'HPC_UNVERIFIED_CATALOG', modelId: 'CX6DX-100' }]);
   });
@@ -210,6 +210,12 @@ describe('calculateHPCBOM unverified reach', () => {
   it('flags a used tier whose reach cell is unverified (AOC at 100G lanes is verified, DAC is not)', () => {
     expect(ids(calculateHPCBOM(withCompute({ nodeLeafMedium: 'aoc' })))).not.toContain('reach:aoc@100G');
     expect(ids(calculateHPCBOM(withCompute({ nodeLeafMedium: 'dac' })))).toEqual(['reach:dac@100G']);
+  });
+  it('flags optics at 25G lanes (reach depends on the optic type)', () => {
+    const b = calculateHPCBOM(
+      withCompute({ tech: 'ethernet', nicModel: 'P1400GD', linkSpeedGbps: 100, leafModel: 'S5232F-ON', spineModel: 'S5232F-ON', nodeLeafMedium: 'optics', switchMedium: 'optics' }),
+    );
+    expect(ids(b)).toContain('reach:optics@25G');
   });
   it('dedupes the flag when both tiers use the same unverified cell', () => {
     const b = calculateHPCBOM(withCompute({ nodeLeafMedium: 'dac', switchMedium: 'dac' }));

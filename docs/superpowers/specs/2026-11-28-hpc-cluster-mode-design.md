@@ -113,7 +113,7 @@ leafs     = ceil(endpoints / down)
 ### 5.6 Catalog (`src/domain/catalog/hpc.ts`)
 
 - Switch entries carry: technology, cages, logical ports per cage per speed, U height, typical power, `managed` flag, `verified` flag, source URL.
-- Initial models: QM9700, QM9790 (NDR); Q3200-RA, Q3400-RA (XDR); SN5600, SN5610 (Spectrum-4); Z9864F-ON (TH5); existing Z9332F/Z9432F reused for 400G. Excluded until spec sheets exist: Z9964F/FL-ON, SN6810/SN6800, Q3450-LD (CPO).
+- Initial models: QM9700, QM9790 (NDR); Q3200-RA, Q3400-RA (XDR); SN5600, SN5610 (Spectrum-4); Z9864F-ON (TH5); existing Z9332F/Z9432F reused for 400G. Excluded until spec sheets exist: ~~Z9964F-ON~~ (superseded: added by the 2026-11-29 amendment below), Z9964FL-ON, SN6810/SN6800, Q3450-LD (CPO).
 - Values come from `docs/reference/hpc-ai-hardware-catalog.md` (ADR-0026). `verified: true` only for ✅ rows.
 - NIC entries: ConnectX-7 (400G), ConnectX-8 (800G IB / 2×400GbE).
 > **Amended 2026-11-29 (v7.1, ADR-0028):** the catalog holds 20 switches and 19 NICs. Speeds 100/200/400/800G are modelled (`portsPerCage` per speed). Z9964F-ON and SN6600 (1.6T cages) are used as 128x800G because no NIC or IB port runs 1.6T (ConnectX-9 is 800G per port); mixed-speed uplinks are future work. Broadcom Thor NICs (P2100G, P1200G, P1400GD, P2200G, P1800GO) are Ethernet only. SM limits: QM8700 2048, SB7800 and QM9700 2000. Z9432F-ON is now verified; CX6DX-100 is the only unverified entry.
