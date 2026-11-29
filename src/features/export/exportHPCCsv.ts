@@ -6,6 +6,9 @@ const HEADER = 'Category,Model / Type,Role,Quantity,Unit,Connectivity,Notes'
 const MEDIUM_LABEL = { dac: 'DAC', 'active-copper': 'Active copper', aoc: 'AOC', optics: 'Optics' } as const
 const FABRIC_LABEL = { compute: 'Compute fabric', storage: 'Storage fabric' } as const
 
+/** True when the BOM holds at least one fabric or a frontend network; an all-null BOM has nothing to export. */
+export const hasHPCExportContent = (bom: HPCBOM): boolean => !!(bom.compute || bom.storage || bom.frontendBom)
+
 const notesFor = (key: keyof Omit<FabricCounts, 'cabling'>, f: FabricBOM): string =>
   `existing: ${f.existing[key]} / target: ${f.target[key]}`
 

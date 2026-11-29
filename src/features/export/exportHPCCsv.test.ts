@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
-import { buildHPCCsvRows, buildHPCCsvString } from './exportHPCCsv'
+import { buildHPCCsvRows, buildHPCCsvString, hasHPCExportContent } from './exportHPCCsv'
 
 const defaultBom = calculateHPCBOM(DEFAULT_HPC_INPUT)
 const lines = (csv: string) => csv.split('\r\n')
@@ -70,5 +70,12 @@ describe('buildHPCCsvString fabrics', () => {
   it('adds a Storage fabric section when storage is configured', () => {
     const bom = calculateHPCBOM({ ...DEFAULT_HPC_INPUT, storage: DEFAULT_HPC_INPUT.compute })
     expect(lines(buildHPCCsvString(bom))).toContain('Section,Storage fabric,,,,,')
+  })
+})
+
+describe('hasHPCExportContent', () => {
+  it('is true for a sized BOM and false when no fabric and no frontend exist', () => {
+    expect(hasHPCExportContent(defaultBom)).toBe(true)
+    expect(hasHPCExportContent({ ...defaultBom, compute: null, storage: null, frontendBom: null })).toBe(false)
   })
 })

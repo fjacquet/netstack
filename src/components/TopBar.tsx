@@ -21,7 +21,7 @@ import { useHPCResultStore } from '@/store/hpcResultStore'
 import { downloadBomCsv } from '@/features/export/exportCsv'
 import { downloadFCBomCsv } from '@/features/export/exportFCCsv'
 import { downloadConvergedBomCsv } from '@/features/export/exportConvergedCsv'
-import { downloadHPCBomCsv } from '@/features/export/exportHPCCsv'
+import { downloadHPCBomCsv, hasHPCExportContent } from '@/features/export/exportHPCCsv'
 import { downloadThreeTierBomCsv } from '@/features/export/exportThreeTierCsv'
 import { generatePdfBlob } from '@/features/export/exportPdf'
 import { generateFCPdfBlob } from '@/features/export/exportFCPdf'
@@ -50,7 +50,7 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
   const activeBom = mode === 'fc'
     ? fcBom
     : mode === 'hpc'
-      ? hpcBom
+      ? (hpcBom && hasHPCExportContent(hpcBom) ? hpcBom : null)
       : mode === 'converged'
       ? convergedBom
       : topology === 'three-tier'
