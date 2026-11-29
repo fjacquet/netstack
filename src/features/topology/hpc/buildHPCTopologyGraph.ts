@@ -1,6 +1,6 @@
 import type { Node, Edge } from '@xyflow/react'
 import type { HPCBOM, FabricBOM, FabricCounts } from '@/domain/schemas/hpc-bom'
-import { leafsPerGroup, railCore, railLabel, railLeaf, suLabel } from '@/domain/engine/hpc/rail-groups'
+import { coreSwitch, leafsPerGroup, podSpine, railCore, railLabel, railLeaf, suLabel } from '@/domain/engine/hpc/rail-groups'
 import type { FabricRole } from '@/domain/schemas/hpc-input'
 import type { SwitchNodeData, SwitchStatus, TopologyGraphResult } from '../types'
 
@@ -58,8 +58,11 @@ function railEntries(fabric: FabricBOM, rail: NonNullable<FabricBOM['rail']>, ti
     })
   }
   return tier === 'aggregations'
-    ? groupedEntries(fabric, tier, rail.spinesPerPod, (g) => `Pod ${g}`)
-    : groupedEntries(fabric, tier, rail.corePerGroup, (g) => `Group ${g}`)
+    ? groupedEntries(fabric, tier, rail.spinesPerPod, (g) => `Pod ${g}`, (i) => {
+      const s = podSpine(rail, i)
+      return `Pod ${s.pod} · S${s.slot}`
+    })
+    : groupedEntries(fabric, tier, rail.corePerGroup, (g) => `Group ${g}`, (i) => `Group ${coreSwitch(rail, i).group}`)
 }
 
 function tierNodes(fabric: FabricBOM, tier: Tier, row: number): Node<SwitchNodeData>[] {
@@ -68,13 +71,15 @@ function tierNodes(fabric: FabricBOM, tier: Tier, row: number): Node<SwitchNodeD
   const rail = tier === 'leafs' ? fabric.rail : railCore(fabric)
   const entries: Entry[] = rail ? railEntries(fabric, rail, tier) : tierEntries(fabric, tier)
   const aggregated = fabric.target[tier] > MAX_INDIVIDUAL
+  // Rail 3 levels: aggregations are the pod spines, spines the core
+  const role = rail ? ({ spines: 'core', aggregations: 'spine', leafs: 'leaf' } as const)[tier] : TIER_ROLE[tier]
   return entries.map((e, i) => ({
     id: e.id ?? (aggregated ? `${tier}-${e.status}` : `${tier}-${i}`),
     type: 'switchNode' as const,
     position: { x: (i - (entries.length - 1) / 2) * COL_WIDTH, y: row * ROW_HEIGHT },
     data: {
       model,
-      role: TIER_ROLE[tier],
+      role,
       // Port usage is not shown for HPC nodes (status set), so no values are fabricated
       usedPorts: 0,
       totalPorts: 0,

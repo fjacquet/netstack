@@ -382,6 +382,7 @@
     "railPresetCustom": "Benutzerdefiniert",
     "suNodes": "Knoten pro SU",
     "susPerRailLeaf": "SUs pro Rail-Leaf",
+    "podLeafs": "Leafs pro Pod",
     "planes": "Planes",
     "tech": "Technologie",
     "techInfiniband": "InfiniBand",

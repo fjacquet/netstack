@@ -1,7 +1,7 @@
 # HPC Rail-Optimized Core Tier (3 levels) — Design
 
 **Date:** 2026-11-29
-**Status:** Approved 2026-11-29
+**Status:** Implemented 2026-11-29
 **Milestone:** third architecture project, part 1 of 2. The core tier comes first, then Dragonfly+, which gets its own design.
 **Builds on:** ADR-0027 (fat-tree), ADR-0029 (multi-plane), ADR-0030 (rail-optimized). Branch `feat/hpc-rail-core`, stacked on `feat/hpc-rail-optimized` (PR #32).
 **Research:** `docs/reference/rail-optimized-reference-architectures.md` §9 (GB200 and H100 beyond 4 SU).

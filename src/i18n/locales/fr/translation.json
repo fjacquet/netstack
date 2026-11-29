@@ -382,6 +382,7 @@
     "railPresetCustom": "Personnalisée",
     "suNodes": "Nœuds par SU",
     "susPerRailLeaf": "SU par leaf de rail",
+    "podLeafs": "Leafs par pod",
     "planes": "Plans",
     "tech": "Technologie",
     "techInfiniband": "InfiniBand",
