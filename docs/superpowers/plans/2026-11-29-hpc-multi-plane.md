@@ -21,7 +21,7 @@
 - Switch tiers (`leaf-upper`, `aggregation-spine`) are per plane × P.
 - Node-leaf links total `nodes × linksPerNode`. Node-leaf `nicTransceivers` and copper cables are counted on the physical NIC cages (`nodes × nicsPerNode × cabledCages`) and are never multiplied by P.
 - `levels`, `down`, `up` and `oversubscriptionRatio` are per plane, which makes them identical across planes.
-- `planes = 1` changes nothing. Every existing test and fixture passes unchanged.
+- `planes = 1` changes nothing: every existing expected value stays unchanged. Hand-built `FabricBOM` fixtures (in `buildHPCNetworkRackDevices.test.ts`, lines 19 and 61) gain `planes: 1` only, since `planes` is required on the output type.
 - Out of scope: heterogeneous planes, adding planes in a later phase, routing/SHARP, rail grouping.
 - Layering: domain stays pure TS, types come from `z.infer`, violations are typed, TDD with a red step shown, i18n parity across the 4 locales (`src/i18n/locales.test.ts`), and Zustand selectors use `useShallow`.
 - Tooling: use local binaries only: `./node_modules/.bin/vitest run`, `./node_modules/.bin/tsc --noEmit`, `./node_modules/.bin/vite build`. `npx tsc` picks a global tsc that fails with TS5102.
@@ -72,6 +72,7 @@
 - Modify: `src/features/sizing/hpc/hpcMessages.ts` (`violationBody` case: the switch is exhaustive, so tsc needs it)
 - Modify: `src/i18n/locales/{en,fr,de,it}/translation.json` (`hpc.bom.violationPlaneSplit`)
 - Test: `src/domain/engine/hpc-sizing.test.ts`, `src/store/hpcInputStore.test.ts` (or the existing parse test for `parseHPCProfileInput`)
+- Modify: `src/features/rack-elevation/utils/buildHPCNetworkRackDevices.test.ts` (add `planes: 1` to the two hand-built fixtures; nothing else)
 
 **Interfaces:**
 - Produces:
@@ -136,6 +137,7 @@ it('storage planes are independent of compute', () => {
 - [ ] **Step 3: Implement.**
   - Add `planes: PlaneCount` to `FabricCtx`, read as `f.planes ?? 1`.
   - In `sizeFabric`, after the speed check, return the uneven violation when `(f.nicsPerNode * linksPerNic) % planes !== 0`.
+  - `sizeFabric` computes its own `endpoints` inline, for `designFatTree` and the capacity violation. Divide it by P as well; otherwise the design is sized for the whole fabric and then multiplied by P a second time.
   - `endpointsFor` returns per-plane endpoints (`/ planes`). `designFatTree`, `builtSwitches` and `ufmCount` then work per plane unchanged.
   - In `countsAt`: multiply the per-plane switch counts, the UFM count and the `leaf-upper`/`aggregation-spine` tier counts by P. Call `nodeLeafCounts` with total links `endpointsFor × P`, physical `nicCages` (unchanged expression) and total leafs `sw.leafs × P`.
   - Scale `spinesBeforeRounding` by P too, so the rounding advisory compares totals.
