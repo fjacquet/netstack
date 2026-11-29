@@ -49,6 +49,21 @@ export const FabricInputSchema = z.object({
       podLeafs: z.number().int().min(1).optional(),
     })
     .optional(),
+  /** Dragonfly+ compute fabric (InfiniBand); absent = fat-tree. Excludes rail. */
+  dragonfly: z
+    .object({
+      /** Absent = floor(floor(spine radix / 2) / links per leaf-spine pair) */
+      leafsPerGroup: z.number().int().min(1).optional(),
+      /** Absent = leaf uplinks */
+      spinesPerGroup: z.number().int().min(1).optional(),
+    })
+    .optional(),
+});
+
+// Not on FabricInputSchema itself: a refined object cannot be .partial()-ed (rail presets).
+const exclusiveShape = FabricInputSchema.refine((f) => !(f.rail && f.dragonfly), {
+  message: 'rail and dragonfly are exclusive',
+  path: ['dragonfly'],
 });
 
 const { portsPerServerFrontend, portsPerServerBackend, connectivityType, cableType, leafModel, spineModel } =
@@ -61,8 +76,8 @@ export const HPCSizingInputSchema = z.object({
   /** Nodes already deployed */
   deployedNodes: z.number().int().min(0).default(0),
   spinePolicy: z.enum(SPINE_POLICIES).default('day-one'),
-  compute: FabricInputSchema,
-  storage: FabricInputSchema.nullable(),
+  compute: exclusiveShape,
+  storage: exclusiveShape.nullable(),
   /** Ethernet frontend/OOB network; ports are per node */
   frontend: z.object({
     portsPerNode: portsPerServerFrontend,

@@ -24,6 +24,7 @@ import type {
 import type { FabricInput, FabricRole, HPCSizingInput } from '../schemas/hpc-input';
 import type { RackConfig } from '../schemas/input';
 import { type CablingTier, nodeLeafCounts, reachExceeded, switchTierCounts } from './hpc/cabling';
+import { type DragonflyDesign, dragonflyBuilt, dragonflyGlobalLinks, dragonflyTargetDesign, isDragonflyDesign } from './hpc/dragonfly';
 import { type FatTreeDesign, type FatTreeParams, designFatTree, threeLevelCapacity } from './hpc/fat-tree';
 import { builtSwitches, diffCounts } from './hpc/phases';
 import { type RailDesign, type RailParams, railBuilt, railGroups, railTargetDesign } from './hpc/rail';
@@ -44,6 +45,8 @@ interface FabricCtx {
   target: FatTreeDesign;
   /** Same design with the rail figures; null for fat-tree */
   railDesign: RailDesign | null;
+  /** Dragonfly+ figures of the target; null otherwise */
+  dragonflyDesign: DragonflyDesign | null;
   linksPerNic: number;
   planes: PlaneCount;
   /** Rail-optimized design (compute only); null for fat-tree */
@@ -109,7 +112,7 @@ const scaleTier = (t: TierCabling, k: number): TierCabling => ({
 });
 
 /** `sw` is one plane's switches; tiers between switches scale by planes, node-leaf is counted on the whole fabric. */
-function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregations: number; spines: number }): TierCabling[] {
+function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregations: number; spines: number; groups?: number }): TierCabling[] {
   const leafPpc = c.leaf.portsPerCage[c.speed] ?? 1;
   const spinePpc = c.spine.portsPerCage[c.speed] ?? 1;
   const three = c.target.levels === 3;
@@ -137,11 +140,27 @@ function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregatio
       upperPortsPerCage: spinePpc,
     }),
   };
-  return [nodeLeaf, ...[leafUpper, ...aggSpineTier(c, sw)].map((t) => scaleTier(t, c.planes))];
+  const global: TierCabling[] = c.dragonflyDesign
+    ? [{
+        tier: 'global',
+        medium: 'optics',
+        ...switchTierCounts({
+          medium: 'optics',
+          links: dragonflyGlobalLinks(sw.groups ?? 0, c.dragonflyDesign),
+          lower: sw.spines,
+          upper: sw.spines,
+          lowerPortsPerCage: spinePpc,
+          upperPortsPerCage: spinePpc,
+        }),
+      }]
+    : [];
+  return [nodeLeaf, ...[leafUpper, ...aggSpineTier(c, sw), ...global].map((t) => scaleTier(t, c.planes))];
 }
 
 function countsAt(c: FabricCtx, nodes: number): CountsWithRounding {
-  const sw = c.rail && c.railDesign
+  const sw = c.dragonflyDesign
+    ? dragonflyBuilt(endpointsFor(c, nodes), c.dragonflyDesign, c.params, c.input.spinePolicy)
+    : c.rail && c.railDesign
     ? railBuilt(nodes, c.rail, c.rail.railsPerPlane, c.railDesign, c.params, c.input.spinePolicy)
     : builtSwitches(endpointsFor(c, nodes), c.target, c.params, c.input.spinePolicy);
   const k = c.planes;
@@ -155,7 +174,7 @@ function countsAt(c: FabricCtx, nodes: number): CountsWithRounding {
   };
 }
 
-const laneFor = (c: FabricCtx, tier: CablingTier) => (tier === 'aggregation-spine' ? c.spine : c.leaf).laneGbps;
+const laneFor = (c: FabricCtx, tier: CablingTier) => (tier === 'aggregation-spine' || tier === 'global' ? c.spine : c.leaf).laneGbps;
 
 function reachAdvisories(c: FabricCtx, target: FabricCounts): HPCAdvisory[] {
   return target.cabling.flatMap((t) => {
@@ -186,7 +205,7 @@ function partialSUAdvisories(c: FabricCtx): HPCAdvisory[] {
 function fabricAdvisories(c: FabricCtx, existing: FabricCounts, toOrder: FabricCounts, target: CountsWithRounding): HPCAdvisory[] {
   const spinesThisPhase = toOrder.spines + existing.spines;
   const recabling: HPCAdvisory[] =
-    c.input.spinePolicy === 'pro-rata' && spinesThisPhase < target.spines
+    !c.dragonflyDesign && c.input.spinePolicy === 'pro-rata' && spinesThisPhase < target.spines
       ? [{ code: 'HPC_RECABLING_REQUIRED', fabric: c.fabric, spinesThisPhase, targetSpines: target.spines }]
       : [];
   const rounding: HPCAdvisory[] =
@@ -208,7 +227,9 @@ function fabricAdvisories(c: FabricCtx, existing: FabricCounts, toOrder: FabricC
       ? [{ code: 'HPC_UNVERIFIED_CATALOG', modelId: `reach:${t.medium}@${lane}G` }]
       : [];
   });
-  return [...recabling, ...partialSUAdvisories(c), ...reachAdvisories(c, target), ...unverified, ...unverifiedReach, ...rounding];
+  const singleGroup: HPCAdvisory[] =
+    c.dragonflyDesign?.groups === 1 ? [{ code: 'HPC_DRAGONFLY_SINGLE_GROUP', fabric: c.fabric }] : [];
+  return [...recabling, ...partialSUAdvisories(c), ...singleGroup, ...reachAdvisories(c, target), ...unverified, ...unverifiedReach, ...rounding];
 }
 
 function techViolation(fabric: FabricRole, f: FabricInput, leaf: HPCSwitchSpec, spine: HPCSwitchSpec): HPCConstraintViolation | null {
@@ -252,6 +273,9 @@ function toBom(c: FabricCtx, existing: FabricCounts, toOrder: FabricCounts, targ
       spinesPerPod: c.railDesign.spinesPerPod,
       corePerGroup: c.railDesign.corePerGroup,
     },
+    dragonfly: c.dragonflyDesign && (({ leafsPerGroup, spinesPerGroup, linksPerLeafSpine, groups, maxGroups, globalPortsPerGroup, linksPerGroupPair }) => ({
+      leafsPerGroup, spinesPerGroup, linksPerLeafSpine, groups, maxGroups, globalPortsPerGroup, linksPerGroupPair,
+    }))(c.dragonflyDesign),
     target,
     existing,
     toOrder,
@@ -292,11 +316,17 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
   const railOrLimit = rail ? railTargetDesign(input.targetNodes, rail, rail.railsPerPlane, params) : null;
   if (railOrLimit && !('levels' in railOrLimit)) return fail({ code: 'HPC_RAIL_POD_LIMIT', fabric, ...railOrLimit });
   const railDesign = railOrLimit;
-  const design = railDesign ?? designFatTree(endpoints, params);
+  // Dragonfly+ applies to an InfiniBand compute fabric; elsewhere it is ignored, as rail is on storage.
+  // rail wins if both are set (the schema refine forbids it)
+  const dragonfly = !rail && fabric === 'compute' && f.tech === 'infiniband' ? f.dragonfly : undefined;
+  const dragonflyOrLimit = dragonfly ? dragonflyTargetDesign(endpoints, dragonfly, params) : null;
+  if (dragonflyOrLimit && !isDragonflyDesign(dragonflyOrLimit)) return fail({ code: 'HPC_DRAGONFLY_GROUP_LIMIT', fabric, ...dragonflyOrLimit });
+  const dragonflyDesign = dragonflyOrLimit;
+  const design: FatTreeDesign | null = dragonflyDesign ?? railDesign ?? designFatTree(endpoints, params);
   if (!design) {
     return fail({ code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric, endpoints, maxEndpoints: threeLevelCapacity(params) });
   }
-  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, railDesign, linksPerNic, planes, rail, input };
+  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, railDesign, dragonflyDesign, linksPerNic, planes, rail, input };
   const existing = countsAt(c, input.deployedNodes);
   const after = countsAt(c, input.deployedNodes + input.quoteNodes);
   const target = countsAt(c, input.targetNodes);

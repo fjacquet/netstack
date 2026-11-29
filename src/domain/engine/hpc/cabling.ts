@@ -9,7 +9,7 @@
 import { HPC_REACH_M } from '../../catalog/hpc';
 import type { CableMedium, LaneGbps } from '../../catalog/hpc-types';
 
-export const CABLING_TIERS = ['node-leaf', 'leaf-upper', 'aggregation-spine'] as const;
+export const CABLING_TIERS = ['node-leaf', 'leaf-upper', 'aggregation-spine', 'global'] as const;
 export type CablingTier = (typeof CABLING_TIERS)[number];
 
 export type TierCounts = {

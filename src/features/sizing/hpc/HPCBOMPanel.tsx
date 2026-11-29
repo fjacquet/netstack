@@ -81,6 +81,19 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
               {t('hpc.bom.railBadge', { sus: fabric.rail.targetSUs, rails: fabric.rail.railsPerPlane })}
             </span>
           )}
+          {fabric.dragonfly && (
+            <span className="rounded-md border px-2 py-0.5 text-sm font-normal">
+              {t('hpc.bom.dragonflyBadge', {
+                groups: fabric.dragonfly.groups,
+                leafs: fabric.dragonfly.leafsPerGroup,
+                spines: fabric.dragonfly.spinesPerGroup,
+                pair: fabric.dragonfly.linksPerGroupPair,
+                ratio: fabric.dragonfly.globalPortsPerGroup > 0
+                  ? ((fabric.dragonfly.leafsPerGroup * fabric.down) / fabric.dragonfly.globalPortsPerGroup).toFixed(2)
+                  : '—',
+              })}
+            </span>
+          )}
           {core && (
             <span className="rounded-md border px-2 py-0.5 text-sm font-normal">
               {t('hpc.bom.railCoreBadge', { pods: core.pods, groups: core.spinesPerPod })}
@@ -133,7 +146,7 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
             <TableBody>
               {fabric.toOrder.cabling.map((c) => (
                 <TableRow key={c.tier}>
-                  <TableCell>{t(core && c.tier !== 'node-leaf' ? `hpc.bom.tierRailCore.${c.tier}` : `hpc.bom.tier.${c.tier}`)}</TableCell>
+                  <TableCell>{t(((core || fabric.dragonfly) && c.tier === 'leaf-upper') || (core && c.tier === 'aggregation-spine') ? `hpc.bom.tierRailCore.${c.tier}` : `hpc.bom.tier.${c.tier}`)}</TableCell>
                   <TableCell>{t(`hpc.bom.medium.${c.medium}`)}</TableCell>
                   <TableCell>{c.links}</TableCell>
                   <TableCell>{c.cables}</TableCell>

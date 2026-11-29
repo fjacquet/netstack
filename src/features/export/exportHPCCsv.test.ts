@@ -128,3 +128,15 @@ describe('hasHPCExportContent', () => {
     expect(hasHPCExportContent({ ...defaultBom, compute: null, storage: null, frontendBom: null })).toBe(false)
   })
 })
+
+describe('Dragonfly+ CSV', () => {
+  const bom = calculateHPCBOM({ ...DEFAULT_HPC_INPUT, targetNodes: 4096, quoteNodes: 4096, compute: { ...DEFAULT_HPC_INPUT.compute, dragonfly: {} } })
+  const rows = buildHPCCsvRows(bom)
+  it('leaf notes carry groups and links per group pair', () => {
+    const leaf = rows.find((r) => r.category === 'Switch' && r.role === 'Leaf')!
+    expect(leaf.notes.endsWith(', 4 groups, 341 links per group pair')).toBe(true)
+  })
+  it('has a global cable line of 2046', () => {
+    expect(rows.find((r) => r.category === 'Cable' && r.role === 'global')!.quantity).toBe(2046)
+  })
+})

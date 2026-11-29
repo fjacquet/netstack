@@ -32,6 +32,8 @@ export function violationBody(t: TFunction, v: HPCConstraintViolation): string {
       return t('hpc.bom.violationPlaneSplit', { fabric: t(`hpc.bom.fabric.${v.fabric}`), linksPerNode: v.linksPerNode, planes: v.planes })
     case 'HPC_RAIL_POD_LIMIT':
       return t('hpc.bom.violationRailPodLimit', { fabric: t(`hpc.bom.fabric.${v.fabric}`), pods: v.pods, maxPods: v.maxPods })
+    case 'HPC_DRAGONFLY_GROUP_LIMIT':
+      return t('hpc.bom.violationDragonflyGroupLimit', { fabric: t(`hpc.bom.fabric.${v.fabric}`), groups: v.groups, maxGroups: v.maxGroups })
   }
 }
 
@@ -53,5 +55,7 @@ export function advisoryBody(t: TFunction, a: HPCAdvisory): string {
       })
     case 'HPC_RAIL_PARTIAL_SU':
       return t('hpc.bom.advisoryRailPartialSU', { fabric: t(`hpc.bom.fabric.${a.fabric}`), nodes: a.nodes, suNodes: a.suNodes, freeSlots: a.freeSlots })
+    case 'HPC_DRAGONFLY_SINGLE_GROUP':
+      return t('hpc.bom.advisoryDragonflySingleGroup', { fabric: t(`hpc.bom.fabric.${a.fabric}`) })
   }
 }

@@ -343,7 +343,7 @@ export function normalizeFabric(f: FabricInput): FabricInput {
   };
   const cages = HPC_NIC_CATALOG[aligned.nicModel].cages;
   const cabled = cages > 1 && aligned.cabledCagesPerNic !== undefined ? Math.min(aligned.cabledCagesPerNic, cages) : undefined;
-  const sized: FabricInput = { ...aligned, cabledCagesPerNic: cabled };
+  const sized: FabricInput = { ...aligned, cabledCagesPerNic: cabled, dragonfly: aligned.tech === 'infiniband' ? aligned.dragonfly : undefined };
   const speeds = speedsFor(sized);
   return speeds.includes(sized.linkSpeedGbps) ? sized : { ...sized, linkSpeedGbps: speeds[0] ?? sized.linkSpeedGbps };
 }

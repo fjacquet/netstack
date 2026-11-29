@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-NetStack is a client-side network sizing calculator supporting four modes: **Ethernet** (Dell Leaf-Spine + OOB under SONiC), **FC SAN** (Brocade Fibre Channel fabrics), **Converged** (combined Ethernet + FC in a single design — v3.0, in progress), and **HPC Cluster** (InfiniBand/Ethernet fat-tree compute and storage fabrics with phased growth, plus a frontend/OOB network — v7.0, speed range 100G-800G and Broadcom NICs — v7.1, multi-plane fabrics — v7.2, rail-optimized compute fabrics — v7.3, rail core tier — v7.4). It takes server count and connectivity inputs and produces a Bill of Materials with topology diagrams. No backend — pure browser PWA deployed to GitHub Pages with offline support via Workbox service worker.
+NetStack is a client-side network sizing calculator supporting four modes: **Ethernet** (Dell Leaf-Spine + OOB under SONiC), **FC SAN** (Brocade Fibre Channel fabrics), **Converged** (combined Ethernet + FC in a single design — v3.0, in progress), and **HPC Cluster** (InfiniBand/Ethernet fat-tree compute and storage fabrics with phased growth, plus a frontend/OOB network — v7.0, speed range 100G-800G and Broadcom NICs — v7.1, multi-plane fabrics — v7.2, rail-optimized compute fabrics — v7.3, rail core tier — v7.4, Dragonfly+ — v7.5). It takes server count and connectivity inputs and produces a Bill of Materials with topology diagrams. No backend — pure browser PWA deployed to GitHub Pages with offline support via Workbox service worker.
 
-**Status**: v2.0 shipped (Ethernet + FC SAN complete), v3.0 in progress (converged mode), v7.0 HPC Cluster and v7.1 (100G-800G link speeds, 19 NICs incl. Broadcom, in-app Reference page) on branch `feat/hpc-cluster-mode`, v7.2 multi-plane fabrics (ADR-0029) on branch `feat/hpc-multi-plane`, v7.3 rail-optimized compute fabrics (ADR-0030) on branch `feat/hpc-rail-optimized`, v7.4 rail core tier and DGX GB200 preset (ADR-0031) on branch `feat/hpc-rail-core`.
+**Status**: v2.0 shipped (Ethernet + FC SAN complete), v3.0 in progress (converged mode), v7.0 HPC Cluster and v7.1 (100G-800G link speeds, 19 NICs incl. Broadcom, in-app Reference page) on branch `feat/hpc-cluster-mode`, v7.2 multi-plane fabrics (ADR-0029) on branch `feat/hpc-multi-plane`, v7.3 rail-optimized compute fabrics (ADR-0030) on branch `feat/hpc-rail-optimized`, v7.4 rail core tier and DGX GB200 preset (ADR-0031) on branch `feat/hpc-rail-core`, v7.5 Dragonfly+ compute fabric (ADR-0032) on branch `feat/hpc-dragonfly`.
 
 ## Build & Test Commands
 
@@ -145,6 +145,7 @@ NICs: NVIDIA ConnectX-6 (3 variants incl. Dx), ConnectX-7 (3), ConnectX-8 (3), C
 - **Phases**: to order = built(after) − built(before) on the target structure; spine policy `day-one` or `pro-rata` (`HPC_RECABLING_REQUIRED`)
 - **Planes**: per-plane fat-tree × P (ADR-0029); links per node must divide by P (`HPC_PLANE_SPLIT_UNEVEN`)
 - **Rail-optimized**: compute only, leafs per started SU; 2 levels with spines by divisor rule (ADR-0030), 3 levels (pods, pod spines, core, `HPC_RAIL_POD_LIMIT`) above one spine radix of leafs or with `rail.podLeafs` (ADR-0031)
+- **Dragonfly+**: InfiniBand compute only; `S = spinesPerGroup ?? up`, `lps = floor(up/S)`, `L = leafsPerGroup ?? floor(floor(R/2)/lps)`; `groups = ceil(leafs/L)`, global ports per group `G = S·(R − L·lps)`, max groups `G+1`, pair links `floor(G/(groups−1))` (`HPC_DRAGONFLY_GROUP_LIMIT`, ADR-0032)
 - Default fixture (QM9700, 1:1, target 1024, quote 256): 32 target leafs, 16 spines; 8 leafs to order
 
 ## Key Conventions

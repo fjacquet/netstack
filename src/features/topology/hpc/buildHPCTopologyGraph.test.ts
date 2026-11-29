@@ -151,3 +151,28 @@ describe('buildHPCTopologyGraph rail-optimized', () => {
     ])
   })
 })
+
+describe('buildHPCTopologyGraph Dragonfly+', () => {
+  const graph = (nodes: number) =>
+    buildHPCTopologyGraph(
+      calculateHPCBOM({ ...DEFAULT_HPC_INPUT, targetNodes: nodes, quoteNodes: nodes, compute: { ...DEFAULT_HPC_INPUT.compute, dragonfly: {} } }),
+      'compute',
+    )
+  it('two rows of group nodes with global edges between spine groups', () => {
+    const { nodes, edges } = graph(4096)
+    const leafs = nodes.filter((n) => data(n).role === 'leaf')
+    const spines = nodes.filter((n) => data(n).role === 'spine')
+    expect(leafs.map((n) => [data(n).label, data(n).count])).toEqual([['Group 1', 32], ['Group 2', 32], ['Group 3', 32], ['Group 4', 32]])
+    expect(spines.map((n) => data(n).label)).toEqual(['Group 1', 'Group 2', 'Group 3', 'Group 4'])
+    const spineIds = new Set(spines.map((n) => n.id))
+    expect(edges.filter((e) => spineIds.has(e.source) && spineIds.has(e.target))).toHaveLength(6)
+    expect(edges.filter((e) => !spineIds.has(e.source) || !spineIds.has(e.target))).toHaveLength(4)
+  })
+  it('single group: no global edge', () => {
+    const { nodes, edges } = graph(512)
+    expect(nodes.filter((n) => data(n).role === 'spine')).toHaveLength(1)
+    expect(edges).toHaveLength(16)
+    const spineIds = new Set(nodes.filter((n) => data(n).role === 'spine').map((n) => n.id))
+    expect(edges.filter((e) => spineIds.has(e.source) && spineIds.has(e.target))).toHaveLength(0)
+  })
+})

@@ -1,5 +1,5 @@
 import { HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
-import { coreSwitch, podSpine, railCore, railLabel, railLeaf, suLabel } from '@/domain/engine/hpc/rail-groups'
+import { coreSwitch, dragonflyGroup, podSpine, railCore, railLabel, railLeaf, suLabel } from '@/domain/engine/hpc/rail-groups'
 import type { FabricBOM, HPCBOM } from '@/domain/schemas/hpc-bom'
 import type { RackDevice } from '../types'
 import { positionDeviceGroup } from './buildRackDevices'
@@ -100,9 +100,47 @@ function railSegments(fabric: FabricBOM, rail: NonNullable<FabricBOM['rail']>, p
   ].filter((s) => s.length > 0)
 }
 
+/**
+ * Dragonfly+ fabric: one device group per group holding its to-order leafs (`…-g{g}-l{n}`) then spines
+ * (`…-g{g}-s{n}`), numbered after the existing devices; then the remaining devices (UFM).
+ */
+function dragonflySegments(fabric: FabricBOM, df: NonNullable<FabricBOM['dragonfly']>, plane?: number): RawDevice[][] {
+  const share = (n: number) => (plane ? n / fabric.planes : n)
+  const idPrefix = plane ? `hpc-${fabric.fabric}-p${plane}` : `hpc-${fabric.fabric}`
+  const labelPrefix = plane ? `${fabric.fabric} plane ${plane}` : fabric.fabric
+  const at = (tier: 'leafs' | 'spines', per: number) =>
+    Array.from({ length: share(fabric.toOrder[tier]) }, (_, i) => dragonflyGroup(share(fabric.existing[tier]) + i, per))
+  const device = (role: 'leaf' | 'spine', letter: 'l' | 's', s: { group: number; slot: number }): RawDevice => {
+    const model = role === 'leaf' ? fabric.leafModel : fabric.spineModel
+    return {
+      id: `${idPrefix}-g${s.group}-${letter}${s.slot}`,
+      model,
+      role,
+      label: `${labelPrefix} Group ${s.group} ${letter.toUpperCase()}${s.slot}`,
+      uHeight: HPC_SWITCH_CATALOG[model].uHeight,
+      usedPorts: 0,
+      totalPorts: 0,
+    }
+  }
+  const leafs = at('leafs', df.leafsPerGroup)
+  const spines = at('spines', df.spinesPerGroup)
+  const groups = [...new Set([...leafs, ...spines].map((s) => s.group))]
+  return [
+    ...groups.map((g) => [
+      ...leafs.filter((s) => s.group === g).map((s) => device('leaf', 'l', s)),
+      ...spines.filter((s) => s.group === g).map((s) => device('spine', 's', s)),
+    ]),
+    fabricDevices(fabric, plane, false, false),
+  ].filter((s) => s.length > 0)
+}
+
 /** Racks are packed per segment: a fat-tree fabric is one segment. */
 const fabricSegments = (fabric: FabricBOM, plane?: number): RawDevice[][] =>
-  fabric.rail ? railSegments(fabric, fabric.rail, plane) : [fabricDevices(fabric, plane)]
+  fabric.rail
+    ? railSegments(fabric, fabric.rail, plane)
+    : fabric.dragonfly
+      ? dragonflySegments(fabric, fabric.dragonfly, plane)
+      : [fabricDevices(fabric, plane)]
 
 /** Greedy pack in order; a device never spans two racks. */
 function packRacks(devices: RawDevice[], rackUnits: number): RawDevice[][] {
@@ -126,13 +164,13 @@ const fabricGroups = (fabric: FabricBOM): RawDevice[][] =>
 /**
  * Build HPC fabric network racks: to-order leafs, aggregations, spines and UFM (1U),
  * compute fabric first then storage, packed into as many racks as needed.
- * Compute and storage share racks only when every fabric has one plane and no rail;
+ * Compute and storage share racks only when every fabric has one plane and no rail or Dragonfly+;
  * otherwise each fabric is packed separately and each plane or SU group starts a new rack.
  * Returns [] when nothing is to be ordered.
  */
 export function buildHPCNetworkRackDevices(bom: HPCBOM, rackUnits: number): RackDevice[][] {
   const fabrics = [bom.compute, bom.storage].filter((f): f is FabricBOM => f !== null)
-  const groups = fabrics.every((f) => f.planes === 1 && !f.rail)
+  const groups = fabrics.every((f) => f.planes === 1 && !f.rail && !f.dragonfly)
     ? [fabrics.flatMap((f) => fabricDevices(f))]
     : fabrics.flatMap(fabricGroups)
   return groups.flatMap((g) => packRacks(g, rackUnits))

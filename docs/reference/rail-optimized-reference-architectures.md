@@ -244,3 +244,17 @@ Cable counts not published for GB200 (NF); DER below.
 - Leaf/spine port splits, per-spine link multiplicity, spine->core mapping: not published for GB200 (derived only).
 - B200 has no published core table; H100 table is the only 64 SU source (only 8 rails, 1 SLG-less layout).
 - Spine uplinks 24 of 64 leaves 16 ports/spine free (48 used): derived, may differ in practice.
+
+## 10. Dragonfly+ (research 2026-11-29)
+
+Legend: ✅ confirmed by a primary source, ⚠️ single or secondary source.
+
+| System | Figure | Status | Source |
+|---|---|---|---|
+| CINECA Leonardo | 18 leafs + 18 spines per group, 22 global links per spine, 23 groups | ✅ | arXiv 2408.14090v2 |
+| JUPITER (Booster) | 25 + 2 groups, more than 11,000 global links | ✅ | fz-juelich.de |
+| JUPITER (Booster) | 15 leafs + 16 spines per group | ⚠️ | one paper |
+
+Leonardo check against the model: 18 + 18 per group with QM8700 gives 396 global ports per group (22 per spine x 18), 23 groups, 18 links per group pair, 4554 global links (ADR-0032).
+
+MLNXSM / OpenSM routing for Dragonfly+: the `dfp` and `dfp2` routing engines (InfiniBand only), which is why NetStack offers Dragonfly+ on InfiniBand compute fabrics only. ✅ NVIDIA MLNXSM release notes: v5.12 (SHIELD for `dfp2`), v5.14 (persistent AR groups for `dfp`), v5.15 — https://docs.nvidia.com/networking/display/mlnxsmrnv5150/changes+and+new+features

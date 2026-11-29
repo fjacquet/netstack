@@ -16,10 +16,17 @@ const railNote = (f: FabricBOM): string =>
       (railCore(f) ? `, ${f.rail.pods} pods, ${f.rail.spinesPerPod} core groups` : '')
     : ''
 
+const dragonflyNote = (f: FabricBOM): string =>
+  f.dragonfly
+    ? `; Dragonfly+, ${f.dragonfly.leafsPerGroup} leafs × ${f.dragonfly.spinesPerGroup} spines per group, ` +
+      `${f.dragonfly.groups} groups, ${f.dragonfly.linksPerGroupPair} links per group pair`
+    : ''
+
 const notesFor = (key: keyof Omit<FabricCounts, 'cabling'>, f: FabricBOM): string =>
   `existing: ${f.existing[key]} / target: ${f.target[key]}` +
   (f.planes > 1 ? `; ${f.planes} planes × ${f.target[key] / f.planes} per plane` : '') +
-  railNote(f)
+  railNote(f) +
+  dragonflyNote(f)
 
 /** Switch and UFM rows: quantities are to order; existing/target go in the notes. */
 function equipmentRows(f: FabricBOM): CsvRow[] {

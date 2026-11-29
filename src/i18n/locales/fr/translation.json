@@ -378,6 +378,9 @@
     "architecture": "Architecture",
     "archFatTree": "Fat-tree",
     "archRail": "Optimisée rails",
+    "archDragonfly": "Dragonfly+",
+    "leafsPerGroup": "Leafs par groupe",
+    "spinesPerGroup": "Spines par groupe",
     "railPreset": "Architecture de référence",
     "railPresetCustom": "Personnalisée",
     "suNodes": "Nœuds par SU",
@@ -423,7 +426,8 @@
       "tier": {
         "node-leaf": "Nœud vers leaf",
         "leaf-upper": "Leaf vers niveau supérieur",
-        "aggregation-spine": "Agrégation vers spine"
+        "aggregation-spine": "Agrégation vers spine",
+        "global": "Global (groupe à groupe)"
       },
       "medium": {
         "dac": "Cuivre passif (DAC)",
@@ -437,14 +441,16 @@
         "HPC_SPEED_UNSUPPORTED": "Vitesse de lien non prise en charge",
         "HPC_FABRIC_CAPACITY_EXCEEDED": "Capacité du fabric dépassée",
         "HPC_PLANE_SPLIT_UNEVEN": "Répartition inégale des plans",
-        "HPC_RAIL_POD_LIMIT": "Limite de pods rail dépassée"
+        "HPC_RAIL_POD_LIMIT": "Limite de pods rail dépassée",
+        "HPC_DRAGONFLY_GROUP_LIMIT": "Limite de groupes Dragonfly+ dépassée"
       },
       "advisoryTitle": {
         "HPC_RECABLING_REQUIRED": "Recâblage nécessaire",
         "HPC_REACH_EXCEEDED": "Portée du câble dépassée",
         "HPC_UNVERIFIED_CATALOG": "Entrée de catalogue non vérifiée",
         "HPC_SPINE_ROUNDING": "Nombre de spines arrondi",
-        "HPC_RAIL_PARTIAL_SU": "Unité d'extension partielle"
+        "HPC_RAIL_PARTIAL_SU": "Unité d'extension partielle",
+        "HPC_DRAGONFLY_SINGLE_GROUP": "Groupe Dragonfly+ unique"
       },
       "violationNodeCount": "Les nœuds déployés ({{deployedNodes}}) plus les nœuds à chiffrer ({{quoteNodes}}) dépassent la cible de {{targetNodes}}.",
       "violationTechMismatch": "{{fabric}} : {{modelId}} ne correspond pas à la technologie {{tech}}.",
@@ -452,8 +458,10 @@
       "violationCapacity": "{{fabric}} : {{endpoints}} terminaisons dépassent le maximum de {{maxEndpoints}} pour ce modèle de switch.",
       "violationPlaneSplit": "{{fabric}} : {{linksPerNode}} liens par nœud ne peuvent pas être répartis uniformément sur {{planes}} plans.",
       "violationRailPodLimit": "{{fabric}} : {{pods}} pods rail par plan dépassent les {{maxPods}} ports du core.",
+      "violationDragonflyGroupLimit": "{{fabric}} : {{groups}} groupes Dragonfly+ dépassent les {{maxGroups}} que les liens globaux peuvent relier.",
       "advisoryRecabling": "{{fabric}} : cette phase installe {{spinesThisPhase}} spines sur {{targetSpines}} ; les uplinks des leafs devront être recâblés à l'ajout des spines restants.",
       "advisoryRailPartialSU": "{{fabric}} : {{nodes}} nœuds remplissent une SU partielle de {{suNodes}} ; les leafs rail sont achetés pour la SU complète ({{freeSlots}} emplacements libres).",
+      "advisoryDragonflySingleGroup": "{{fabric}} : la cible Dragonfly+ tient dans un seul groupe ; ses ports globaux restent inutilisés. Un fat-tree coûte moins cher.",
       "advisoryReach": "{{fabric}}, {{tier}} ({{medium}}) : la distance de {{distanceM}} m dépasse la portée de {{maxReachM}} m.",
       "advisoryUnverified": "{{modelId}} provient d'une entrée de catalogue non vérifiée ; vérifiez sa fiche technique avant de commander.",
       "advisorySpineRounding": "{{fabric}} : {{requiredSpines}} spines nécessaires, arrondis à {{roundedSpines}} pour répartir uniformément les {{uplinksPerLeaf}} uplinks de chaque leaf.",
@@ -462,6 +470,7 @@
       "planesBadge": "{{planes}} plans",
       "railBadge": "Optimisé rails · {{sus}} SU · {{rails}} rails",
       "railCoreBadge": "{{pods}} pods · {{groups}} groupes de cœur",
+      "dragonflyBadge": "Dragonfly+ · {{groups}} groupes · {{leafs}} leafs × {{spines}} spines · {{pair}} liens par paire de groupes · global {{ratio}}:1",
       "roleRailSpine": "Spine",
       "roleRailCore": "Cœur",
       "tierRailCore": { "leaf-upper": "Leaf vers spine", "aggregation-spine": "Spine vers cœur" },

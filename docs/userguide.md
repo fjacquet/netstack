@@ -303,6 +303,18 @@ On the compute fabric, the **Architecture** select switches from Fat-tree to Rai
 - **Topology links**: when tiers are aggregated, the diagram links every leaf group to every pod. Leafs really connect only to the spines of their own pod; the BOM and cabling counts are exact.
 - **Q3400-RD** is unverified (named only in the GB300 reference architecture). The storage fabric is always a fat tree. See ADR-0030.
 
+### Dragonfly+ fabrics
+
+On an InfiniBand compute fabric, the **Architecture** select offers **Dragonfly+** for very large MPI clusters (several thousand nodes), where a 3-level fat-tree costs too much in switches and optics. Nodes connect to leafs, leafs to the spines of their own group (a complete bipartite graph inside the group), and the groups are joined pairwise by global spine-to-spine links. Rail-optimized and Dragonfly+ are mutually exclusive, and the storage fabric stays a fat tree.
+
+- **Default shape**: automatic. Each leaf sends one link to every spine of its group, a spine splits its ports between its group's leafs (half) and global links (the rest). QM9700 at 400G and 1:1 gives 32 leafs and 32 spines per group and 32 global ports per spine. Edit **Leafs per group** and **Spines per group** to change it (0 = automatic). Leafs per group is capped so each spine keeps a global port; spines per group is capped at the leaf uplinks.
+- **Global links and pair links**: the group count is limited to global ports per group + 1 (each group reaches every other group). Links per group pair = floor(global ports per group / (groups - 1)). The BOM badge shows groups, shape, links per pair and the global oversubscription (down ports of a group to its global ports; "—" when spines have no global port). Global links are always optical, whatever the switch-to-switch medium.
+- **Phases**: groups are built in order, and the group-pair link count is fixed on the target. Growing from 1 group to 4 therefore orders 0, then 2046 global cables, with no recabling and no `HPC_RECABLING_REQUIRED` advisory (pro-rata policy included).
+- **Single group**: when the target fits in one group, `HPC_DRAGONFLY_SINGLE_GROUP` suggests a fat tree, which needs no global tier.
+- **Limit**: more groups than the global ports allow raises `HPC_DRAGONFLY_GROUP_LIMIT`.
+- **InfiniBand only**: switching the technology to Ethernet drops the Dragonfly+ setting and the fabric becomes a fat tree.
+- **Example, Leonardo**: QM8700 at 200G, 2 endpoints per node, 4140 nodes, 18 leafs and 18 spines per group gives 23 groups, 414 leafs, 414 spines, 22 global ports per spine and 4554 global links, matching the published shape. A 398th group raises `HPC_DRAGONFLY_GROUP_LIMIT`. Mixed HDR100 and HDR speeds are not modelled. See ADR-0032.
+
 ### Catalog Notes
 
 - **Q3200-RA** is not offered: it is two independent 36-port switches in one chassis, not one 72-port fabric switch.
@@ -315,7 +327,7 @@ On the compute fabric, the **Architecture** select switches from Fat-tree to Rai
 
 - One link speed per fabric (100, 200, 400 or 800 Gb/s). Mixed-speed uplinks are a future extension (ADR-0028).
 - The 1.6T switches (Z9964F-ON, SN6600) are sized as 128 x 800G. No NIC runs a 1.6T link: ConnectX-9 is 800G per port.
-- The compute fabric is either fat-tree or rail-optimized; the storage fabric is fat-tree only. Fat-tree levels are chosen automatically (2, then 3 when the 2-level capacity is exceeded). Rail designs have 2 or 3 levels; when the pods per plane exceed the core radix, `HPC_RAIL_POD_LIMIT` fires. Dragonfly is not offered.
+- The compute fabric is fat-tree, rail-optimized or Dragonfly+; the storage fabric is fat-tree only. Fat-tree levels are chosen automatically (2, then 3 when the 2-level capacity is exceeded). Rail designs have 2 or 3 levels; when the pods per plane exceed the core radix, `HPC_RAIL_POD_LIMIT` fires. Dragonfly+ (InfiniBand compute only) has 2 levels plus global links; more groups than the global ports allow raises `HPC_DRAGONFLY_GROUP_LIMIT`.
 - On switches with twin-port cages the leaf split follows cages, so the achieved ratio can be slightly under the requested one: QM9700 at 4:1 gives 50 down and 14 up ports.
 - The frontend network is capped at 100G.
 - Power is not budgeted.
