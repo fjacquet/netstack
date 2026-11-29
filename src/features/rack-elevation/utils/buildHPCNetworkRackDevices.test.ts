@@ -71,4 +71,23 @@ describe('buildHPCNetworkRackDevices', () => {
       expect(new Set(slots).size).toBe(slots.length)
     })
   })
+
+  it('groups devices per plane with p{n} ids and starts a new rack per plane', () => {
+    const base = calculateHPCBOM(DEFAULT_HPC_INPUT)
+    const compute: FabricBOM = {
+      ...base.compute!,
+      planes: 2,
+      toOrder: { ...base.compute!.toOrder, leafs: 4, aggregations: 0, spines: 2, ufmAppliances: 0 },
+    }
+    const racks = buildHPCNetworkRackDevices({ ...base, compute, storage: null }, 42)
+    expect(racks).toHaveLength(2)
+    expect(racks[0].map((d) => d.id)).toEqual([
+      'hpc-compute-p1-leaf-1',
+      'hpc-compute-p1-leaf-2',
+      'hpc-compute-p1-spine-1',
+    ])
+    expect(racks[0][0].label).toBe('compute plane 1 Leaf 1')
+    expect(racks[1][0].id).toBe('hpc-compute-p2-leaf-1')
+    expect(racks[1]).toHaveLength(3)
+  })
 })

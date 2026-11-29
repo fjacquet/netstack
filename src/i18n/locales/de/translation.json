@@ -352,6 +352,7 @@
     "topology": {
       "compute": "Compute-Fabric",
       "storage": "Storage-Fabric",
+      "planeLabel": "Ebene 1 von {{planes}} (identisch ×{{planes}})",
       "status": {
         "existing": "Vorhanden",
         "this-phase": "Diese Phase",

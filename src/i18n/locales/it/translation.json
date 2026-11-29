@@ -352,6 +352,7 @@
     "topology": {
       "compute": "Fabric di calcolo",
       "storage": "Fabric di storage",
+      "planeLabel": "Piano 1 di {{planes}} (identici ×{{planes}})",
       "status": {
         "existing": "Esistente",
         "this-phase": "Questa fase",
