@@ -171,6 +171,6 @@ describe('buildHPCTopologyGraph Dragonfly+', () => {
   it('single group: no global edge', () => {
     const { nodes, edges } = graph(512)
     expect(nodes.filter((n) => data(n).role === 'spine')).toHaveLength(1)
-    expect(edges).toHaveLength(1)
+    expect(edges).toHaveLength(16)
   })
 })
