@@ -137,3 +137,19 @@ describe('diffFabricCounts', () => {
     });
   });
 });
+
+describe('calculateHPCBOM mixed ports-per-cage', () => {
+  const upperOptics = (leafModel: 'Z9432F-ON' | 'SN5600', spineModel: 'Z9432F-ON' | 'SN5600') =>
+    calculateHPCBOM(
+      withCompute(
+        { tech: 'ethernet', leafModel, spineModel, switchMedium: 'optics' },
+        { targetNodes: 128, quoteNodes: 128 },
+      ),
+    ).compute?.target.cabling.find((t) => t.tier === 'leaf-upper');
+  it('Z9432F leaf (1/cage) + SN5600 spine (2/cage): 128 + 64 transceivers', () => {
+    expect(upperOptics('Z9432F-ON', 'SN5600')).toMatchObject({ links: 128, switchTransceivers: 192 });
+  });
+  it('SN5600 leaf (2/cage) + Z9432F spine (1/cage): 64 + 128 transceivers', () => {
+    expect(upperOptics('SN5600', 'Z9432F-ON')).toMatchObject({ links: 128, switchTransceivers: 192 });
+  });
+});

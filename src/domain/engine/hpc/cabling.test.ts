@@ -20,7 +20,7 @@ describe('HPC cabling', () => {
     ).toBe(256);
   });
   it('reference fixture optics, leaf-spine: 32 leafs x 32 up to 16 spines', () => {
-    expect(switchTierCounts({ medium: 'optics', links: 1024, lower: 32, upper: 16, portsPerCage: 2 })).toEqual({
+    expect(switchTierCounts({ medium: 'optics', links: 1024, lower: 32, upper: 16, lowerPortsPerCage: 2, upperPortsPerCage: 2 })).toEqual({
       links: 1024,
       cables: 1024,
       switchTransceivers: 1024,
@@ -29,11 +29,11 @@ describe('HPC cabling', () => {
   });
   it('copper has no transceivers and one cable per lower cage', () => {
     expect(
-      switchTierCounts({ medium: 'active-copper', links: 1024, lower: 32, upper: 16, portsPerCage: 2 }),
+      switchTierCounts({ medium: 'active-copper', links: 1024, lower: 32, upper: 16, lowerPortsPerCage: 2, upperPortsPerCage: 2 }),
     ).toEqual({ links: 1024, cables: 512, switchTransceivers: 0, nicTransceivers: 0 });
   });
   it('AOC counts one cable per link, no transceivers', () => {
-    expect(switchTierCounts({ medium: 'aoc', links: 1024, lower: 32, upper: 16, portsPerCage: 2 })).toEqual({
+    expect(switchTierCounts({ medium: 'aoc', links: 1024, lower: 32, upper: 16, lowerPortsPerCage: 2, upperPortsPerCage: 2 })).toEqual({
       links: 1024,
       cables: 1024,
       switchTransceivers: 0,
@@ -43,5 +43,24 @@ describe('HPC cabling', () => {
   it('reach: 1 m passive DAC on XDR is exceeded, 3 m active copper is fine', () => {
     expect(reachExceeded('dac', 200, 1)).toBe(0.7);
     expect(reachExceeded('active-copper', 200, 3)).toBeNull();
+  });
+  it('mixed ports-per-cage: each side counts its own cages (400G optics, 1024 links)', () => {
+    // Z9432F leaf (1/cage) -> SN5600 spine (2/cage): 1024 + 512 transceivers
+    expect(
+      switchTierCounts({ medium: 'optics', links: 1024, lower: 32, upper: 16, lowerPortsPerCage: 1, upperPortsPerCage: 2 })
+        .switchTransceivers,
+    ).toBe(1536);
+    // SN5600 leaf (2/cage) -> Z9432F spine (1/cage): 512 + 1024 transceivers
+    expect(
+      switchTierCounts({ medium: 'optics', links: 1024, lower: 32, upper: 16, lowerPortsPerCage: 2, upperPortsPerCage: 1 })
+        .switchTransceivers,
+    ).toBe(1536);
+  });
+  it('mixed ports-per-cage copper: one fan-out cable per twin cage, fewer cages win', () => {
+    const mk = (lowerPortsPerCage: number, upperPortsPerCage: number) =>
+      switchTierCounts({ medium: 'dac', links: 1024, lower: 32, upper: 16, lowerPortsPerCage, upperPortsPerCage }).cables;
+    expect(mk(2, 1)).toBe(512);
+    expect(mk(1, 2)).toBe(512);
+    expect(mk(1, 1)).toBe(1024);
   });
 });

@@ -50,7 +50,8 @@ function tierCounts(
   const rule = MEDIUM_RULES[medium];
   return {
     links,
-    cables: rule.cablePerCage ? lowerCages : links,
+    // shortcut: assumes every twin cage is cabled to its own counterpart; a fan-out cable joins a twin cage to two single cages
+    cables: rule.cablePerCage ? Math.min(lowerCages, upperCages || lowerCages) : links,
     switchTransceivers: rule.transceivers ? lowerCages + upperCages : 0,
     nicTransceivers: rule.transceivers ? nicCages : 0,
   };
@@ -71,13 +72,14 @@ export function switchTierCounts(a: {
   links: number;
   lower: number;
   upper: number;
-  portsPerCage: number;
+  lowerPortsPerCage: number;
+  upperPortsPerCage: number;
 }): TierCounts {
   return tierCounts(
     a.medium,
     a.links,
-    cagesUsed(a.links, a.lower, a.portsPerCage),
-    cagesUsed(a.links, a.upper, a.portsPerCage),
+    cagesUsed(a.links, a.lower, a.lowerPortsPerCage),
+    cagesUsed(a.links, a.upper, a.upperPortsPerCage),
     0,
   );
 }

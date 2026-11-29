@@ -92,7 +92,8 @@ function aggSpineTier(c: FabricCtx, sw: { aggregations: number; spines: number }
       links: sw.aggregations * aggUp,
       lower: sw.aggregations,
       upper: sw.spines,
-      portsPerCage: c.spine.portsPerCage[c.speed] ?? 1,
+      lowerPortsPerCage: c.spine.portsPerCage[c.speed] ?? 1,
+      upperPortsPerCage: c.spine.portsPerCage[c.speed] ?? 1,
     }),
   }];
 }
@@ -120,7 +121,9 @@ function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregatio
       links: sw.leafs * c.target.up,
       lower: sw.leafs,
       upper: three ? sw.aggregations : sw.spines,
-      portsPerCage: leafPpc,
+      lowerPortsPerCage: leafPpc,
+      // The upper tier is the aggregation in 3-level designs, which uses the spine model.
+      upperPortsPerCage: spinePpc,
     }),
   };
   return [nodeLeaf, leafUpper, ...aggSpineTier(c, sw)];

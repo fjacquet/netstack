@@ -29,3 +29,7 @@ Worked examples (QM9700, radix 64):
 - Spine counts can exceed the plain ceiling when the uplink count has few divisors (prime `up`); the BOM shows an advisory.
 - The 3-level construction is an idealised folded Clos; real deployments may differ (rail-optimised, dragonfly), which stays out of scope.
 - Pure arithmetic with no catalog dependency, testable in isolation (ADR-0016).
+
+## Amendment: ports-per-cage per side
+
+Switch transceivers are counted per side: each end of a switch tier uses its own model's ports-per-cage (leaf-upper: leaf model below, spine model above; aggregation-spine: spine model on both ends). Copper cables at a switch tier number `min(lowerCages, upperCages)`: a fan-out cable joins one twin cage to two single cages, and twin-to-twin pairs one cable per cage. This assumes links pair up cage to cage; when a leaf-spine pair has a single link, one twin cable cannot land both links on one spine, so the count is a lower bound.
