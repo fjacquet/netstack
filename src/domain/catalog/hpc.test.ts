@@ -11,6 +11,7 @@ import {
   speedsFor,
   switchModelsFor,
 } from './hpc';
+import { calculateHPCBOM } from '../engine/hpc-sizing';
 import { LANE_SPEEDS, LINK_SPEEDS } from './hpc-types';
 
 describe('switchModelsFor', () => {
@@ -119,11 +120,18 @@ describe('normalizeFabric', () => {
     expect(eth.leafModel).toBe('SN5600');
     expect(HPC_SWITCH_CATALOG[eth.spineModel].tech).toBe('ethernet');
   });
-  it('replaces a NIC that does not support the tech', () => {
-    const next = normalizeFabric({ ...ib, tech: 'ethernet', nicModel: 'P1400GD' });
-    expect(next.nicModel).toBe('P1400GD');
+  it('replaces a NIC that does not support the tech, keeps one that does', () => {
     const back = normalizeFabric({ ...ib, nicModel: 'P1400GD' });
-    expect(nicModelsFor('infiniband')).toContain(back.nicModel);
+    expect(back.nicModel).toBe('CX7-OSFP');
+    expect(normalizeFabric({ ...ib, tech: 'ethernet', nicModel: 'P1400GD' }).nicModel).toBe('P1400GD');
+  });
+  it('leaves the speed unchanged when NIC, leaf and spine share none', () => {
+    const f = { ...ib, nicModel: 'CX8-C8180' as const, leafModel: 'SB7800' as const, spineModel: 'SB7800' as const, linkSpeedGbps: 800 as const };
+    expect(speedsFor(f)).toEqual([]);
+    expect(normalizeFabric(f).linkSpeedGbps).toBe(800);
+    expect(calculateHPCBOM({ ...DEFAULT_HPC_INPUT, compute: f }).violations).toContainEqual(
+      expect.objectContaining({ code: 'HPC_SPEED_UNSUPPORTED', modelId: 'SB7800' }),
+    );
   });
   it('picks the fastest common speed when the current one is unsupported', () => {
     const f = normalizeFabric({ ...ib, tech: 'ethernet', nicModel: 'CX9-C9180', leafModel: 'SN5600', spineModel: 'SN5600', linkSpeedGbps: 100 });

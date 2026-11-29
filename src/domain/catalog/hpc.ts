@@ -87,11 +87,14 @@ const Z9864 =
 export const HPC_SWITCH_CATALOG: Readonly<Record<HPCSwitchModelId, HPCSwitchSpec>> = {
   SB7800: {
     modelId: 'SB7800', vendor: 'nvidia', tech: 'infiniband', cages: 36,
-    portsPerCage: { 100: 1 }, laneGbps: 25, uHeight: 1, verified: true, sourceUrl: SB7800,
+    portsPerCage: { 100: 1 }, laneGbps: 25, uHeight: 1,
+    internalSmMaxNodes: 2000, // reference says "2k": rounded to 2000
+    verified: true, sourceUrl: SB7800,
   },
   QM8700: {
     modelId: 'QM8700', vendor: 'nvidia', tech: 'infiniband', cages: 40,
-    portsPerCage: { 200: 1, 100: 2 }, laneGbps: 50, uHeight: 1, verified: true, sourceUrl: QM87,
+    portsPerCage: { 200: 1, 100: 2 }, laneGbps: 50, uHeight: 1,
+    internalSmMaxNodes: 2048, verified: true, sourceUrl: QM87,
   },
   QM8790: {
     modelId: 'QM8790', vendor: 'nvidia', tech: 'infiniband', cages: 40,
@@ -229,7 +232,7 @@ export const HPC_NIC_CATALOG: Readonly<Record<HPCNicModelId, HPCNicSpec>> = {
     },
   }),
   'CX9-C9240': nic({
-    modelId: 'CX9-C9240', cages: 2, sourceUrl: 'https://networking-docs.nvidia.com/connectx9hw',
+    modelId: 'CX9-C9240', cages: 2, sourceUrl: CX9,
     modes: { infiniband: [m(400, 1)], ethernet: [m(400, 1), m(200, 1), m(100, 4)] },
   }),
   'BF3-B3140H': nic({
@@ -269,7 +272,7 @@ export const HPC_NIC_CATALOG: Readonly<Record<HPCNicModelId, HPCNicSpec>> = {
 /** Max cable reach in metres by lane speed and medium. */
 export const HPC_REACH_M: Record<LaneGbps, Record<CableMedium, number>> = {
   25: { dac: 5, 'active-copper': 5, aoc: 100, optics: 500 },
-  50: { dac: 3, 'active-copper': 5, aoc: 30, optics: 500 },
+  50: { dac: 2, 'active-copper': 5, aoc: 30, optics: 500 },
   100: { dac: 2, 'active-copper': 5, aoc: 30, optics: 500 },
   200: {
     dac: 0.7,

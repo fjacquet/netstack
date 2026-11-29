@@ -8,7 +8,7 @@ import { persist } from 'zustand/middleware'
 import { createLazyStorage } from './lazyStorage'
 import { HPCSizingInputSchema, type HPCSizingInput } from '@/domain/schemas/hpc-input'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
-import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG, normalizeFabric } from '@/domain/catalog/hpc'
+import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG, speedsFor } from '@/domain/catalog/hpc'
 import type { FabricInput } from '@/domain/schemas/hpc-input'
 
 interface HPCInputState {
@@ -18,16 +18,17 @@ interface HPCInputState {
 }
 
 /**
- * Merge a persisted fabric over its defaults. A v1 fabric has no linkSpeedGbps: it ran the NIC's
- * single mode, so start from the NIC's fastest mode and let normalizeFabric reconcile it with the switches.
- * Unknown model ids are left for the schema to reject.
+ * Merge a persisted fabric over its defaults. A v1 fabric has no linkSpeedGbps: it ran the NIC's single
+ * mode, so take the fastest NIC speed that leaf and spine also run, else the NIC's fastest. Models are never
+ * rewritten (a mismatch must still surface as an engine violation); unknown ids are left for the schema.
  */
 function mergeFabric(base: FabricInput, saved: Partial<FabricInput> | undefined): FabricInput {
   const merged = { ...base, ...saved }
-  const known = merged.nicModel in HPC_NIC_CATALOG && merged.leafModel in HPC_SWITCH_CATALOG && merged.spineModel in HPC_SWITCH_CATALOG
+  const known = Object.hasOwn(HPC_NIC_CATALOG, merged.nicModel) && Object.hasOwn(HPC_SWITCH_CATALOG, merged.leafModel) && Object.hasOwn(HPC_SWITCH_CATALOG, merged.spineModel)
   if (saved?.linkSpeedGbps !== undefined || !known) return merged
-  const legacy = HPC_NIC_CATALOG[merged.nicModel].modes[merged.tech]?.[0]?.speedGbps ?? base.linkSpeedGbps
-  return normalizeFabric({ ...merged, linkSpeedGbps: legacy })
+  const nicSpeeds = HPC_NIC_CATALOG[merged.nicModel].modes[merged.tech]?.map((m) => m.speedGbps) ?? []
+  const common = speedsFor({ ...merged, linkSpeedGbps: base.linkSpeedGbps })[0]
+  return { ...merged, linkSpeedGbps: common ?? nicSpeeds[0] ?? base.linkSpeedGbps }
 }
 
 /** Merge persisted `{ input }` state over DEFAULT_HPC_INPUT; non-null storage is merged over the compute defaults. */
@@ -59,7 +60,7 @@ export const useHPCInputStore = create<HPCInputState>()(
     {
       name: 'netstack-hpc-input',
       version: 2,
-      // v1 -> v2 adds linkSpeedGbps; mergeHPCInput fills it through normalizeFabric.
+      // v1 -> v2 adds linkSpeedGbps; mergeHPCInput derives it from the NIC and switches.
       migrate: (persisted) => ({ input: mergeHPCInput(persisted) }) as HPCInputState,
       storage: createLazyStorage<HPCInputState>(),
       // Rehydrate keeps the app usable: invalid persisted state falls back to defaults.

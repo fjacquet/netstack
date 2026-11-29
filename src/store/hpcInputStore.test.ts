@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { mergeHPCInput, parseHPCProfileInput, useHPCInputStore } from './hpcInputStore'
+import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
 import { useHPCResultStore } from './hpcResultStore'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
 import { HPCSizingInputSchema, type HPCSizingInput } from '@/domain/schemas/hpc-input'
@@ -76,15 +77,22 @@ describe('v1 -> v2 migration', () => {
     expect(useHPCInputStore.persist.getOptions().version).toBe(2)
   })
 
-  it('gives a v1 fabric the fastest speed of its NIC mode', () => {
+  it('gives a v1 fabric the fastest speed its NIC, leaf and spine all run', () => {
     expect(migrate(v1(legacyCompute)).input.compute.linkSpeedGbps).toBe(400)
     const cx8 = migrate(v1({ ...legacyCompute, nicModel: 'CX8-C8180', leafModel: 'Q3400-RA', spineModel: 'Q3400-RA' }))
     expect(cx8.input.compute.linkSpeedGbps).toBe(800)
+    expect(migrate(v1({ ...legacyCompute, nicModel: 'CX8-C8180' })).input.compute.linkSpeedGbps).toBe(400)
   })
 
-  it('normalizes a v1 speed the leaf cannot run', () => {
-    const m = migrate(v1({ ...legacyCompute, nicModel: 'CX8-C8180' }))
-    expect(m.input.compute.linkSpeedGbps).toBe(400)
+  it('keeps v1 models and surfaces a tech mismatch as a violation', () => {
+    const m = migrate(v1({ ...legacyCompute, tech: 'ethernet' })).input
+    expect(m.compute).toMatchObject({ tech: 'ethernet', leafModel: 'QM9700', nicModel: 'CX7-OSFP' })
+    expect(calculateHPCBOM(m).violations.map((v) => v.code)).toContain('HPC_SWITCH_TECH_MISMATCH')
+  })
+
+  it('falls back to the NIC fastest mode when no speed is common', () => {
+    const m = migrate(v1({ ...legacyCompute, nicModel: 'CX8-C8180', leafModel: 'SB7800', spineModel: 'SB7800' })).input
+    expect(m.compute.linkSpeedGbps).toBe(800)
   })
 
   it('migrates the storage fabric too and parses profiles the same way', () => {
@@ -92,5 +100,6 @@ describe('v1 -> v2 migration', () => {
     const parsed = parseHPCProfileInput({ ...DEFAULT_HPC_INPUT, compute: legacyCompute, storage: { ...s, nicModel: 'CX8-C8180', leafModel: 'Q3400-RA', spineModel: 'Q3400-RA' } })
     expect(parsed?.compute.linkSpeedGbps).toBe(400)
     expect(parsed?.storage?.linkSpeedGbps).toBe(800)
+    expect(parsed?.storage?.leafModel).toBe('Q3400-RA')
   })
 })

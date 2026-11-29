@@ -126,6 +126,17 @@ describe('calculateHPCBOM link speed range', () => {
   it('sizes an 800G fabric with ConnectX-8 InfiniBand against Q3400-RA', () => {
     const b = calculateHPCBOM(withCompute({ nicModel: 'CX8-C8180', leafModel: 'Q3400-RA', spineModel: 'Q3400-RA', linkSpeedGbps: 800 }));
     expect(b.compute?.speedGbps).toBe(800);
+    // 144 ports: 72 down + 72 up per leaf; 15 leafs x 72 uplinks / 144 = 7.5 -> 8 spines
+    expect(b.compute?.target).toMatchObject({ leafs: 15, spines: 8 });
+    // 144 ports: 72 down + 72 up per leaf; 15 leafs x 72 uplinks / 144 = 7.5 -> 8 spines
+    expect(b.compute?.target).toMatchObject({ leafs: 15, spines: 8 });
+  });
+  it('QM8700 fabrics under 2048 endpoints use the internal SM, above they need UFM', () => {
+    const qm = { nicModel: 'CX6-VPI-200' as const, leafModel: 'QM8700' as const, spineModel: 'QM8700' as const, linkSpeedGbps: 200 as const };
+    const small = calculateHPCBOM(withCompute(qm, { targetNodes: 1024, quoteNodes: 1024 }));
+    expect(small.compute?.toOrder.ufmAppliances).toBe(0);
+    const big = calculateHPCBOM(withCompute(qm, { targetNodes: 2049, quoteNodes: 2049 }));
+    expect(big.compute?.toOrder.ufmAppliances).toBe(2);
   });
   it('flags an unverified NIC', () => {
     const b = eth({ nicModel: 'CX6DX-100', leafModel: 'SN4600C', spineModel: 'SN4600C', linkSpeedGbps: 100 });
