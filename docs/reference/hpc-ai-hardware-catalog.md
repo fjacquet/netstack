@@ -45,7 +45,7 @@ Notes:
 | SN4700 | Spectrum-3 | 32×400G QSFP-DD (1–400GbE per port); Dell: 200G=64, 100G=128 via breakout | 1U | 12.8 Tb/s | 630 W (passive, ATIS) | 1+1 | — | ✅ |
 | SN5400 | Spectrum-4 | 64×400G QSFP56-DD + 2 SFP28; Dell: 200G=128, 100G=256 via breakout | 2U | 25.6 Tb/s | 670 W (passive, ATIS) | 1+1 | — | ✅ |
 | SN5600 / SN5610 (extra speeds) | Spectrum-4 | Dell: 800G=64 OSFP112, 400G=128, 200G=256, 100G=256 via breakout | 2U | 51.2 Tb/s | see above | — | — | ✅ (Dell quick reference) |
-| **SN6600** | Spectrum-6, air | 64 OSFP (IHS) cages; 128×800G, 256×400G, 512×200G, 512+2×100G (NVIDIA); Dell also lists **64×1.6TbE (OSFP224)** | 3U (5.25 in) | 102.4 Tb/s | 3.94 kW (FRO optics), 3.2 kW (TRO) | 4 AC (200–240 VAC) | air, port-side intake | ✅ (1.6T port count from Dell guide; NVIDIA docs list up to 800GbE) |
+| **SN6600** | Spectrum-6, air | 64 OSFP (IHS) cages; 128×800G, 256×400G, 512×200G, 512+2×100G (NVIDIA); Dell also lists **64×1.6TbE (OSFP224)** | 3U (5.25 in) | 102.4 Tb/s | 3.94 kW (FRO optics), 3.2 kW (TRO); Dell guide lists 1,800 W normal | 4 AC (200–240 VAC) | air, port-side intake | ✅ (1.6T port count from Dell guide; NVIDIA docs list up to 800GbE) |
 | SN6600-LD | Spectrum-6, liquid | 64 OSFP RHS cages, same port counts | 2U (3.43 in) | 102.4 Tb/s | 3.3 kW (FRO), 2.79 kW (TRO) | 48 VDC busbar | liquid | ✅ not in catalog (liquid) |
 | SN6810-LD | Spectrum-6, CPO | 128 MMC-16 ports: 128×800G, 256×400G, 512×200G, 512+2×100G | 2U (87 mm) | 102.4 Tb/s | 1.96 kW typ, 2.2 kW max | 48 VDC busbar | liquid | ✅ not in catalog (CPO, liquid) |
 | SN6800-LD | Spectrum-6 ×4, CPO | 512 MMC-16: 2048×200G, 2048+8×100G (NVIDIA); NVIDIA blog says 512×800G | 5U (220 mm) | 409.6 Tb/s | 8.3 kW typ, 10.5 kW max | 48 VDC busbar | liquid | ✅ not in catalog (4-ASIC chassis, CPO, liquid; port count sources differ) |
@@ -63,7 +63,7 @@ Notes:
 | Z9964FL-ON | Tomahawk 6 | same port counts, DLC 85% | 2U (ORv3) | ❌ | 4,207 W | GA 2H26 | ✅ not in catalog (liquid, busbar) |
 
 Notes:
-- Z9432F-ON is in the NetStack catalog with `verified: false`: it has no spec sheet here (only the SONiC platform matrix lists it), so it is not ✅. The app raises the `HPC_UNVERIFIED_CATALOG` advisory when it is selected.
+- Z9432F-ON is ✅ from Dell's quick reference (it was ⚠️ before). SW support varies by OS (Dell guide: port counts are hardware-supportable modes).
 - Z9864F-ON: Dell's spec sheet says OSFP112. The SONiC 4.4 matrix says QSFP112-DD. Use the spec sheet.
 - Z9864F-ON claim: up to 8K GPUs in a 2-tier 400G fabric. This matches k=128 at 400G: 128²/2 = 8,192.
 - Z9964F-ON: the figures come from Dell's Networking Quick Reference Guide (June 2026). No stand-alone Z9964F-ON spec sheet was reachable (Dell PDFs return 403 to scripted fetches). Typical power is unpublished.
@@ -82,7 +82,7 @@ Notes:
 | ConnectX-8 C8220 | 2× QSFP112 | NDR200 (2 ports) or 1×NDR400 across both cages | 2×200GbE (default) or 1×400GbE across both cages | PCIe 5.0 x16 | ✅ (user manual) |
 | ConnectX-8 C8180 (extra modes) | 1× OSFP | 1×800 XDR, 1 or 2×400 (NDR / XDR Lite) | 2×400GbE, 4×200GbE, 8×100GbE (no 800GbE mode) | PCIe 6.0 x16 | ✅ |
 | ConnectX-9 C9180 | 1× OSFP224 | 1×800 XDR, 2×400 (NDR / XDR Lite), 1×400 | **1×800GbE** (default), 2×400, 4×200, 8×100 | PCIe 6.0 x16 | ✅ (datasheet, port-config page) |
-| ConnectX-9 C9240 | 2× QSFP112 | 400G default | 2×400GbE | PCIe 6.0 x16 | ✅ |
+| ConnectX-9 C9240 | 2× QSFP112 | 1 or 2×NDR / XDR Lite 400 | 2×400GbE (default), 2×200GbE, 8×100GbE (4 per module), 1×200GbE | PCIe 6.0 x16 | ✅ (port configurations page) |
 | ConnectX-9 C9220 | 2× QSFP112 | 400G | 400G | PCIe 5.0 x16 | ⚠️ speed list not published per port |
 | ConnectX-9 C9210 | 2× QSFP112 | 200G | 200G | PCIe 4.0 x16 | ⚠️ |
 | ConnectX-6 VPI MCX653105A-HDAT | 1× QSFP56 | HDR 200, HDR100 | 200GbE, 100GbE | PCIe 3.0/4.0 x16 | ✅ |
@@ -149,7 +149,7 @@ Decision (coordinator, 2026-11-29): one link speed per fabric. 1.6T switches are
 | Z9864F-ON | dell | ethernet | 64 OSFP112 | 800:1, 400:2, 200:4 (100 blank: Dell lists 320 total) | 100 | 2 | true | https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell-powerswitch-z9864f-on-spec-sheet.pdf ; breakouts: Dell guide |
 | Z9964F-ON | dell | ethernet | 64 OSFP224 | 800:2, 400:4, 200:8, 100:8 | 200 | 3 | true | Dell guide |
 
-Dell guide = Dell Networking Quick Reference Guide, June 2026, v2.1 (Dell-authored; fetched from the CDW mirror): https://webobjects2.cdw.com/is/content/CDW/cdw/on-domain-ca/brand/dell-technologies/july-2026/aug-2026-dell-networking-spec-sheet.pdf (Dell-hosted copy: https://delltechnologies.com/asset/en-au/products/networking/selling-competitive/dell-networking-quick-reference-guide.pdf, not reachable by script). Lane speed for the 25G/50G/100G/200G column is the native electrical lane of the cage (QSFP28 4x25, QSFP56 4x50, QSFP-DD 8x50, OSFP112 8x100, OSFP224 8x200); the vendor docs name the cage, the lane count is standard (std).
+Dell guide = Dell Networking Quick Reference Guide, June 2026, v2.1 (Dell-authored; fetched from the CDW mirror): https://webobjects2.cdw.com/is/content/CDW/cdw/on-domain-ca/brand/dell-technologies/july-2026/aug-2026-dell-networking-spec-sheet.pdf (Dell-hosted copy: https://delltechnologies.com/asset/en-au/products/networking/selling-competitive/dell-networking-quick-reference-guide.pdf, not reachable in this session; Dell PDFs need a browser User-Agent). Lane speed for the 25G/50G/100G/200G column is the native electrical lane of the cage (QSFP28 4x25, QSFP56 4x50, QSFP-DD 8x50, OSFP112 8x100, OSFP224 8x200); the vendor docs name the cage, the lane count is standard (std).
 
 Excluded from the machine table (documented above, not catalog candidates):
 - Liquid-cooled or CPO or 48 VDC busbar: SN6600-LD, SN6810-LD (MMC-16 co-packaged optics, no pluggable transceivers), SN6800-LD (4-ASIC chassis), Z9964FL-ON, Q3450-LD.
@@ -166,13 +166,13 @@ Excluded from the machine table (documented above, not catalog candidates):
 | ConnectX-6 VPI MCX653106A-HDAT | nvidia | 2 QSFP56 | IB 200:1, 100:1; ETH 200:1, 100:1 | PCIe 3.0/4.0 x16 | true | same |
 | ConnectX-6 Dx MCX623106AN-CDAT | nvidia | 2 QSFP56 | ETH 100:1 | PCIe 3.0/4.0 x16 | false | https://pnypartners.com/wp-content/uploads/NVIDIA-Networking-DPU-and-ConnectX-6-SmartNIC-Linecard.pdf |
 | ConnectX-7 MCX75310AAS-NEAT | nvidia | 1 OSFP | IB 400:1, 200:1; ETH 400:1, 200:1 | PCIe 5.0 x16 | true | https://networking-docs.nvidia.com/connectx7hw/Introduction |
-| ConnectX-7 MCX715105AS-WEAT | nvidia | 1 QSFP112 | IB 400:1, 200:1; ETH 400:1 | PCIe 5.0 x16 | true | same |
+| ConnectX-7 MCX715105AS-WEAT | nvidia | 1 QSFP112 | IB 400:1; ETH 400:1 | PCIe 5.0 x16 | true | same |
 | ConnectX-7 MCX755106AS-HEAT | nvidia | 2 QSFP112 | IB 200:1; ETH 200:1 | PCIe 5.0 x16 | true | same |
 | ConnectX-8 C8180 | nvidia | 1 OSFP | IB 800:1, 400:2; ETH 400:2, 200:4, 100:8 | PCIe 6.0 x16 | true | https://docs.nvidia.com/networking/display/nvidia-connectx-8-supernic-user-manual.pdf |
 | ConnectX-8 C8240 | nvidia | 2 QSFP112 | IB 400:1; ETH 400:1, 100:4 | PCIe 6.0 x16 | true | same |
 | ConnectX-8 C8220 | nvidia | 2 QSFP112 | IB 200:1; ETH 200:1 | PCIe 5.0 x16 | true | same |
 | ConnectX-9 C9180 | nvidia | 1 OSFP224 | IB 800:1, 400:2; ETH 800:1, 400:2, 200:4, 100:8 | PCIe 6.0 x16 | true | https://networking-docs.nvidia.com/connectx9hw ; https://networking-docs.nvidia.com/connectx9hw/Port+Configurations |
-| ConnectX-9 C9240 | nvidia | 2 QSFP112 | ETH 400:1 (IB 400:1) | PCIe 6.0 x16 | false | https://networking-docs.nvidia.com/connectx9hw (default speed only) |
+| ConnectX-9 C9240 | nvidia | 2 QSFP112 | IB 400:1; ETH 400:1, 200:1, 100:4 | PCIe 6.0 x16 | true | https://networking-docs.nvidia.com/connectx9hw/Port+Configurations |
 | BlueField-3 B3140H | nvidia | 1 QSFP112 | IB 400:1, 200:1, 100:1; ETH 400:1, 200:1, 100:1 | PCIe 5.0 x16 | true | https://networking-docs.nvidia.com/bf3dpu/specifications |
 | BlueField-3 B3220 | nvidia | 2 QSFP112 | IB 200:1, 100:1; ETH 200:1, 100:1 | PCIe 5.0 x16 | true | same |
 | BlueField-3 B3240 | nvidia | 2 QSFP112 | IB 400:1, 200:1, 100:1; ETH 400:1, 200:1, 100:1 | PCIe 5.0 x16 | true | same |
@@ -185,7 +185,7 @@ Excluded from the machine table (documented above, not catalog candidates):
 NIC notes:
 - ConnectX-7 per-OPN speeds: NVIDIA's page gives speeds by card category (see section 4), not by OPN. The three rows above match the existing ✅ rows by category; the Ethernet-only dual QSFP112 OPNs (MCX713106) are excluded because per-OPN speeds are not published.
 - A 400G mode that spans both cages of a dual-cage card (C8220, P2200G) is not a per-cage mode and is omitted.
-- C9240/C9220/C9210: only default speeds are published (⚠️); C9220/C9210 not added. C9240 is flagged `verified:false`.
+- C9240: from NVIDIA's port configurations page (Ethernet 2×400, 2×200, 1×200, 8×100 with 4 per module; IB 1 or 2×400). C9220/C9210 are listed as TBD there, so they are not added.
 - Excluded: Broadcom P1100G (no document found), N1400GD (OCP variant, brief not read), ConnectX-7 4x SFP56 cards (25/50G, out of scope).
 
 ## 6. Sources

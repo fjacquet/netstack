@@ -19,4 +19,4 @@ v7.0 modelled 400G and 800G links with NVIDIA NICs only (ADR-0023). Presales als
 - The catalog implementer transcribes the machine summary in `hpc-ai-hardware-catalog.md` section 5b.
 - NIC modes are per technology and per cage, so the same NIC can offer different speeds in InfiniBand and Ethernet.
 - A future mixed-speed milestone must revisit rule 1 and the lane-speed rule.
-- Dell PDFs refuse scripted fetches; refreshing them needs a manual download.
+- Dell PDFs return 403 to default scripted fetches but can be fetched with a browser User-Agent; prefer the Dell-hosted URL when reachable.

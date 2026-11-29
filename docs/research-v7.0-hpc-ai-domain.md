@@ -242,8 +242,8 @@ Findings:
 Open questions:
 - Mixed-speed uplinks (for example 400G to servers, 800G leaf-spine) are future work; v7.1 keeps one link speed per fabric.
 - Native-lane reach is conservative for 100G breakouts of 200G-lane cages.
-- Z9964F-ON typical power and a stand-alone spec sheet are unpublished; Dell PDFs return 403 to scripts, so Dell-hosted copies of the quick reference and Z9264F sheet were not reachable.
-- ConnectX-9 C9220/C9210 per-port speed lists; ConnectX-7 per-OPN speeds.
+- Z9964F-ON typical power and a stand-alone spec sheet are unpublished; Dell PDFs return 403 to default scripted fetches (a browser User-Agent works for some); the Dell-hosted quick reference could not be fetched in time, so the CDW mirror is cited.
+- ConnectX-9 C9220/C9210 are TBD on NVIDIA's port configurations page; ConnectX-7 per-OPN speeds.
 - SN6800 port count: NVIDIA docs say 2048x200G, an NVIDIA blog says 512x800G.
 - QM8700/QM8790 EoL status is from a search summary, not read in the manual.
 
