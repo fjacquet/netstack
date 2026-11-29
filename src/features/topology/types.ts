@@ -12,6 +12,8 @@ export type SwitchNodeData = {
   status?: SwitchStatus
   /** HPC aggregate node: number of switches it stands for */
   count?: number
+  /** HPC rail-optimized: overrides the model-based title, e.g. `SU 1 · R1` */
+  label?: string
 }
 
 export type RackNodeData = {

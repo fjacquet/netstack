@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
+import { applyRailPreset } from '@/domain/catalog/hpc-rail-presets'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
 import type { SwitchNodeData } from '../types'
 import { buildHPCTopologyGraph, switchStatus } from './buildHPCTopologyGraph'
@@ -81,5 +82,32 @@ describe('buildHPCTopologyGraph', () => {
     const pairs = new Set(g.edges.map((e) => `${roleOf(e.source)}>${roleOf(e.target)}`))
     expect(pairs).toEqual(new Set(['leaf>aggregation', 'aggregation>spine']))
     expect(new Set(g.nodes.map((n) => data(n).role))).toEqual(new Set(['leaf', 'aggregation', 'spine']))
+  })
+})
+
+describe('buildHPCTopologyGraph rail-optimized', () => {
+  const rail = (nodes: number) =>
+    buildHPCTopologyGraph(
+      calculateHPCBOM({
+        ...DEFAULT_HPC_INPUT,
+        targetNodes: nodes,
+        quoteNodes: nodes,
+        compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-h100'),
+      }),
+      'compute',
+    ).nodes.filter((n) => data(n).role === 'leaf')
+
+  it('labels each leaf by SU and rail when 16 leafs or fewer', () => {
+    const leafs = rail(64)
+    expect(leafs).toHaveLength(16)
+    expect(data(leafs[0]).label).toBe('SU 1 · R1')
+    expect(data(leafs[15]).label).toBe('SU 2 · R8')
+  })
+
+  it('aggregates per SU group above 16 leafs', () => {
+    const leafs = rail(128)
+    expect(leafs.map((n) => [data(n).label, data(n).count])).toEqual([
+      ['SU 1', 8], ['SU 2', 8], ['SU 3', 8], ['SU 4', 8],
+    ])
   })
 })

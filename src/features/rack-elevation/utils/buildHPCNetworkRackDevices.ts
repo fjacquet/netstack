@@ -1,4 +1,5 @@
 import { HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
+import { railLabel, railLeaf, suLabel } from '@/domain/engine/hpc/rail-groups'
 import type { FabricBOM, HPCBOM } from '@/domain/schemas/hpc-bom'
 import type { RackDevice } from '../types'
 import { positionDeviceGroup } from './buildRackDevices'
@@ -13,9 +14,9 @@ const repeat = (count: number, make: (n: number) => RawDevice): RawDevice[] =>
  * One fabric's devices in order: leafs, aggregations, spines, UFM. Aggregations use the spine model.
  * With `plane` set, counts are one plane's share (totals divide evenly) and ids/labels carry the plane.
  */
-function fabricDevices(fabric: FabricBOM, plane?: number): RawDevice[] {
+function fabricDevices(fabric: FabricBOM, plane?: number, includeLeafs = true): RawDevice[] {
   const share = (n: number) => (plane ? n / fabric.planes : n)
-  const leafs = share(fabric.toOrder.leafs)
+  const leafs = includeLeafs ? share(fabric.toOrder.leafs) : 0
   const aggregations = share(fabric.toOrder.aggregations)
   const spines = share(fabric.toOrder.spines)
   const ufmAppliances = share(fabric.toOrder.ufmAppliances)
@@ -47,6 +48,38 @@ function fabricDevices(fabric: FabricBOM, plane?: number): RawDevice[] {
   ]
 }
 
+/**
+ * Rail fabric: one device group per SU group of to-order leafs (ids `…-su{g}-r{r}`),
+ * then the remaining devices; each group starts a new rack. Groups number after the existing leafs.
+ */
+function railSegments(fabric: FabricBOM, rail: NonNullable<FabricBOM['rail']>, plane?: number): RawDevice[][] {
+  const share = (n: number) => (plane ? n / fabric.planes : n)
+  const first = share(fabric.existing.leafs)
+  const idPrefix = plane ? `hpc-${fabric.fabric}-p${plane}` : `hpc-${fabric.fabric}`
+  const labelPrefix = plane ? `${fabric.fabric} plane ${plane}` : fabric.fabric
+  const leafs = Array.from({ length: share(fabric.toOrder.leafs) }, (_, i) => railLeaf(rail, first + i))
+  const part = (l: ReturnType<typeof railLeaf>) => (rail.leafsPerRailPerGroup > 1 ? `-${l.part}` : '')
+  const groups = [...new Set(leafs.map((l) => l.group))]
+  return [
+    ...groups.map((g) =>
+      leafs.filter((l) => l.group === g).map((l) => ({
+        id: `${idPrefix}-su${g}-r${l.rail}${part(l)}`,
+        model: fabric.leafModel,
+        role: 'leaf' as const,
+        label: `${labelPrefix} ${suLabel(rail, g)} ${railLabel(rail, l)}`,
+        uHeight: HPC_SWITCH_CATALOG[fabric.leafModel].uHeight,
+        usedPorts: 0,
+        totalPorts: 0,
+      })),
+    ),
+    fabricDevices(fabric, plane, false),
+  ].filter((s) => s.length > 0)
+}
+
+/** Racks are packed per segment: a fat-tree fabric is one segment. */
+const fabricSegments = (fabric: FabricBOM, plane?: number): RawDevice[][] =>
+  fabric.rail ? railSegments(fabric, fabric.rail, plane) : [fabricDevices(fabric, plane)]
+
 /** Greedy pack in order; a device never spans two racks. */
 function packRacks(devices: RawDevice[], rackUnits: number): RawDevice[][] {
   return devices.reduce<{ racks: RawDevice[][]; used: number }>(
@@ -63,8 +96,8 @@ function packRacks(devices: RawDevice[], rackUnits: number): RawDevice[][] {
 /** One device group per plane, so no rack mixes planes; a single-plane fabric is one group. */
 const fabricGroups = (fabric: FabricBOM): RawDevice[][] =>
   fabric.planes === 1
-    ? [fabricDevices(fabric)]
-    : Array.from({ length: fabric.planes }, (_, i) => fabricDevices(fabric, i + 1))
+    ? fabricSegments(fabric)
+    : Array.from({ length: fabric.planes }, (_, i) => fabricSegments(fabric, i + 1)).flat()
 
 /**
  * Build HPC fabric network racks: to-order leafs, aggregations, spines and UFM (1U),
@@ -75,7 +108,7 @@ const fabricGroups = (fabric: FabricBOM): RawDevice[][] =>
  */
 export function buildHPCNetworkRackDevices(bom: HPCBOM, rackUnits: number): RackDevice[][] {
   const fabrics = [bom.compute, bom.storage].filter((f): f is FabricBOM => f !== null)
-  const groups = fabrics.every((f) => f.planes === 1)
+  const groups = fabrics.every((f) => f.planes === 1 && !f.rail)
     ? [fabrics.flatMap((f) => fabricDevices(f))]
     : fabrics.flatMap(fabricGroups)
   return groups.flatMap((g) => packRacks(g, rackUnits))

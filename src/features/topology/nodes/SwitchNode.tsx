@@ -70,6 +70,9 @@ export function SwitchNode({ data }: NodeProps<SwitchNodeType>) {
         <span className="text-[12px] font-semibold leading-tight text-foreground capitalize text-center">
           {data.role}
         </span>
+        {data.label && (
+          <span className="text-[12px] leading-tight text-foreground text-center">{data.label}</span>
+        )}
         {data.status && (
           <span className="text-[12px] leading-tight text-muted-foreground text-center">
             {t(`hpc.topology.status.${data.status}`)}
