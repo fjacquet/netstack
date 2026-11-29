@@ -131,11 +131,11 @@ leafs     = ceil(endpoints / down)
 1. The storage fabric is an optional second instance of the same engine (`storageNicsPerNode > 0`).
 2. Leafs and spines sit in dedicated network racks (not ToR), since HPC leafs serve groups of nodes across racks.
 3. The cable medium is chosen per tier by the user. Distance-driven automatic choice (v6.0 cable length engine) is left for later.
-4. Two UFM appliances above the internal SM limit (2,000 nodes, official for QM97xx).
+4. Two UFM appliances above the internal SM limit (2,000 endpoints, official for QM97xx). UFM appliances are counted without cabling, and fabric switch and UFM management ports are not on the OOB switch. UFM is not drawn in the topology.
 5. Minimum 2 spines, as for Ethernet (ADR-0011).
 6. Power budget is out of scope for this milestone.
 7. One speed per fabric: leaf downlinks and uplinks run at the NIC speed (e.g. ConnectX-8 in Ethernet means 400G logical ports everywhere). Mixed-speed fabrics come later.
-8. Frontend and OOB are sized for the nodes in this quote only (the new racks). Earlier phases already own their frontend and OOB.
+8. Frontend and OOB are sized for the nodes in this quote only (the new racks). Earlier phases already own their frontend and OOB. The frontend uses the Ethernet engine, so a quote above 16 racks raises its `SPINE_CAPACITY_EXCEEDED` violation (a frontend limit, not an HPC error), and its `DAC_DISTANCE_ADVISORY` shows on the default input.
 
 ## 7. Left to the builder
 

@@ -100,7 +100,7 @@ Full details: `.planning/milestones/v6.0-ROADMAP.md`
 <details>
 <summary>v7.0 HPC Cluster (Phases 29-41) — IN PROGRESS</summary>
 
-Plan: `docs/superpowers/specs/2026-11-28-hpc-cluster-mode-design.md` (ADR-0023 to ADR-0027). Phases 29-40 are complete on branch `feat/hpc-cluster-mode`.
+Plan: `docs/superpowers/specs/2026-11-28-hpc-cluster-mode-design.md` (ADR-0023 to ADR-0027). Phases 29-41 are complete on branch `feat/hpc-cluster-mode`.
 
 - [x] Phase 29: Task 1 — HPC catalog and types
 - [x] Phase 30: Task 2 — Fat-tree design functions
@@ -114,7 +114,7 @@ Plan: `docs/superpowers/specs/2026-11-28-hpc-cluster-mode-design.md` (ADR-0023 t
 - [x] Phase 38: Task 10 — Topology diagram
 - [x] Phase 39: Task 11 — Rack elevation
 - [x] Phase 40: Task 12 — CSV and PDF export
-- [ ] Phase 41: Task 13 — Documentation
+- [x] Phase 41: Task 13 — Documentation
 
 </details>
 
@@ -150,3 +150,16 @@ Plan: `docs/superpowers/specs/2026-11-28-hpc-cluster-mode-design.md` (ADR-0023 t
 | 26. Cable Length Engine | v6.0 | 2/2 | Complete | 2026-03-19 |
 | 27. UI & i18n | v6.0 | 1/1 | Complete | 2026-03-19 |
 | 28. Export | v6.0 | 1/1 | Complete | 2026-03-19 |
+| 29. HPC Catalog & Types | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 30. Fat-Tree Design Functions | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 31. Phase Counts & Cabling | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 32. HPC Input & BOM Schemas | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 33. HPC Sizing Engine | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 34. Phased BOM, UFM & Advisories | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 35. HPC Stores | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 36. Mode Selector & Input Form | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 37. BOM Panel & i18n | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 38. Topology Diagram | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 39. Rack Elevation | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 40. CSV & PDF Export | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 41. Documentation | v7.0 | 1/1 | Complete | 2026-11-28 |

@@ -219,7 +219,7 @@ Switch to **HPC Cluster** mode to size the high-speed fabrics of an HPC or AI cl
 - **2 levels** (leaf + spine) while the endpoint count fits `spine radix x down ports` (2,048 on QM9700). One more endpoint (2,049) gives **3 levels** (leaf + aggregation + spine), up to 65,536 on QM9700. Above that, a capacity alert is raised.
 - Every leaf has the same number of links to every spine. The spine count is therefore the smallest divisor of the uplinks per leaf that terminates all uplinks, with a minimum of 2 spines applied before the rounding. When rounding inflates the count, an advisory shows the required and the rounded counts.
 - A separate Ethernet **frontend and OOB** network (Dell leaf/spine, as in Ethernet mode) is sized for the nodes you quote in this phase.
-- Reference fixture (defaults: QM9700, 400G, 1:1, target 1,024 nodes, quote 256): 32 target leafs and 16 spines; this phase orders 8 leafs, 16 spines and 256 node-to-leaf cables. With 3,000 target nodes the fabric has 3 levels: 94 leafs, 96 aggregations and 64 spines, and 2 UFM appliances (above the 2,000-node internal subnet manager limit of QM9700).
+- Reference fixture (defaults: QM9700, 400G, 1:1, target 1,024 nodes, quote 256): 32 target leafs and 16 spines; this phase orders 8 leafs, 16 spines and 256 node-to-leaf cables. With 3,000 target nodes the fabric has 3 levels: 94 leafs, 96 aggregations and 64 spines, and 2 UFM appliances (above the 2,000-endpoint internal subnet manager limit of QM9700).
 
 ### Input Parameters
 
@@ -292,6 +292,12 @@ Advisories (amber) do not block the BOM:
 - Power is not budgeted.
 - The 3-level topology drawing is a schematic full mesh without pod or plane structure.
 - The PDF body is in English; only the alerts are translated.
+- UFM appliances are counted without their cabling: no cables, optics or leaf ports are added for them. Fabric switch and UFM management ports are not on the OOB switch, which is sized for node OOB ports only.
+- The internal subnet manager limit compares **endpoints** (nodes x NICs per node x links per NIC) with the switch limit, not nodes. 1,200 nodes with 2 NICs each (2,400 endpoints) therefore get 2 UFM appliances.
+- The frontend and OOB network uses the Ethernet engine on this phase's racks. A single quote above 16 racks (512 nodes at 32 per rack, including the default 1,024-node cluster if quoted at once) raises the Ethernet `SPINE_CAPACITY_EXCEEDED` violation. This is a limit of the frontend engine, not an HPC fabric error. The default `DAC_DISTANCE_ADVISORY` also comes from the frontend engine.
+- UFM appliances are listed in the BOM, CSV and rack elevation but not drawn in the topology diagram.
+- Copper cables at the switch tiers assume cage-to-cage pairing: one cable per twin cage, or `min(lower cages, upper cages)` when the two switch models differ. With a single link per leaf-spine pair the count is a lower bound.
+- Some reach values (DAC at 50G and 100G lanes, active copper at 50G, AOC and optics at 200G lanes) are unverified in the reference and raise `HPC_UNVERIFIED_CATALOG` with a `reach:` id.
 
 For the hardware values and sizing rules, see [HPC/AI hardware catalog](reference/hpc-ai-hardware-catalog.md), [connectors, optics and cables](reference/connectors-optics-cables.md) and ADR-0023 to ADR-0027 in `docs/adr/`.
 
