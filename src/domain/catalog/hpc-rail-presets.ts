@@ -5,7 +5,7 @@
  */
 import type { FabricInput } from '../schemas/hpc-input';
 
-export const RAIL_PRESET_IDS = ['dgx-h100', 'dgx-gb300', 'nvl72-gb300-spx'] as const;
+export const RAIL_PRESET_IDS = ['dgx-h100', 'dgx-gb200', 'dgx-gb300', 'nvl72-gb300-spx'] as const;
 export type RailPresetId = (typeof RAIL_PRESET_IDS)[number];
 
 type RailPresetFields = Pick<
@@ -26,6 +26,16 @@ export const RAIL_PRESETS: Readonly<
       tech: 'infiniband', nicModel: 'CX7-OSFP', nicsPerNode: 8, linkSpeedGbps: 400,
       leafModel: 'QM9700', spineModel: 'QM9700', planes: 1, blockingRatio: 1,
       nodeLeafMedium: 'optics', rail: { suNodes: 32 },
+    },
+  },
+  'dgx-gb200': {
+    label: 'DGX GB200 SuperPOD',
+    sourceUrl: `${NVIDIA_RA}/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/network-fabrics.html`,
+    fields: {
+      tech: 'infiniband', nicModel: 'CX7-OSFP', nicsPerNode: 4, linkSpeedGbps: 400,
+      leafModel: 'QM9700', spineModel: 'QM9700', planes: 1, blockingRatio: 1,
+      // The model's SU is one rack; the RA's SU of 8 racks is one pod per rail.
+      nodeLeafMedium: 'optics', rail: { suNodes: 18, susPerRailLeaf: 1, podLeafs: 8 },
     },
   },
   'dgx-gb300': {

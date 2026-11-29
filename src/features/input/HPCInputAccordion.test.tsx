@@ -189,6 +189,20 @@ describe('HPCInputAccordion', () => {
       expect(HPCSizingInputSchema.safeParse(useHPCInputStore.getState().input).success).toBe(true)
     })
 
+    it('the GB200 preset sets Leafs per pod; 0 drops it, caps at spine radix / 2 and shows Custom', () => {
+      render(<HPCInputAccordion />)
+      pick('hpc-c-arch', 'Rail-optimized')
+      pick('hpc-c-preset', 'DGX GB200 SuperPOD')
+      expect(compute().rail).toEqual({ suNodes: 18, susPerRailLeaf: 1, podLeafs: 8 })
+      expect((screen.getByLabelText('Leafs per pod') as HTMLInputElement).value).toBe('8')
+      fireEvent.change(screen.getByLabelText('Leafs per pod'), { target: { value: '99' } })
+      expect(compute().rail?.podLeafs).toBe(32) // QM9700 at 400G: 64 ports, floor(64 / 2)
+      fireEvent.change(screen.getByLabelText('Leafs per pod'), { target: { value: '0' } })
+      expect(compute().rail).toEqual({ suNodes: 18, susPerRailLeaf: 1 })
+      expect(HPCSizingInputSchema.safeParse(useHPCInputStore.getState().input).success).toBe(true)
+      expect(document.getElementById('hpc-c-preset')!.textContent).toBe('Custom')
+    })
+
     it('choosing Fat-tree removes rail', () => {
       render(<HPCInputAccordion />)
       pick('hpc-c-arch', 'Rail-optimized')

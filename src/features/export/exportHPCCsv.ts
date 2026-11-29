@@ -1,4 +1,5 @@
 import type { FabricBOM, FabricCounts, HPCBOM } from '@/domain/schemas/hpc-bom'
+import { railCore } from '@/domain/engine/hpc/rail-groups'
 import { buildCsvRows, wrapCsvValue } from './exportCsv'
 import type { CsvRow } from './types'
 
@@ -10,7 +11,10 @@ const FABRIC_LABEL = { compute: 'Compute fabric', storage: 'Storage fabric' } as
 export const hasHPCExportContent = (bom: HPCBOM): boolean => !!(bom.compute || bom.storage || bom.frontendBom)
 
 const railNote = (f: FabricBOM): string =>
-  f.rail ? `; rail-optimized, ${f.rail.targetSUs} SU of ${f.rail.suNodes} nodes, ${f.rail.railsPerPlane} rails per plane` : ''
+  f.rail
+    ? `; rail-optimized, ${f.rail.targetSUs} SU of ${f.rail.suNodes} nodes, ${f.rail.railsPerPlane} rails per plane` +
+      (railCore(f) ? `, ${f.rail.pods} pods, ${f.rail.spinesPerPod} core groups` : '')
+    : ''
 
 const notesFor = (key: keyof Omit<FabricCounts, 'cabling'>, f: FabricBOM): string =>
   `existing: ${f.existing[key]} / target: ${f.target[key]}` +
@@ -24,10 +28,11 @@ function equipmentRows(f: FabricBOM): CsvRow[] {
     category: 'Switch', modelOrType: model, role, quantity: f.toOrder[key], unit: 'each',
     connectivity: conn, notes: notesFor(key, f),
   })
+  const [upperRole, topRole] = railCore(f) ? ['Spine', 'Core'] : ['Aggregation', 'Spine']
   return [
     switchRow('leafs', 'Leaf', f.leafModel),
-    ...(f.levels === 3 ? [switchRow('aggregations', 'Aggregation', f.spineModel)] : []),
-    switchRow('spines', 'Spine', f.spineModel),
+    ...(f.levels === 3 ? [switchRow('aggregations', upperRole, f.spineModel)] : []),
+    switchRow('spines', topRole, f.spineModel),
     ...(f.toOrder.ufmAppliances > 0 || f.target.ufmAppliances > 0
       ? [{
           category: 'Appliance' as const, modelOrType: 'UFM', role: 'Subnet manager',

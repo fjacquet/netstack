@@ -312,7 +312,13 @@ describe('calculateHPCBOM rail-optimized', () => {
 
   it.each([[32, 8, 4], [64, 16, 8], [96, 24, 16], [128, 32, 16]])('DGX H100 %i nodes: %i leafs, %i spines (RA table)', check('dgx-h100'));
   it.each([[288, 16, 8], [576, 32, 18], [1152, 64, 36], [2304, 128, 72]])('DGX GB300 %i trays: %i leafs, %i spines (RA table)', check('dgx-gb300'));
-  it.each([[36, 8, 4], [72, 16, 8], [144, 32, 16]])('NVL72 GB300 %i trays: %i leafs, %i spines (RA: 12 at 144, documented gap)', check('nvl72-gb300-spx'));
+  it.each([[36, 8, 4], [72, 16, 6], [144, 32, 12]])('NVL72 GB300 %i trays: %i leafs, %i spines (RA 4/8/12: 4 SU is the documented gap, 8 SU matches)', check('nvl72-gb300-spx'));
+  it('DGX H100 128 nodes at 2:1 uses 32 down and 16 up per leaf', () => {
+    const i = railIn('dgx-h100', 128);
+    const c = calculateHPCBOM({ ...i, compute: { ...i.compute, blockingRatio: 2 } }).compute;
+    expect(c?.target).toMatchObject({ leafs: 32, spines: 8 });
+    expect(c).toMatchObject({ down: 32, up: 16, oversubscriptionRatio: 2 });
+  });
 
   it('buys the full SU for a partial one and advises', () => {
     const b = size('dgx-h100', 40);
@@ -337,11 +343,59 @@ describe('calculateHPCBOM rail-optimized', () => {
     expect(pro?.existing.spines).toBe(4);
     expect(pro?.toOrder.spines).toBe(4);
   });
-  it('raises the leaf limit above the spine ports', () => {
-    const b = size('dgx-h100', 2080);
-    expect(b.compute).toBeNull();
-    expect(b.violations).toContainEqual({ code: 'HPC_RAIL_LEAF_LIMIT', fabric: 'compute', leafs: 520, maxLeafs: 64 });
+  it.each([[512, 128, 128, 64], [1024, 256, 256, 128], [2048, 512, 512, 256]])(
+    'DGX H100 %i nodes: 3 levels %i/%i/%i (RA Table 3)',
+    (nodes, leafs, aggregations, spines) => {
+      const c = size('dgx-h100', nodes).compute;
+      expect(c?.levels).toBe(3);
+      expect(c?.target).toMatchObject({ leafs, aggregations, spines });
+    },
+  );
+  it.each([[288, 64, 48, 18, 3], [576, 128, 96, 36, 6], [1152, 256, 192, 72, 12], [2304, 512, 384, 144, 24]])(
+    'DGX GB200 %i trays: %i/%i/%i (RA)',
+    (nodes, leafs, aggregations, spines, corePerGroup) => {
+      const c = size('dgx-gb200', nodes).compute;
+      expect(c?.target).toMatchObject({ leafs, aggregations, spines });
+      expect(c?.rail).toMatchObject({ spinesPerPod: 6, corePerGroup, podLeafs: 8 });
+    },
+  );
+  it('H100 rail, 8 NICs over 2 planes, 1024 nodes: 2 x per-plane 128 leafs / 128 aggregations / 64 core', () => {
+    const i = railIn('dgx-h100', 1024);
+    const c = calculateHPCBOM({ ...i, compute: { ...i.compute, planes: 2 } }).compute;
+    expect(c?.levels).toBe(3);
+    expect(c?.target).toMatchObject({ leafs: 256, aggregations: 256, spines: 128 });
   });
+  it('DGX H100 stays 2 levels at 256 nodes and goes 3 levels at 288', () => {
+    expect(size('dgx-h100', 256).compute).toMatchObject({ levels: 2, target: { leafs: 64, spines: 32 } });
+    expect(size('dgx-h100', 288).compute?.levels).toBe(3);
+  });
+  it('GB200 216 trays (12 racks): 48 leafs, 8 pods, 48 aggregations, 18 spines', () => {
+    const c = size('dgx-gb200', 216).compute;
+    expect(c?.target).toMatchObject({ leafs: 48, aggregations: 48, spines: 18 });
+    expect(c?.rail?.pods).toBe(8);
+  });
+  it('H100 phased 512 + 512 -> 2048: day-one buys the core first, pro-rata grows it', () => {
+    const o = { deployedNodes: 512, quoteNodes: 512 };
+    const day = size('dgx-h100', 2048, o).compute;
+    expect(day?.toOrder).toMatchObject({ leafs: 128, aggregations: 128, spines: 0 });
+    const pro = size('dgx-h100', 2048, { ...o, spinePolicy: 'pro-rata' });
+    expect(pro.compute?.existing.spines).toBe(64);
+    expect(pro.compute?.toOrder.spines).toBe(64);
+    expect(pro.advisories.map((a) => a.code)).toContain('HPC_RECABLING_REQUIRED');
+  });
+  it('GB200 288 trays cabling: aggregation-spine 48 x 24, leaf-upper 64 x 18', () => {
+    const t = size('dgx-gb200', 288).compute?.target.cabling;
+    expect(t?.find((x) => x.tier === 'aggregation-spine')?.links).toBe(1152);
+    expect(t?.find((x) => x.tier === 'leaf-upper')?.links).toBe(1152);
+  });
+  it.each([['dgx-h100', 8224, 65, 64], ['dgx-gb200', 2320, 68, 64]] as const)(
+    'raises the pod limit: %s %i nodes gives %i pods',
+    (id, nodes, pods, maxPods) => {
+      const b = size(id, nodes);
+      expect(b.compute).toBeNull();
+      expect(b.violations).toContainEqual({ code: 'HPC_RAIL_POD_LIMIT', fabric: 'compute', pods, maxPods });
+    },
+  );
   it('NVL72 with one plane has 8 rails', () => {
     const i = railIn('nvl72-gb300-spx', 36);
     const b = calculateHPCBOM({ ...i, compute: { ...i.compute, planes: 1 } }).compute;

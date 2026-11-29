@@ -172,7 +172,7 @@ Rule results against the RAs (leafs/spines):
 | DGX H100/B200 | 1 / 2 / 3 / 4 | 8/4, 16/8, 24/16, 32/16 | same | match |
 | DGX GB300 | 2 / 4 / 8 / 16 | 16/8, 32/18, 64/36, 128/72 | same | match |
 | NVL72 GB300 | 2 / 4 / 8 | leafs 8, 16, 32 | same | match |
-| NVL72 GB300 | 2 / 4 / 8 | spines 4, 8, 16 | 4, 8, 12 | gap at 8 SU: rule gives 16, RA 12 (the RA runs 6 uplinks per leaf, not every port up) |
+| NVL72 GB300 | 2 / 4 / 8 | spines 4, 6, 12 | 4, 8, 12 | rule gives 4/6/12 (uplinks follow the 36 used downlinks, ADR-0030 amendment 2026-11-29); gap only at 4 SU (RA 8) |
 
 ## 8. Open gaps and conflicts
 
@@ -181,3 +181,66 @@ Rule results against the RAs (leafs/spines):
 - Planes: DGX = single plane; Enterprise RA = dual (HGX also allows single).
 - Conflicts: (1) 32 vs 31 nodes per SU in DGX H100/B200 (UFM takes one slot in SU1); (2) SN5600 "128x400G" vs "64-port" in the HGX ERA; (3) GB200 page says 8 DGX GB200 systems for SU but means 8 racks; (4) NADDOD 8 leaf/4 spine per B300 SU vs NVIDIA only giving 8 SU totals (64 leaf/36 spine).
 - Not extracted: DGX B200 NIC count, HGX H100/H200/B200 Enterprise RA tables, GB200 Ethernet Table 4, Dell XE9780 tables.
+
+## 9. Three-tier (core) designs — GB200 and H100 beyond 4 SU (research 2026-11-29)
+
+
+Legend: OK official / SEC secondary / NF not found / DER derived arithmetic (mine).
+
+### 1. DGX GB200 SuperPOD compute IB fabric
+Primary: https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/network-fabrics.html
+
+| Item | Value | Status |
+|---|---|---|
+| SU | 8 DGX GB200 racks (NVL72) = 576 GPUs; Fig 9 "Compute fabric for full 576 GPUs" | OK (network-fabrics) |
+| Max SUs | "up to and including 16 SUs" (9216 GPUs) | OK |
+| Design name | "spine-leaf-group (SLG) based scalable design" | OK |
+| SLG per SU | 4, "to match the number of IB rails (= GPUs per compute tray)" -> 4 rails, 1 SLG per rail | OK |
+| SLG content | 8 leafs ("one for each compute rack") + 6 spines | OK |
+| Leaf per SU / spine per SU | 32 / 24 (= 4 SLG x 8, 4 SLG x 6) | OK (Table 3), DER consistent |
+| Core | "each SU attached to 6 core groups" (fixed 6 groups at all sizes) | OK |
+| Switch model (leaf/spine/core) | QM9700 NDR | PARTIAL: components page (…gb200/latest/dgx-superpod-components.html) Table 1 says "NVIDIA Quantum QM9700"; the text echoes H100 RA wording, so treat as probable, verify in the GB200 PDF. Not stated on network-fabrics page. SEC: SemiAnalysis https://newsletter.semianalysis.com/p/gb200-hardware-architecture-and-component (QM9700, 4 rails, 18 downlinks) |
+| Link speed | NDR 400G | same caveat as above |
+| NICs per tray | 4 x ConnectX-7 (NDR400), 2 x BlueField-3 (2x200G, storage/in-band) | same caveat; 4 NICs = 4 rails OK-consistent with SLG text |
+| Leaf ports down/up | not published | NF. DER: 18 trays per rack -> 18 down; 64-18=46 ports; non-blocking => 18 up |
+| Uplinks leaf->each spine | not published | NF. DER: 18 up / 6 spines = 3 per spine |
+| Spine ports down/up | not published | NF. DER: 8 leafs x 3 = 24 down, 24 up (48 of 64 ports used) |
+| Spine->core wiring | not published ("page doesn't describe") | NF. DER: spine k (1..6) of every SLG -> core group k; 24 uplinks each |
+| Core per group | 3/6/12/24 for 2/4/8/16 SU; total 18/36/72/144 | OK confirmed (Table 3) |
+
+Table 3 (OK): SU 2/4/8/16 -> GPUs 1152/2304/4608/9216; leaf total 64/128/256/512; spine total 48/96/192/384; core/group 3/6/12/24; core total 18/36/72/144; 6 groups.
+Cable counts not published for GB200 (NF); DER below.
+
+### 2. H100 / B200 beyond 4 SU
+- H100 RA PDF (OK): https://docs.nvidia.com/dgx-superpod-reference-architecture-dgx-h100.pdf (RA-11333-001 V11, Table 3, p.9): "up to and beyond 64 SU with 2000+ nodes".
+
+| SU | Nodes | GPUs | Leaf | Spine | Core | Node-Leaf | Leaf-Spine | Spine-Core cables |
+|---|---|---|---|---|---|---|---|---|
+| 4 | 128 | 1024 | 32 | 16 | -- | 1024 | 1024 | 1024 |
+| 8 | 256 | 2048 | 64 | 32 | -- | 2048 | 2048 | 2048 |
+| 16 | 512 | 4096 | 128 | 128 | 64 | 4096 | 4096 | 4096 |
+| 32 | 1024 | 8192 | 256 | 256 | 128 | 8192 | 8192 | 8192 |
+| 64 | 2048 | 16384 | 512 | 512 | 256 | 16384 | 16384 | 16384 |
+
+  Note: the PDF says "Contact NVIDIA for 4 SU or more". Leaf = 8/SU, 8 rails. Leaf-spine cables = spine-core cables = node-leaf cables (1:1 each tier).
+- B200 RA (OK): https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/network-fabrics.html covers only 1-4 SU (leaf 8/16/24/32, spine 4/8/16/16), NO core, no 64 SU text. B200 core variant: NF.
+- Other pages: B300 / B300-XDR RAs exist (docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-b300/...) - not read.
+- NVL72 AI Factory RA (enterprise RA, SN5600 400G Ethernet super-spine/spine/leaf; not the SuperPOD IB design): https://docs.nvidia.com/enterprise-reference-architectures/nvl72-ai-factory/latest/network-logical-architecture.html - only seen in search snippet, tables not read.
+- Dell: no Dell InfiniBand 3-tier GB200 design found (NF). Only Dell storage RD (Ethernet SN5600/5610): https://www.dell.com/en-us/infohub/articles/high-performance-storage-reference-design-for-nvidia-cloud-partner-with-gb200-and-gb300-nvl72-systems
+- SEC claim, unverified: 9216-GPU cluster = 144+512+384 = 1040 QM9700 (aicplight blog; arithmetic matches NVIDIA Table 3 sums, DER).
+
+### 3. General rule (radix R = 64 for QM9700), checked against tables
+1. Leaf: down = endpoints per rack-rail (GB200: 18; H100: 32 nodes per rail), up = down (1:1).
+2. Spine: half down, half up. Spine down ports = leaf uplinks of the SLG; GB200 24 down/24 up (not full R/2=32; H100 32/32).
+3. Core: all ports down. Core per pod-count = (total spine uplinks) / R, i.e. core = ceil(spines x spineUp / R).
+   - GB200: spines x 24 / 64 = 1.5 x SU x ... check: 16 SU: 384x24/64 = 144 OK; 8: 192x24/64=72 OK; 4: 96x24/64=36 OK; 2: 48x24/64=18 OK. Per group = total/6 = 1.5 x SU (3/6/12/24 OK).
+   - H100: 16 SU: 128 spines x 32 up/64 = 64 OK; 32: 128 OK; 64: 256 OK.
+   - Fully-populated groups: GB200 each core group has 64*... = SU x 4 spines x 24 /64 = 1.5 SU ports-fit exact for every SU count that is even.
+4. Core groups (GB200) = spines per SLG = 6 = leaf uplinks per SLG / (uplinks per spine pair)... i.e. one core group per spine position within an SLG; independent of SU count. Rule hypothesis: core groups = spines per SLG; each spine uses all its up ports on one group. Consistent with table, wiring itself not published.
+5. SU<=2 (H100: <=8 SU, no core): leaf-spine only; H100 core appears from 16 SU. GB200 table starts at 2 SU with core already.
+
+### Conflicts / gaps
+- GB200 model/speed/NIC count come from a page whose wording resembles H100's; confirm in GB200 PDF.
+- Leaf/spine port splits, per-spine link multiplicity, spine->core mapping: not published for GB200 (derived only).
+- B200 has no published core table; H100 table is the only 64 SU source (only 8 rails, 1 SLG-less layout).
+- Spine uplinks 24 of 64 leaves 16 ports/spine free (48 used): derived, may differ in practice.

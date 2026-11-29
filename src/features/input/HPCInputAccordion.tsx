@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useHPCInputStore } from '@/store/hpcInputStore'
-import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG, nicModelsFor, normalizeFabric, speedsFor, switchModelsFor } from '@/domain/catalog/hpc'
+import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG, logicalPorts, nicModelsFor, normalizeFabric, speedsFor, switchModelsFor } from '@/domain/catalog/hpc'
 import { CABLE_MEDIA, FABRIC_TECHS, PLANE_COUNTS, type FabricTech } from '@/domain/catalog/hpc-types'
 import { RAIL_PRESETS, RAIL_PRESET_IDS, applyRailPreset, type RailPresetId } from '@/domain/catalog/hpc-rail-presets'
 import { SPINE_POLICIES } from '@/domain/engine/hpc/phases'
@@ -140,6 +140,10 @@ function RailFields({ prefix, fabric, set, onChange }: { prefix: string; fabric:
           {/* 0 = no limit: the schema field is optional */}
           <NumField id={`${prefix}-susleaf`} label={t('hpc.susPerRailLeaf')} value={rail.susPerRailLeaf ?? 0} min={0}
             onChange={(n) => setRail({ susPerRailLeaf: n || undefined })} />
+          {/* 0 = automatic; a pod cannot hold more leafs than half the spine radix (ADR-0031) */}
+          <NumField id={`${prefix}-podleafs`} label={t('hpc.podLeafs')} value={rail.podLeafs ?? 0} min={0}
+            max={Math.floor(logicalPorts(HPC_SWITCH_CATALOG[fabric.spineModel], fabric.linkSpeedGbps) / 2)}
+            onChange={(n) => setRail({ podLeafs: n || undefined })} />
         </>
       )}
     </>

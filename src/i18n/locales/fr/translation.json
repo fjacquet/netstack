@@ -382,6 +382,7 @@
     "railPresetCustom": "Personnalisée",
     "suNodes": "Nœuds par SU",
     "susPerRailLeaf": "SU par leaf de rail",
+    "podLeafs": "Leafs par pod",
     "planes": "Plans",
     "tech": "Technologie",
     "techInfiniband": "InfiniBand",
@@ -436,7 +437,7 @@
         "HPC_SPEED_UNSUPPORTED": "Vitesse de lien non prise en charge",
         "HPC_FABRIC_CAPACITY_EXCEEDED": "Capacité du fabric dépassée",
         "HPC_PLANE_SPLIT_UNEVEN": "Répartition inégale des plans",
-        "HPC_RAIL_LEAF_LIMIT": "Limite de leafs rail dépassée"
+        "HPC_RAIL_POD_LIMIT": "Limite de pods rail dépassée"
       },
       "advisoryTitle": {
         "HPC_RECABLING_REQUIRED": "Recâblage nécessaire",
@@ -450,7 +451,7 @@
       "violationSpeed": "{{fabric}} : {{modelId}} ne prend pas en charge les liens {{speedGbps}}G.",
       "violationCapacity": "{{fabric}} : {{endpoints}} terminaisons dépassent le maximum de {{maxEndpoints}} pour ce modèle de switch.",
       "violationPlaneSplit": "{{fabric}} : {{linksPerNode}} liens par nœud ne peuvent pas être répartis uniformément sur {{planes}} plans.",
-      "violationRailLeafLimit": "{{fabric}} : {{leafs}} leafs rail par plan dépassent les {{maxLeafs}} ports des spines ; un étage core est nécessaire.",
+      "violationRailPodLimit": "{{fabric}} : {{pods}} pods rail par plan dépassent les {{maxPods}} ports du core.",
       "advisoryRecabling": "{{fabric}} : cette phase installe {{spinesThisPhase}} spines sur {{targetSpines}} ; les uplinks des leafs devront être recâblés à l'ajout des spines restants.",
       "advisoryRailPartialSU": "{{fabric}} : {{nodes}} nœuds remplissent une SU partielle de {{suNodes}} ; les leafs rail sont achetés pour la SU complète ({{freeSlots}} emplacements libres).",
       "advisoryReach": "{{fabric}}, {{tier}} ({{medium}}) : la distance de {{distanceM}} m dépasse la portée de {{maxReachM}} m.",
@@ -460,6 +461,10 @@
       "ratioBadge": "Ratio {{ratio}}:1",
       "planesBadge": "{{planes}} plans",
       "railBadge": "Optimisé rails · {{sus}} SU · {{rails}} rails",
+      "railCoreBadge": "{{pods}} pods · {{groups}} groupes de cœur",
+      "roleRailSpine": "Spine",
+      "roleRailCore": "Cœur",
+      "tierRailCore": { "leaf-upper": "Leaf vers spine", "aggregation-spine": "Spine vers cœur" },
       "perPlane": "{{perPlane}} par plan × {{planes}}",
       "switchesHeading": "Switches",
       "colToOrder": "À commander",

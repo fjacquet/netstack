@@ -34,6 +34,17 @@ describe('HPCFabricPage rail', () => {
   })
 })
 
+describe('HPCFabricPage rail core', () => {
+  it('header mentions the pods', async () => {
+    const { HPCFabricPage } = await import('./pdf/HPCFabricPage')
+    const bom = calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT, targetNodes: 512, quoteNodes: 512,
+      compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-h100'),
+    })
+    expect(JSON.stringify(HPCFabricPage({ fabric: bom.compute! }))).toContain('4 pods')
+  })
+})
+
 describe('HPCFabricPage', () => {
   it('header mentions planes when more than one', async () => {
     const { HPCFabricPage } = await import('./pdf/HPCFabricPage')

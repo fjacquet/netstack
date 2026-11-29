@@ -138,6 +138,21 @@ describe('buildHPCNetworkRackDevices rail-optimized', () => {
     expect(racks[2].every((d) => d.role === 'spine')).toBe(true)
   })
 
+  it('racks each pod spine group, then the core groups (3 levels)', () => {
+    const racks = build('dgx-h100', 512)
+    const ids = racks.map((r) => r.map((d) => d.id))
+    const pod1 = ids.findIndex((r) => r[0] === 'hpc-compute-pod1-s1')
+    expect(pod1).toBeGreaterThan(0)
+    expect(ids[pod1]).toHaveLength(32)
+    expect(ids[pod1 + 3][0]).toBe('hpc-compute-pod4-s1')
+    expect(racks[pod1].every((d) => d.role === 'aggregation')).toBe(true)
+    expect(racks[pod1][0].label).toBe('compute Pod 1 S1')
+    expect(ids[pod1 + 4][0]).toBe('hpc-compute-core-g1-1')
+    expect(racks[pod1 + 4][0].label).toBe('compute Core G1.1')
+    expect(ids[pod1 + 4][1]).toBe('hpc-compute-core-g1-2')
+    expect(racks.flat().filter((d) => d.id.includes('-core-'))).toHaveLength(64)
+  })
+
   it('labels NVL72 groups per plane (SU 1–2, SU 3)', () => {
     const racks = build('nvl72-gb300-spx', 54)
     const ids = racks.flat().map((d) => d.id)

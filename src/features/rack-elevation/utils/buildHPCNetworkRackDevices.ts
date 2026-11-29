@@ -1,5 +1,5 @@
 import { HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
-import { railLabel, railLeaf, suLabel } from '@/domain/engine/hpc/rail-groups'
+import { coreSwitch, podSpine, railCore, railLabel, railLeaf, suLabel } from '@/domain/engine/hpc/rail-groups'
 import type { FabricBOM, HPCBOM } from '@/domain/schemas/hpc-bom'
 import type { RackDevice } from '../types'
 import { positionDeviceGroup } from './buildRackDevices'
@@ -14,11 +14,11 @@ const repeat = (count: number, make: (n: number) => RawDevice): RawDevice[] =>
  * One fabric's devices in order: leafs, aggregations, spines, UFM. Aggregations use the spine model.
  * With `plane` set, counts are one plane's share (totals divide evenly) and ids/labels carry the plane.
  */
-function fabricDevices(fabric: FabricBOM, plane?: number, includeLeafs = true): RawDevice[] {
+function fabricDevices(fabric: FabricBOM, plane?: number, includeLeafs = true, includeUpper = true): RawDevice[] {
   const share = (n: number) => (plane ? n / fabric.planes : n)
   const leafs = includeLeafs ? share(fabric.toOrder.leafs) : 0
-  const aggregations = share(fabric.toOrder.aggregations)
-  const spines = share(fabric.toOrder.spines)
+  const aggregations = includeUpper ? share(fabric.toOrder.aggregations) : 0
+  const spines = includeUpper ? share(fabric.toOrder.spines) : 0
   const ufmAppliances = share(fabric.toOrder.ufmAppliances)
   const idPrefix = plane ? `hpc-${fabric.fabric}-p${plane}` : `hpc-${fabric.fabric}`
   const labelPrefix = plane ? `${fabric.fabric} plane ${plane}` : fabric.fabric
@@ -49,8 +49,9 @@ function fabricDevices(fabric: FabricBOM, plane?: number, includeLeafs = true): 
 }
 
 /**
- * Rail fabric: one device group per SU group of to-order leafs (ids `…-su{g}-r{r}`),
- * then the remaining devices; each group starts a new rack. Groups number after the existing leafs.
+ * Rail fabric: one device group per SU group of to-order leafs (ids `…-su{g}-r{r}`); with 3 levels one
+ * per pod of spines (`…-pod{p}-s{s}`) then the core (`…-core-g{g}-{j}`); then the remaining devices.
+ * Each group starts a new rack. Groups number after the existing devices.
  */
 function railSegments(fabric: FabricBOM, rail: NonNullable<FabricBOM['rail']>, plane?: number): RawDevice[][] {
   const share = (n: number) => (plane ? n / fabric.planes : n)
@@ -60,6 +61,20 @@ function railSegments(fabric: FabricBOM, rail: NonNullable<FabricBOM['rail']>, p
   const leafs = Array.from({ length: share(fabric.toOrder.leafs) }, (_, i) => railLeaf(rail, first + i))
   const part = (l: ReturnType<typeof railLeaf>) => (rail.leafsPerRailPerGroup > 1 ? `-${l.part}` : '')
   const groups = [...new Set(leafs.map((l) => l.group))]
+  const core = railCore(fabric)
+  const switchAt = (id: string, label: string, role: 'aggregation' | 'spine'): RawDevice => ({
+    id: `${idPrefix}-${id}`,
+    model: fabric.spineModel,
+    role,
+    label: `${labelPrefix} ${label}`,
+    uHeight: HPC_SWITCH_CATALOG[fabric.spineModel].uHeight,
+    usedPorts: 0,
+    totalPorts: 0,
+  })
+  const toOrderIndexes = (tier: 'aggregations' | 'spines') =>
+    Array.from({ length: share(fabric.toOrder[tier]) }, (_, i) => share(fabric.existing[tier]) + i)
+  const podSpines = core ? toOrderIndexes('aggregations').map((i) => podSpine(core, i)) : []
+  const pods = [...new Set(podSpines.map((s) => s.pod))]
   return [
     ...groups.map((g) =>
       leafs.filter((l) => l.group === g).map((l) => ({
@@ -72,7 +87,16 @@ function railSegments(fabric: FabricBOM, rail: NonNullable<FabricBOM['rail']>, p
         totalPorts: 0,
       })),
     ),
-    fabricDevices(fabric, plane, false),
+    ...pods.map((p) =>
+      podSpines.filter((s) => s.pod === p).map((s) => switchAt(`pod${p}-s${s.slot}`, `Pod ${p} S${s.slot}`, 'aggregation')),
+    ),
+    core
+      ? toOrderIndexes('spines').map((i) => {
+          const c = coreSwitch(core, i)
+          return switchAt(`core-g${c.group}-${c.part}`, `Core G${c.group}.${c.part}`, 'spine')
+        })
+      : [],
+    fabricDevices(fabric, plane, false, !core),
   ].filter((s) => s.length > 0)
 }
 

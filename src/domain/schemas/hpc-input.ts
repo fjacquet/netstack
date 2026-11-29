@@ -45,6 +45,8 @@ export const FabricInputSchema = z.object({
       suNodes: z.number().int().min(1),
       /** Cap on whole SUs sharing one rail leaf; absent = as many as fit */
       susPerRailLeaf: z.number().int().min(1).optional(),
+      /** Leafs per pod and rail group (preset); absent = pods mix the rails */
+      podLeafs: z.number().int().min(1).optional(),
     })
     .optional(),
 });

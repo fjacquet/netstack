@@ -1,5 +1,6 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer'
 import type { FabricBOM } from '@/domain/schemas/hpc-bom'
+import { railCore } from '@/domain/engine/hpc/rail-groups'
 import { buildFabricCsvRows } from '../exportHPCCsv'
 
 const styles = StyleSheet.create({
@@ -28,7 +29,7 @@ export function HPCFabricPage({ fabric }: HPCFabricPageProps) {
     <Page size="A4" style={styles.page}>
       <Text style={styles.heading}>{title}</Text>
       <Text style={styles.meta}>
-        {fabric.tech} {fabric.speedGbps}G, {fabric.levels} levels, oversubscription {fabric.oversubscriptionRatio.toFixed(1)}:1{fabric.planes > 1 ? `, ${fabric.planes} planes` : ''}{fabric.rail ? `, rail-optimized, ${fabric.rail.targetSUs} SU` : ''}
+        {fabric.tech} {fabric.speedGbps}G, {fabric.levels} levels, oversubscription {fabric.oversubscriptionRatio.toFixed(1)}:1{fabric.planes > 1 ? `, ${fabric.planes} planes` : ''}{fabric.rail ? `, rail-optimized, ${fabric.rail.targetSUs} SU${railCore(fabric) ? `, ${fabric.rail.pods} pods` : ''}` : ''}
       </Text>
       <View style={styles.headerRow}>
         <Text style={[styles.colType, styles.headerText]}>Category</Text>
