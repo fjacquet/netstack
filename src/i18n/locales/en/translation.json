@@ -436,7 +436,7 @@
         "HPC_SPEED_UNSUPPORTED": "Unsupported link speed",
         "HPC_FABRIC_CAPACITY_EXCEEDED": "Fabric capacity exceeded",
         "HPC_PLANE_SPLIT_UNEVEN": "Uneven plane split",
-        "HPC_RAIL_LEAF_LIMIT": "Rail leaf limit exceeded"
+        "HPC_RAIL_POD_LIMIT": "Rail pod limit exceeded"
       },
       "advisoryTitle": {
         "HPC_RECABLING_REQUIRED": "Recabling required",
@@ -450,7 +450,7 @@
       "violationSpeed": "{{fabric}}: {{modelId}} does not support {{speedGbps}}G links.",
       "violationCapacity": "{{fabric}}: {{endpoints}} endpoints exceed the maximum of {{maxEndpoints}} for this switch model.",
       "violationPlaneSplit": "{{fabric}}: {{linksPerNode}} links per node cannot be split evenly over {{planes}} planes.",
-      "violationRailLeafLimit": "{{fabric}}: {{leafs}} rail leafs per plane exceed the {{maxLeafs}} spine ports; a core tier is needed.",
+      "violationRailPodLimit": "{{fabric}}: {{pods}} rail pods per plane exceed the {{maxPods}} core ports.",
       "advisoryRecabling": "{{fabric}}: this phase installs {{spinesThisPhase}} of {{targetSpines}} target spines; leaf uplinks must be recabled when the remaining spines are added.",
       "advisoryRailPartialSU": "{{fabric}}: {{nodes}} nodes fill a partial SU of {{suNodes}}; the rail leafs are bought for the full SU ({{freeSlots}} free slots).",
       "advisoryReach": "{{fabric}}, {{tier}} ({{medium}}): distance {{distanceM}} m exceeds the {{maxReachM}} m reach.",

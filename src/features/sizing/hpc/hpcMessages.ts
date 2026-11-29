@@ -30,8 +30,8 @@ export function violationBody(t: TFunction, v: HPCConstraintViolation): string {
       return t('hpc.bom.violationCapacity', { fabric: t(`hpc.bom.fabric.${v.fabric}`), endpoints: v.endpoints, maxEndpoints: v.maxEndpoints })
     case 'HPC_PLANE_SPLIT_UNEVEN':
       return t('hpc.bom.violationPlaneSplit', { fabric: t(`hpc.bom.fabric.${v.fabric}`), linksPerNode: v.linksPerNode, planes: v.planes })
-    case 'HPC_RAIL_LEAF_LIMIT':
-      return t('hpc.bom.violationRailLeafLimit', { fabric: t(`hpc.bom.fabric.${v.fabric}`), leafs: v.leafs, maxLeafs: v.maxLeafs })
+    case 'HPC_RAIL_POD_LIMIT':
+      return t('hpc.bom.violationRailPodLimit', { fabric: t(`hpc.bom.fabric.${v.fabric}`), pods: v.pods, maxPods: v.maxPods })
   }
 }
 

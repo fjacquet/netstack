@@ -19,4 +19,9 @@ describe('rail presets', () => {
     const f = applyRailPreset(DEFAULT_HPC_INPUT.compute, 'nvl72-gb300-spx');
     expect(f).toMatchObject({ planes: 2, blockingRatio: 1, rail: { suNodes: 18, susPerRailLeaf: 2 } });
   });
+
+  it('dgx-gb200 models a rack as the SU and 8 racks as a pod', () => {
+    const f = applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-gb200');
+    expect(f).toMatchObject({ nicsPerNode: 4, rail: { suNodes: 18, susPerRailLeaf: 1, podLeafs: 8 } });
+  });
 });

@@ -68,7 +68,7 @@ describe('HPCBOMPanel', () => {
     { code: 'HPC_SPEED_UNSUPPORTED', fabric: 'storage', modelId: 'QM9700', speedGbps: 800 },
     { code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric: 'compute', endpoints: 5000, maxEndpoints: 2048 },
     { code: 'HPC_PLANE_SPLIT_UNEVEN', fabric: 'compute', linksPerNode: 1, planes: 2 },
-    { code: 'HPC_RAIL_LEAF_LIMIT', fabric: 'compute', leafs: 520, maxLeafs: 64 },
+    { code: 'HPC_RAIL_POD_LIMIT', fabric: 'compute', pods: 65, maxPods: 64 },
   ]
   const advisories: HPCAdvisory[] = [
     { code: 'HPC_RECABLING_REQUIRED', fabric: 'compute', spinesThisPhase: 8, targetSpines: 16 },

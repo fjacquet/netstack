@@ -56,6 +56,11 @@ export const FabricBOMSchema = z.object({
     susPerGroup: count,
     leafsPerRailPerGroup: count,
     targetSUs: count,
+    /** Per plane: leafs per pod (null for 2 levels), pods, pod spines and core switches per group (0 for 2 levels) */
+    podLeafs: count.nullable(),
+    pods: count,
+    spinesPerPod: count,
+    corePerGroup: count,
   }).nullable(),
   target: FabricCountsSchema,
   existing: FabricCountsSchema,
@@ -94,10 +99,10 @@ export const HPCConstraintViolationSchema = z.discriminatedUnion('code', [
     planes: z.number(),
   }),
   z.object({
-    code: z.literal('HPC_RAIL_LEAF_LIMIT'),
+    code: z.literal('HPC_RAIL_POD_LIMIT'),
     fabric: FabricRoleSchema,
-    leafs: z.number(),
-    maxLeafs: z.number(),
+    pods: z.number(),
+    maxPods: z.number(),
   }),
 ]);
 

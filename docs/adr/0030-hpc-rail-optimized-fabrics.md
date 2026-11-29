@@ -42,3 +42,6 @@ DGX H100 and GB300 fixtures are unchanged (their SUs fill the leaf). NVL72 (18 t
 | 8 | 32 | 16 | 12 | 12 |
 
 8 SU now matches the RA; 4 SU stays a documented gap (the rule is below the RA). The consequence "8-SU NVL72 spine count is knowingly conservative" is superseded.
+
+## Amendment 2026-11-29: core tier
+Decision 5 (`HPC_RAIL_LEAF_LIMIT`, 2-level only) is superseded by ADR-0031: rail designs gain a pod and core tier and the violation becomes `HPC_RAIL_POD_LIMIT`.

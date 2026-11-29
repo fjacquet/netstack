@@ -26,7 +26,7 @@ import type { RackConfig } from '../schemas/input';
 import { type CablingTier, nodeLeafCounts, reachExceeded, switchTierCounts } from './hpc/cabling';
 import { type FatTreeDesign, type FatTreeParams, designFatTree, threeLevelCapacity } from './hpc/fat-tree';
 import { builtSwitches, diffCounts } from './hpc/phases';
-import { type RailParams, railBuilt, railGroups, railTargetDesign } from './hpc/rail';
+import { type RailDesign, type RailParams, railBuilt, railGroups, railTargetDesign } from './hpc/rail';
 import { calculateBOM } from './sizing';
 
 type SharedAdvisory = z.infer<typeof AdvisorySchema>;
@@ -42,6 +42,8 @@ interface FabricCtx {
   speed: LinkSpeedGbps;
   params: FatTreeParams;
   target: FatTreeDesign;
+  /** Same design with the rail figures; null for fat-tree */
+  railDesign: RailDesign | null;
   linksPerNic: number;
   planes: PlaneCount;
   /** Rail-optimized design (compute only); null for fat-tree */
@@ -87,7 +89,7 @@ function ufmCount(c: FabricCtx, nodes: number): number {
 
 function aggSpineTier(c: FabricCtx, sw: { aggregations: number; spines: number }): TierCabling[] {
   if (c.target.levels !== 3) return [];
-  const aggUp = c.params.spineRadix - c.target.leafsPerPod;
+  const aggUp = c.railDesign?.spineUp ?? c.params.spineRadix - c.target.leafsPerPod;
   return [{
     tier: 'aggregation-spine',
     medium: c.f.switchMedium,
@@ -139,8 +141,8 @@ function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregatio
 }
 
 function countsAt(c: FabricCtx, nodes: number): CountsWithRounding {
-  const sw = c.rail
-    ? railBuilt(nodes, c.rail, c.rail.railsPerPlane, c.target, c.params, c.input.spinePolicy)
+  const sw = c.rail && c.railDesign
+    ? railBuilt(nodes, c.rail, c.rail.railsPerPlane, c.railDesign, c.params, c.input.spinePolicy)
     : builtSwitches(endpointsFor(c, nodes), c.target, c.params, c.input.spinePolicy);
   const k = c.planes;
   return {
@@ -240,11 +242,15 @@ function toBom(c: FabricCtx, existing: FabricCounts, toOrder: FabricCounts, targ
     down: c.target.down,
     up: c.target.up,
     oversubscriptionRatio: oversubscription(c.target),
-    rail: c.rail && {
+    rail: c.rail && c.railDesign && {
       suNodes: c.rail.suNodes,
       railsPerPlane: c.rail.railsPerPlane,
-      ...(({ k, m }) => ({ susPerGroup: k, leafsPerRailPerGroup: m }))(railGroups(c.rail.suNodes, c.rail.susPerRailLeaf, c.target.down)),
+      ...(({ k, m }) => ({ susPerGroup: k, leafsPerRailPerGroup: m }))(railGroups(c.rail.suNodes, c.rail.susPerRailLeaf, c.railDesign.cageDown)),
       targetSUs: Math.ceil(c.input.targetNodes / c.rail.suNodes),
+      podLeafs: c.railDesign.levels === 3 ? c.railDesign.leafsPerPod : null,
+      pods: c.railDesign.pods,
+      spinesPerPod: c.railDesign.spinesPerPod,
+      corePerGroup: c.railDesign.corePerGroup,
     },
     target,
     existing,
@@ -283,12 +289,13 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
   const endpoints = (input.targetNodes * linksPerNode) / planes;
   // Rail-optimized applies to the compute fabric only; storage ignores `rail`.
   const rail = fabric === 'compute' && f.rail ? { ...f.rail, railsPerPlane: linksPerNode / planes } : null;
-  const design = rail ? railTargetDesign(input.targetNodes, rail, rail.railsPerPlane, params) : designFatTree(endpoints, params);
-  if (design && !('levels' in design)) return fail({ code: 'HPC_RAIL_LEAF_LIMIT', fabric, ...design });
+  const railOrLimit = rail ? railTargetDesign(input.targetNodes, rail, rail.railsPerPlane, params) : null;
+  const design = railOrLimit ?? designFatTree(endpoints, params);
+  if (design && !('levels' in design)) return fail({ code: 'HPC_RAIL_POD_LIMIT', fabric, ...design });
   if (!design) {
     return fail({ code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric, endpoints, maxEndpoints: threeLevelCapacity(params) });
   }
-  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, linksPerNic, planes, rail, input };
+  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, railDesign: railOrLimit && 'cageDown' in railOrLimit ? railOrLimit : null, linksPerNic, planes, rail, input };
   const existing = countsAt(c, input.deployedNodes);
   const after = countsAt(c, input.deployedNodes + input.quoteNodes);
   const target = countsAt(c, input.targetNodes);
