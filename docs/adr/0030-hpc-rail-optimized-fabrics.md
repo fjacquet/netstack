@@ -25,4 +25,7 @@ H100/B200 (1-4 SU): 8/4, 16/8, 24/16, 32/16 match. GB300 (2-16 SU): 16/8, 32/18,
 ## Consequences
 - `planes = 1` and fat-tree inputs are unchanged.
 - Deferred: GB200 core tier (core groups), HGX B300 SU tables, rail on the storage fabric.
+- SU and rail labels in `src/domain/engine/hpc/rail-groups.ts` are English identifiers and are not localised.
 - The 8-SU NVL72 spine count is knowingly conservative (more spines than the RA).
+
+As built: the input is a single optional `rail` object on the fabric, which replaces the spec's `architecture` field.

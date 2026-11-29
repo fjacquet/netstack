@@ -102,8 +102,8 @@ const fabricGroups = (fabric: FabricBOM): RawDevice[][] =>
 /**
  * Build HPC fabric network racks: to-order leafs, aggregations, spines and UFM (1U),
  * compute fabric first then storage, packed into as many racks as needed.
- * When every fabric has one plane, compute and storage share racks; otherwise each
- * fabric is packed separately and each plane starts a new rack.
+ * Compute and storage share racks only when every fabric has one plane and no rail;
+ * otherwise each fabric is packed separately and each plane or SU group starts a new rack.
  * Returns [] when nothing is to be ordered.
  */
 export function buildHPCNetworkRackDevices(bom: HPCBOM, rackUnits: number): RackDevice[][] {

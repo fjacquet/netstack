@@ -5,6 +5,7 @@ import { HPCInputAccordion } from './HPCInputAccordion'
 import { useHPCInputStore } from '@/store/hpcInputStore'
 import { HPCBOMPanel } from '@/features/sizing/hpc/HPCBOMPanel'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { HPCSizingInputSchema } from '@/domain/schemas/hpc-input'
 import { HPC_NIC_CATALOG, normalizeFabric, speedsFor } from '@/domain/catalog/hpc'
 
 // jsdom lacks the pointer-capture and scroll APIs Radix Select calls when opening
@@ -176,6 +177,16 @@ describe('HPCInputAccordion', () => {
       fireEvent.change(screen.getByLabelText('Nodes per SU'), { target: { value: '20' } })
       expect(compute().rail).toEqual({ suNodes: 20, susPerRailLeaf: 2 })
       expect(document.getElementById('hpc-c-preset')!.textContent).toBe('Custom')
+    })
+
+    it('SUs per rail leaf = 0 drops the cap and keeps the input valid', () => {
+      render(<HPCInputAccordion />)
+      pick('hpc-c-arch', 'Rail-optimized')
+      pick('hpc-c-preset', 'NVL72 GB300 Spectrum-X')
+      fireEvent.change(screen.getByLabelText('SUs per rail leaf'), { target: { value: '0' } })
+      expect(compute().rail).toEqual({ suNodes: 18 })
+      expect(compute().rail?.susPerRailLeaf).toBeUndefined()
+      expect(HPCSizingInputSchema.safeParse(useHPCInputStore.getState().input).success).toBe(true)
     })
 
     it('choosing Fat-tree removes rail', () => {

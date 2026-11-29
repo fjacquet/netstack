@@ -10,7 +10,7 @@ const FABRIC_LABEL = { compute: 'Compute fabric', storage: 'Storage fabric' } as
 export const hasHPCExportContent = (bom: HPCBOM): boolean => !!(bom.compute || bom.storage || bom.frontendBom)
 
 const railNote = (f: FabricBOM): string =>
-  f.rail ? `; rail-optimized, ${f.rail.targetSUs} SU of ${f.rail.suNodes} nodes, ${f.rail.railsPerPlane} rails` : ''
+  f.rail ? `; rail-optimized, ${f.rail.targetSUs} SU of ${f.rail.suNodes} nodes, ${f.rail.railsPerPlane} rails per plane` : ''
 
 const notesFor = (key: keyof Omit<FabricCounts, 'cabling'>, f: FabricBOM): string =>
   `existing: ${f.existing[key]} / target: ${f.target[key]}` +

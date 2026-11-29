@@ -146,4 +146,12 @@ describe('buildHPCNetworkRackDevices rail-optimized', () => {
     expect(racks.flat().find((d) => d.id === 'hpc-compute-p1-su1-r1')!.label).toBe('compute plane 1 SU 1–2 R1')
     expect(racks.flat().find((d) => d.id === 'hpc-compute-p1-su2-r1')!.label).toBe('compute plane 1 SU 3 R1')
   })
+
+  it('labels GB300 leafs per part when a rail has several leafs (m = 2)', () => {
+    const labels = build('dgx-gb300', 144).flat().filter((d) => d.role === 'leaf').map((d) => d.label)
+    expect(labels).toHaveLength(8)
+    expect(labels).toContain('compute SU 1 R1.1')
+    expect(labels).toContain('compute SU 1 R1.2')
+    expect(new Set(labels).size).toBe(8)
+  })
 })

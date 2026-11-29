@@ -38,7 +38,7 @@ describe('rail-optimized', () => {
 
   it('appends the rail text to leaf notes', () => {
     const notes = buildHPCCsvRows(h100).find((r) => r.role === 'Leaf')?.notes
-    expect(notes?.endsWith('; rail-optimized, 4 SU of 32 nodes, 8 rails')).toBe(true)
+    expect(notes?.endsWith('; rail-optimized, 4 SU of 32 nodes, 8 rails per plane')).toBe(true)
   })
 
   it('fat-tree notes have no rail text', () => {

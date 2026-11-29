@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-29
 **Status:** Implemented 2026-11-29
+**As built:** the input is a single optional `rail` object on the fabric, which replaces the spec's `architecture` field.
 **Milestone:** second of three architecture projects: multi-plane (PR #31, done), then rail-optimized, then Dragonfly+.
 **Builds on:** ADR-0027 (fat-tree sizing), ADR-0025 (phases), ADR-0029 (multi-plane). Branch `feat/hpc-rail-optimized`, stacked on `feat/hpc-multi-plane`.
 **Research:** `docs/reference/rail-optimized-reference-architectures.md` holds the SU tables, sources, ✅/⚠️/❌ marks and gaps.
