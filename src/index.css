@@ -137,3 +137,18 @@
     max-width: 100% !important;
   }
 }
+
+/* Reference page: rendered repo markdown (docs/reference) */
+.ref-md { line-height: 1.6; }
+.ref-md h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 1rem; }
+.ref-md h2 { font-size: 1.25rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }
+.ref-md h3 { font-size: 1.05rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
+.ref-md p, .ref-md ul, .ref-md ol { margin: 0.5rem 0; }
+.ref-md ul { list-style: disc; padding-inline-start: 1.5rem; }
+.ref-md ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.ref-md code { font-size: 0.85em; background: var(--color-muted); padding: 0 0.25rem; border-radius: 0.25rem; }
+.ref-region { overflow: auto; max-inline-size: 100%; container-type: inline-size; margin: 0.75rem 0; max-block-size: 70vh; }
+.ref-table { border-collapse: separate; border-spacing: 0; font-size: 0.85rem; }
+.ref-table thead { position: sticky; inset-block-start: 0; z-index: 1; }
+.ref-table th { background: var(--color-muted); white-space: nowrap; text-align: start; }
+.ref-table th, .ref-table td { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--color-border); }

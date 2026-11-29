@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Routes, Route, NavLink } from 'react-router-dom'
-import { SlidersHorizontal } from 'lucide-react'
+import { BookOpen, SlidersHorizontal } from 'lucide-react'
 import { ThemeProvider } from '@/components/theme-provider'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ReloadPrompt } from '@/components/ReloadPrompt'
@@ -12,6 +12,8 @@ import { RackElevationTab, ConvergedRackElevationTab, HPCRackElevationTab } from
 import { TopologyTab, FCTopologyTab, ConvergedTopologyTab, HPCTopologyTab } from '@/features/topology'
 import { cn } from '@/lib/utils'
 import type { AppMode } from '@/domain/schemas/mode'
+
+const ReferencePage = lazy(() => import('@/features/reference/ReferencePage'))
 
 function AppContent() {
   const { t } = useTranslation()
@@ -68,6 +70,10 @@ function AppContent() {
             {t('nav.rack')}
           </NavLink>
         )}
+        <NavLink to="/reference" className={navLinkClass}>
+          <BookOpen className="h-4 w-4" />
+          {t('nav.reference')}
+        </NavLink>
       </nav>
       <main className="flex-1 overflow-auto">
         <Routes>
@@ -81,6 +87,7 @@ function AppContent() {
               mode === 'converged' ? <ConvergedRackElevationTab /> : mode === 'hpc' ? <HPCRackElevationTab /> : <RackElevationTab />
             } />
           )}
+          <Route path="/reference" element={<Suspense fallback={null}><ReferencePage /></Suspense>} />
         </Routes>
       </main>
     </div>
