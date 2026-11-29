@@ -17,6 +17,8 @@ describe('dragonflyTargetDesign', () => {
   it('a shape leaving no global port allows one group only', () => {
     expect(dragonflyTargetDesign(4096, { leafsPerGroup: 64 }, p)).toEqual({ groups: 2, maxGroups: 1 });
     expect(dragonflyTargetDesign(1024, { leafsPerGroup: 64 }, p)).toMatchObject({ groups: 1, linksPerGroupPair: 0 });
+    // spine down ports over radix (63 leafs x 2 links > 64): impossible even as one group
+    expect(dragonflyTargetDesign(1024, { leafsPerGroup: 63, spinesPerGroup: 16 }, p)).toEqual({ groups: 1, maxGroups: 0 });
   });
   it('single group has no pair links', () => {
     expect(dragonflyTargetDesign(1024, {}, p)).toMatchObject({ groups: 1, linksPerGroupPair: 0 });

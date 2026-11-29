@@ -41,7 +41,8 @@ export function dragonflyTargetDesign(
   const linksPerLeafSpine = Math.max(1, Math.floor(up / spinesPerGroup));
   const leafsPerGroup = d.leafsPerGroup ?? Math.max(1, Math.floor(Math.floor(p.spineRadix / 2) / linksPerLeafSpine));
   const globalPortsPerGroup = spinesPerGroup * Math.max(0, p.spineRadix - leafsPerGroup * linksPerLeafSpine);
-  const maxGroups = globalPortsPerGroup + 1;
+  // A spine whose leaf links exceed its radix cannot be built, even as a single group.
+  const maxGroups = leafsPerGroup * linksPerLeafSpine > p.spineRadix ? 0 : globalPortsPerGroup + 1;
   const leafs = Math.ceil(endpoints / down);
   const groups = Math.ceil(leafs / leafsPerGroup);
   if (groups > maxGroups) return { groups, maxGroups };
