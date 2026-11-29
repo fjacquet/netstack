@@ -1,8 +1,8 @@
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
 import i18n from 'i18next'
-import type { HPCAdvisory, HPCBOM, HPCConstraintViolation } from '@/domain/schemas/hpc-bom'
+import type { HPCBOM } from '@/domain/schemas/hpc-bom'
 import type { ConstraintViolation } from '@/domain/schemas/bom'
-import { advisoryBody, violationBody } from '@/features/sizing/hpc/hpcMessages'
+import { advisoryBody, isHPCAdvisory, isHPCViolation, violationBody } from '@/features/sizing/hpc/hpcMessages'
 import { CoverPage } from './CoverPage'
 import { BOMPage } from './BOMPage'
 import { HPCFabricPage } from './HPCFabricPage'
@@ -15,9 +15,6 @@ const styles = StyleSheet.create({
   title: { fontWeight: 600, marginBottom: 4 },
 })
 
-// Violation/advisory codes come from the HPC schemas; Ethernet ones are shown on the frontend ViolationsPage.
-const isHPC = (x: { code: string }): boolean => x.code.startsWith('HPC_')
-
 interface HPCNetStackDocumentProps {
   bom: HPCBOM
 }
@@ -27,9 +24,9 @@ export function HPCNetStackDocument({ bom }: HPCNetStackDocumentProps) {
   const generatedDate = new Date().toLocaleString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
   })
-  const violations = bom.violations.filter(isHPC) as HPCConstraintViolation[]
-  const advisories = bom.advisories.filter(isHPC) as HPCAdvisory[]
-  const ethViolations = bom.violations.filter((v) => !isHPC(v)) as ConstraintViolation[]
+  const violations = bom.violations.filter(isHPCViolation)
+  const advisories = bom.advisories.filter(isHPCAdvisory)
+  const ethViolations = bom.violations.filter((v): v is ConstraintViolation => !isHPCViolation(v))
   const messages = [
     ...violations.map((v) => ({ title: t(`hpc.bom.violationTitle.${v.code}`), body: violationBody(t, v) })),
     ...advisories.map((a) => ({ title: t(`hpc.bom.advisoryTitle.${a.code}`), body: advisoryBody(t, a) })),

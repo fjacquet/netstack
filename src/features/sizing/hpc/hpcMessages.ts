@@ -2,9 +2,21 @@
  * Localized message bodies for HPC violations and advisories, shared by the BOM panel and the PDF export.
  */
 import type { TFunction } from 'i18next'
-import type { HPCAdvisory, HPCConstraintViolation } from '@/domain/schemas/hpc-bom'
+import { HPCAdvisorySchema, HPCConstraintViolationSchema } from '@/domain/schemas/hpc-bom'
+import type { HPCAdvisory, HPCBOM, HPCConstraintViolation } from '@/domain/schemas/hpc-bom'
 
-const TECH_KEYS = { infiniband: 'hpc.techInfiniband', ethernet: 'hpc.techEthernet' } as const
+type AnyViolation = HPCBOM['violations'][number]
+type AnyAdvisory = HPCBOM['advisories'][number]
+
+const optionCodes = (options: readonly { shape: { code: { value: string } } }[]) =>
+  new Set(options.map((o) => o.shape.code.value))
+const HPC_VIOLATION_CODES = optionCodes(HPCConstraintViolationSchema.options)
+const HPC_ADVISORY_CODES = optionCodes(HPCAdvisorySchema.options)
+
+export const isHPCViolation = (v: AnyViolation): v is HPCConstraintViolation => HPC_VIOLATION_CODES.has(v.code)
+export const isHPCAdvisory = (a: AnyAdvisory): a is HPCAdvisory => HPC_ADVISORY_CODES.has(a.code)
+
+export const TECH_KEYS = { infiniband: 'hpc.techInfiniband', ethernet: 'hpc.techEthernet' } as const
 
 export function violationBody(t: TFunction, v: HPCConstraintViolation): string {
   switch (v.code) {

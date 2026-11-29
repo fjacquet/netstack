@@ -44,3 +44,21 @@ describe('buildHPCCsvRows', () => {
     expect(buildHPCCsvRows(defaultBom).every((r) => r.quantity > 0)).toBe(true)
   })
 })
+
+describe('buildHPCCsvString fabrics', () => {
+  it('adds an Aggregation row with the spine model for a 3-level fabric', () => {
+    const bom = calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT,
+      targetNodes: 5000,
+      quoteNodes: 5000,
+      compute: { ...DEFAULT_HPC_INPUT.compute, spineModel: 'QM9700' },
+    })
+    expect(bom.compute?.levels).toBe(3)
+    expect(lines(buildHPCCsvString(bom)).some((l) => l.startsWith('Switch,QM9700,Aggregation,'))).toBe(true)
+  })
+
+  it('adds a Storage fabric section when storage is configured', () => {
+    const bom = calculateHPCBOM({ ...DEFAULT_HPC_INPUT, storage: DEFAULT_HPC_INPUT.compute })
+    expect(lines(buildHPCCsvString(bom))).toContain('Section,Storage fabric,,,,,')
+  })
+})

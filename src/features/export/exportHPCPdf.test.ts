@@ -21,3 +21,19 @@ describe('generateHPCPdfBlob', () => {
     expect(blob.type).toBe('application/pdf')
   })
 })
+
+describe('HPCNetStackDocument', () => {
+  it('renders HPC violations, advisories and fabric pages into the element tree', async () => {
+    await import('@/i18n')
+    const { HPCNetStackDocument } = await import('./pdf/HPCNetStackDocument')
+    const bom = {
+      ...calculateHPCBOM({ ...DEFAULT_HPC_INPUT, storage: DEFAULT_HPC_INPUT.compute }),
+      violations: [{ code: 'HPC_FABRIC_CAPACITY_EXCEEDED' as const, fabric: 'compute' as const, endpoints: 5000, maxEndpoints: 2048 }],
+      advisories: [{ code: 'HPC_UNVERIFIED_CATALOG' as const, modelId: 'QM9700' }],
+    }
+    const tree = JSON.stringify(HPCNetStackDocument({ bom }))
+    expect(tree).toContain('"fabric":"storage"')
+    expect(tree).toContain('Fabric capacity exceeded')
+    expect(tree).toContain('Unverified catalog entry')
+  })
+})
