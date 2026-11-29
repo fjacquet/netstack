@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useHPCResultStore } from '@/store/hpcResultStore'
@@ -9,7 +9,21 @@ import { buildRackDevices } from './utils/buildRackDevices'
 import { buildHPCNetworkRackDevices } from './utils/buildHPCNetworkRackDevices'
 import { RackFrame } from './RackFrame'
 import { RackCapacityBadge } from './RackCapacityBadge'
+import type { HPCBOM } from '@/domain/schemas/hpc-bom'
 import type { RackDevice } from './types'
+
+/** Keep the choice if it still exists, else fall back to the first available rack. */
+export function resolveSelection(choice: string, computeRacks: number, fabricRacks: number): string {
+  const [kind, idx] = choice.split('-')
+  const valid = kind === 'srv' ? Number(idx) < computeRacks : Number(idx) < fabricRacks
+  return valid ? choice : computeRacks > 0 ? 'srv-0' : 'net-0'
+}
+
+function selectedDevices(bom: HPCBOM | null, selected: string, fabricRacks: RackDevice[][]): RackDevice[] {
+  const [kind, idx] = selected.split('-')
+  if (kind === 'net') return fabricRacks[Number(idx)] ?? []
+  return bom?.frontendBom ? buildRackDevices(bom.frontendBom, Number(idx)) : []
+}
 
 /**
  * HPCRackElevationTab -- rack elevation for HPC cluster mode.
@@ -20,20 +34,15 @@ import type { RackDevice } from './types'
 export function HPCRackElevationTab() {
   const { t } = useTranslation()
   const bom = useHPCResultStore(useShallow((s) => s.bom))
-  const [selected, setSelected] = useState('srv-0')
-  const [devices, setDevices] = useState<RackDevice[]>([])
+  const [choice, setChoice] = useState('srv-0')
+  const [reordered, setReordered] = useState<{ bom: unknown; key: string; devices: RackDevice[] } | null>(null)
 
   const rackUnits = bom ? parseInt(bom.input.rackSize, 10) : 42
   const computeRacks = bom?.frontendBom?.racks ?? 0
-  const fabricRacks = bom ? buildHPCNetworkRackDevices(bom, rackUnits) : []
-
-  useEffect(() => {
-    if (!bom) return setDevices([])
-    const [kind, idx] = selected.split('-')
-    if (kind === 'net') setDevices(fabricRacks[Number(idx)] ?? [])
-    else if (bom.frontendBom) setDevices(buildRackDevices(bom.frontendBom, Math.min(Number(idx), computeRacks - 1)))
-    else setDevices([])
-  }, [bom, selected]) // eslint-disable-line react-hooks/exhaustive-deps
+  const fabricRacks = useMemo(() => (bom ? buildHPCNetworkRackDevices(bom, rackUnits) : []), [bom, rackUnits])
+  const selected = resolveSelection(choice, computeRacks, fabricRacks.length)
+  const base = selectedDevices(bom, selected, fabricRacks)
+  const devices = reordered?.bom === bom && reordered.key === selected ? reordered.devices : base
 
   if (!bom || (computeRacks === 0 && fabricRacks.length === 0)) {
     return (
@@ -56,8 +65,8 @@ export function HPCRackElevationTab() {
     <div className="flex h-full flex-col">
       <div className="h-12 flex items-center gap-2 px-4 border-b">
         <span className="text-sm font-medium shrink-0">{t('rack.selectorLabel')}:</span>
-        <Select value={selected} onValueChange={setSelected}>
-          <SelectTrigger className="w-56 h-9" aria-label="Select rack to view">
+        <Select value={selected} onValueChange={setChoice}>
+          <SelectTrigger className="w-56 h-9" aria-label={t('hpc.selectRack')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -77,7 +86,7 @@ export function HPCRackElevationTab() {
       </div>
       <ScrollArea className="flex-1">
         <div className="py-6">
-          <RackFrame devices={devices} rackUnits={rackUnits} onReorder={setDevices} overflow={usedU > rackUnits} />
+          <RackFrame devices={devices} rackUnits={rackUnits} onReorder={(d) => setReordered({ bom, key: selected, devices: d })} overflow={usedU > rackUnits} />
         </div>
       </ScrollArea>
     </div>

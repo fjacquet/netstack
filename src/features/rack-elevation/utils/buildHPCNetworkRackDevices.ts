@@ -30,7 +30,7 @@ function fabricDevices(fabric: FabricBOM, input: FabricInput): RawDevice[] {
     ...repeat(ufmAppliances, (n) => ({
       id: `hpc-${fabric.fabric}-ufm-${n}`,
       model: 'UFM',
-      role: 'access' as const,
+      role: 'ufm' as const,
       label: `${fabric.fabric} UFM ${n}`,
       uHeight: 1,
       usedPorts: 0,

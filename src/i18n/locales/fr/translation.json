@@ -345,6 +345,7 @@
     "closePanelAriaLabel": "Fermer le panneau de configurations"
   },
   "hpc": {
+    "selectRack": "Sélectionner la baie à afficher",
     "fabricRack": "Baie fabric {{n}}",
     "topology": {
       "compute": "Fabric de calcul",

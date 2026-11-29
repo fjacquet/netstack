@@ -29,7 +29,9 @@ export function RackDevice({ device, onDragStart, onDragEnd, onMoveUp, onMoveDow
               ? 'bg-[hsl(38_92%_80%)] dark:bg-[hsl(38_92%_28%)]'
               : device.role === 'core'
                 ? 'bg-[hsl(270_91%_80%)] dark:bg-[hsl(270_91%_28%)]'
-                : 'bg-muted'
+                : device.role === 'ufm'
+                  ? 'bg-[hsl(173_58%_75%)] dark:bg-[hsl(173_58%_26%)]'
+                  : 'bg-muted'
 
   function handleDragStart(e: React.DragEvent<HTMLDivElement>) {
     e.dataTransfer.setData('text/plain', device.id)

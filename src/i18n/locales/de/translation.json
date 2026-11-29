@@ -345,6 +345,7 @@
     "closePanelAriaLabel": "Konfigurationspanel schliessen"
   },
   "hpc": {
+    "selectRack": "Rack zur Anzeige auswählen",
     "fabricRack": "Fabric-Rack {{n}}",
     "topology": {
       "compute": "Compute-Fabric",
