@@ -19,7 +19,7 @@ export function HPCTopologyTab() {
   const { theme } = useTheme()
   const bom = useHPCResultStore((s) => s.bom)
   const [fabric, setFabric] = useState<'compute' | 'storage'>('compute')
-  const selected = bom && bom[fabric] ? fabric : 'compute'
+  const selected = bom && bom[fabric] ? fabric : bom?.compute ? 'compute' : 'storage'
   const graph = useMemo(() => (bom ? buildHPCTopologyGraph(bom, selected) : null), [bom, selected])
   const colorMode =
     theme === 'system'

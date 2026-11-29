@@ -75,9 +75,11 @@ export function SwitchNode({ data }: NodeProps<SwitchNodeType>) {
             {t(`hpc.topology.status.${data.status}`)}
           </span>
         )}
-        <span className="text-[12px] leading-tight text-muted-foreground text-center">
-          {data.usedPorts}/{data.totalPorts} ports
-        </span>
+        {!data.status && (
+          <span className="text-[12px] leading-tight text-muted-foreground text-center">
+            {data.usedPorts}/{data.totalPorts} ports
+          </span>
+        )}
       </div>
       <Handle type="source" position={Position.Top} />
     </div>

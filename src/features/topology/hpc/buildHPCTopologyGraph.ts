@@ -1,6 +1,5 @@
 import type { Node, Edge } from '@xyflow/react'
 import type { HPCBOM, FabricBOM, FabricCounts } from '@/domain/schemas/hpc-bom'
-import { HPC_SWITCH_CATALOG, logicalPorts } from '@/domain/catalog/hpc'
 import type { SwitchNodeData, SwitchStatus, TopologyGraphResult } from '../types'
 
 const MAX_INDIVIDUAL = 16
@@ -28,10 +27,8 @@ function tierEntries(fabric: FabricBOM, tier: Tier): { status: SwitchStatus; cou
 }
 
 function tierNodes(bom: HPCBOM, fabric: FabricBOM, tier: Tier, row: number): Node<SwitchNodeData>[] {
-  const input = bom.input[fabric.fabric]
-  const model = tier === 'leafs' ? input?.leafModel : input?.spineModel
-  const spec = model ? HPC_SWITCH_CATALOG[model] : undefined
-  const totalPorts = spec ? logicalPorts(spec, fabric.speedGbps) : 0
+  // Aggregation tier uses spineModel, matching the engine's aggSpineTier
+  const model = (tier === 'leafs' ? bom.input[fabric.fabric]?.leafModel : bom.input[fabric.fabric]?.spineModel) ?? ''
   const entries = tierEntries(fabric, tier)
   const aggregated = fabric.target[tier] > MAX_INDIVIDUAL
   return entries.map((e, i) => ({
@@ -39,10 +36,11 @@ function tierNodes(bom: HPCBOM, fabric: FabricBOM, tier: Tier, row: number): Nod
     type: 'switchNode' as const,
     position: { x: (i - (entries.length - 1) / 2) * COL_WIDTH, y: row * ROW_HEIGHT },
     data: {
-      model: model ?? '',
+      model,
       role: TIER_ROLE[tier],
-      usedPorts: tier === 'leafs' ? fabric.down + fabric.up : totalPorts,
-      totalPorts,
+      // Port usage is not shown for HPC nodes (status set), so no values are fabricated
+      usedPorts: 0,
+      totalPorts: 0,
       status: e.status,
       count: e.count,
     },

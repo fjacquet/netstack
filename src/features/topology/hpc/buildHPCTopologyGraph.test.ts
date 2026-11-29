@@ -40,4 +40,31 @@ describe('buildHPCTopologyGraph', () => {
   it('returns an empty graph for a missing fabric', () => {
     expect(buildHPCTopologyGraph(bom, 'storage')).toEqual({ nodes: [], edges: [] })
   })
+
+  it('status counts sum to the target of every drawn tier', () => {
+    const total = (role: string) =>
+      nodes.filter((n) => data(n).role === role).reduce((a, n) => a + (data(n).count ?? 0), 0)
+    expect(total('spine')).toBe(bom.compute!.target.spines)
+    expect(total('leaf')).toBe(bom.compute!.target.leafs)
+  })
+
+  it('draws a full mesh when both tiers are individual', () => {
+    const small = calculateHPCBOM({ ...DEFAULT_HPC_INPUT, targetNodes: 256, quoteNodes: 256 })
+    const g = buildHPCTopologyGraph(small, 'compute')
+    const { leafs, spines } = small.compute!.target
+    expect(leafs).toBeLessThanOrEqual(16)
+    expect(spines).toBeLessThanOrEqual(16)
+    expect(g.nodes).toHaveLength(leafs + spines)
+    expect(g.edges).toHaveLength(leafs * spines)
+  })
+
+  it('links leaf to aggregation to spine in a 3-level fabric, never leaf to spine', () => {
+    const big = calculateHPCBOM({ ...DEFAULT_HPC_INPUT, targetNodes: 4000, quoteNodes: 1000 })
+    expect(big.compute?.levels).toBe(3)
+    const g = buildHPCTopologyGraph(big, 'compute')
+    const roleOf = (id: string) => data(g.nodes.find((n) => n.id === id)!).role
+    const pairs = new Set(g.edges.map((e) => `${roleOf(e.source)}>${roleOf(e.target)}`))
+    expect(pairs).toEqual(new Set(['leaf>aggregation', 'aggregation>spine']))
+    expect(new Set(g.nodes.map((n) => data(n).role))).toEqual(new Set(['leaf', 'aggregation', 'spine']))
+  })
 })
