@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ClosBOMContent } from '../BOMPanel'
+import { advisoryBody, violationBody } from './hpcMessages'
 import type { ConstraintViolation } from '@/domain/schemas/bom'
 import { HPCAdvisorySchema, HPCConstraintViolationSchema } from '@/domain/schemas/hpc-bom'
 import type { FabricBOM, HPCAdvisory, HPCBOM, HPCConstraintViolation } from '@/domain/schemas/hpc-bom'
@@ -31,18 +32,7 @@ const sectionLabel = 'mb-2 text-xs font-semibold uppercase tracking-wide text-mu
 
 function ViolationAlert({ v }: { v: HPCConstraintViolation }) {
   const { t } = useTranslation()
-  const body = ((): string => {
-    switch (v.code) {
-      case 'HPC_NODE_COUNT_EXCEEDS_TARGET':
-        return t('hpc.bom.violationNodeCount', { targetNodes: v.targetNodes, deployedNodes: v.deployedNodes, quoteNodes: v.quoteNodes })
-      case 'HPC_SWITCH_TECH_MISMATCH':
-        return t('hpc.bom.violationTechMismatch', { fabric: t(`hpc.bom.fabric.${v.fabric}`), modelId: v.modelId, tech: t(TECH_KEYS[v.tech]) })
-      case 'HPC_SPEED_UNSUPPORTED':
-        return t('hpc.bom.violationSpeed', { fabric: t(`hpc.bom.fabric.${v.fabric}`), modelId: v.modelId, speedGbps: v.speedGbps })
-      case 'HPC_FABRIC_CAPACITY_EXCEEDED':
-        return t('hpc.bom.violationCapacity', { fabric: t(`hpc.bom.fabric.${v.fabric}`), endpoints: v.endpoints, maxEndpoints: v.maxEndpoints })
-    }
-  })()
+  const body = violationBody(t, v)
   return (
     <Alert variant="destructive" role="alert">
       <AlertCircle className="h-4 w-4" />
@@ -54,24 +44,7 @@ function ViolationAlert({ v }: { v: HPCConstraintViolation }) {
 
 function AdvisoryItem({ a }: { a: HPCAdvisory }) {
   const { t } = useTranslation()
-  const body = ((): string => {
-    switch (a.code) {
-      case 'HPC_RECABLING_REQUIRED':
-        return t('hpc.bom.advisoryRecabling', { fabric: t(`hpc.bom.fabric.${a.fabric}`), spinesThisPhase: a.spinesThisPhase, targetSpines: a.targetSpines })
-      case 'HPC_REACH_EXCEEDED':
-        return t('hpc.bom.advisoryReach', {
-          fabric: t(`hpc.bom.fabric.${a.fabric}`), tier: t(`hpc.bom.tier.${a.tier}`),
-          medium: t(`hpc.bom.medium.${a.medium}`), distanceM: a.distanceM, maxReachM: a.maxReachM,
-        })
-      case 'HPC_UNVERIFIED_CATALOG':
-        return t('hpc.bom.advisoryUnverified', { modelId: a.modelId })
-      case 'HPC_SPINE_ROUNDING':
-        return t('hpc.bom.advisorySpineRounding', {
-          fabric: t(`hpc.bom.fabric.${a.fabric}`), requiredSpines: a.requiredSpines,
-          roundedSpines: a.roundedSpines, uplinksPerLeaf: a.uplinksPerLeaf,
-        })
-    }
-  })()
+  const body = advisoryBody(t, a)
   return (
     <Alert variant="warning" role="alert">
       <AlertTriangle className="h-4 w-4" />
