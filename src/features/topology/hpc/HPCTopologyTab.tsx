@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { ReactFlow, ReactFlowProvider, Background, Controls } from '@xyflow/react'
 import '@xyflow/react/dist/base.css'
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/shallow'
 import { useHPCResultStore } from '@/store/hpcResultStore'
 import { useTheme } from '@/components/theme-provider'
 import { SwitchNode } from '../nodes/SwitchNode'
@@ -18,7 +19,7 @@ const nodeTypes = { switchNode: SwitchNode }
 export function HPCTopologyTab() {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const bom = useHPCResultStore((s) => s.bom)
+  const bom = useHPCResultStore(useShallow((s) => s.bom))
   const [fabric, setFabric] = useState<FabricRole>('compute')
   const selected = bom && bom[fabric] ? fabric : bom?.compute ? 'compute' : 'storage'
   const graph = useMemo(() => (bom ? buildHPCTopologyGraph(bom, selected) : null), [bom, selected])
