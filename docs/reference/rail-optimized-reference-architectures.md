@@ -155,6 +155,25 @@ Table 7 (converged N/S):
 - Dell AI Factory with NVIDIA design guide (H04724, July 2026) adds XE9780 with HGX B300 (2-16 XE9780); fabric tables not extracted ❌.
 - Dell-endorsed designs follow the NVIDIA Enterprise RA, so sec 5 SU tables apply.
 
+## Presets in NetStack
+
+Presets (`src/domain/catalog/hpc-rail-presets.ts`, ADR-0030) fill the compute fabric; all force blocking ratio 1 and optics node-leaf cabling.
+
+| Preset | Fabric | NIC x per node @ speed | Leaf = spine | Planes | `rail` |
+|---|---|---|---|---|---|
+| `dgx-h100` | InfiniBand | CX7-OSFP x 8 @ 400G | QM9700 | 1 | `{ suNodes: 32 }` |
+| `dgx-gb300` | InfiniBand | CX8-C8180 x 4 @ 800G | Q3400-RD (unverified, geometry as RA) | 1 | `{ suNodes: 144 }` |
+| `nvl72-gb300-spx` | Ethernet | CX8-C8180 x 4 @ 400G | SN5600 | 2 | `{ suNodes: 18, susPerRailLeaf: 2 }` |
+
+Rule results against the RAs (leafs/spines):
+
+| RA | SUs | Rule | RA | Result |
+|---|---|---|---|---|
+| DGX H100/B200 | 1 / 2 / 3 / 4 | 8/4, 16/8, 24/16, 32/16 | same | match |
+| DGX GB300 | 2 / 4 / 8 / 16 | 16/8, 32/18, 64/36, 128/72 | same | match |
+| NVL72 GB300 | 2 / 4 / 8 | leafs 8, 16, 32 | same | match |
+| NVL72 GB300 | 2 / 4 / 8 | spines 4, 8, 16 | 4, 8, 12 | gap at 8 SU: rule gives 16, RA 12 (the RA runs 6 uplinks per leaf, not every port up) |
+
 ## 8. Open gaps and conflicts
 
 - Leaf ports down/up are not tabulated on any DGX page (derived values only); the Enterprise RA gives uplinks/leaf only.

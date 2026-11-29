@@ -26,6 +26,12 @@ describe('HPC catalog', () => {
     expect(logicalPorts(HPC_SWITCH_CATALOG['QM9700'], 400)).toBe(64);
     expect(HPC_SWITCH_CATALOG['QM9700'].internalSmMaxNodes).toBe(2000);
   });
+  it('Q3400-RD has the Q3400-RA geometry', () => {
+    expect(HPC_SWITCH_CATALOG['Q3400-RD']).toMatchObject({
+      tech: 'infiniband', cages: 72, portsPerCage: { 800: 2 }, laneGbps: 200,
+    });
+  });
+
   it('Q3400-RA exposes 144 XDR ports, no internal SM', () => {
     expect(logicalPorts(HPC_SWITCH_CATALOG['Q3400-RA'], 800)).toBe(144);
     expect(HPC_SWITCH_CATALOG['Q3400-RA'].internalSmMaxNodes).toBeUndefined();

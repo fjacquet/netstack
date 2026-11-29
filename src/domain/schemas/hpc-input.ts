@@ -38,6 +38,15 @@ export const FabricInputSchema = z.object({
   forceUfm: z.boolean().default(false),
   /** Planes the NIC links are split over; absent = 1 */
   planes: z.literal(PLANE_COUNTS).optional(),
+  /** Rail-optimized compute fabric; absent = fat-tree */
+  rail: z
+    .object({
+      /** Nodes per scalable unit (SU) */
+      suNodes: z.number().int().min(1),
+      /** Cap on whole SUs sharing one rail leaf; absent = as many as fit */
+      susPerRailLeaf: z.number().int().min(1).optional(),
+    })
+    .optional(),
 });
 
 const { portsPerServerFrontend, portsPerServerBackend, connectivityType, cableType, leafModel, spineModel } =
