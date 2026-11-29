@@ -291,10 +291,21 @@ The **Planes** select (1, 2, 4 or 8, per compute and storage fabric) splits each
 - **NIC optics and copper**: node-to-leaf cables and NIC-side transceivers follow the physical NIC cages (nodes x NICs x cabled ports) and are not multiplied by P.
 - P = 1 (the default) changes nothing. See ADR-0029.
 
+### Rail-optimized fabrics
+
+On the compute fabric, the **Architecture** select switches from Fat-tree to Rail-optimized. In a rail-optimized design, NIC n of every node in a scalable unit (SU) connects to the same rail leaf, so each SU has one leaf group per rail.
+
+- **SUs and rails**: **Nodes per SU** is the SU size. Rails per plane = links per node / planes. Leafs are sized per **started** SU: a partly filled SU still needs its full set of rail leafs. **SUs per rail leaf** caps how many whole SUs share a rail leaf (0 = no limit).
+- **Presets**: **Reference architecture** fills the fabric from an NVIDIA reference architecture and never touches node counts or phases: DGX H100/B200 SuperPOD (32 nodes per SU, QM9700, 400G InfiniBand), DGX GB300 SuperPOD (144 nodes per SU, Q3400-RD, 800G InfiniBand) and NVL72 GB300 Spectrum-X (18 nodes per SU, 2 SUs per rail leaf, SN5600, 2 planes of 400G). Editing any value afterwards shows "Custom". Sources are listed in `docs/reference/rail-optimized-reference-architectures.md`.
+- **Partial SU**: the advisory `HPC_RAIL_PARTIAL_SU` appears when the quote or target node count does not fill its last SU, with the free slots.
+- **Leaf limit**: rail designs are two-level. If the leafs per plane exceed the spine radix, the blocking violation `HPC_RAIL_LEAF_LIMIT` is raised and the fabric is not sized.
+- **NVL72 spine gap**: at 8 SUs the rule gives 16 spines against 12 in the reference architecture, which does not run every leaf port up. The result is knowingly conservative.
+- **Q3400-RD** is unverified (named only in the GB300 reference architecture). The storage fabric is always a fat tree. See ADR-0030.
+
 ### Catalog Notes
 
 - **Q3200-RA** is not offered: it is two independent 36-port switches in one chassis, not one 72-port fabric switch.
-- The catalog holds 20 switches (NVIDIA InfiniBand and Ethernet, Dell Ethernet) and 19 NICs. Entries without a confirmed spec sheet (for example the ConnectX-6 Dx NIC) are suffixed "unverified" in the selects and raise `HPC_UNVERIFIED_CATALOG`.
+- The catalog holds 21 switches (NVIDIA InfiniBand and Ethernet, Dell Ethernet) and 19 NICs. Entries without a confirmed spec sheet (for example the ConnectX-6 Dx NIC) are suffixed "unverified" in the selects and raise `HPC_UNVERIFIED_CATALOG`.
 - Internal subnet manager limits: QM8700 2,048 endpoints, SB7800 and QM9700 2,000. Above the limit, UFM appliances are added.
 - Saved HPC inputs from an earlier version keep their models and receive a link speed; a model that does not support it shows as a violation.
 - An invalid saved profile is rejected with an alert, and export is disabled while the BOM is empty.
@@ -303,7 +314,7 @@ The **Planes** select (1, 2, 4 or 8, per compute and storage fabric) splits each
 
 - One link speed per fabric (100, 200, 400 or 800 Gb/s). Mixed-speed uplinks are a future extension (ADR-0028).
 - The 1.6T switches (Z9964F-ON, SN6600) are sized as 128 x 800G. No NIC runs a 1.6T link: ConnectX-9 is 800G per port.
-- Fat tree only. The levels are chosen automatically: 2 levels, then 3 when the 2-level capacity is exceeded. Rail-optimized and dragonfly topologies are not offered.
+- The compute fabric is either fat-tree or rail-optimized; the storage fabric is fat-tree only. Fat-tree levels are chosen automatically (2, then 3 when the 2-level capacity is exceeded). Rail designs are 2-level: beyond the spine radix `HPC_RAIL_LEAF_LIMIT` fires. Dragonfly and core tiers are not offered.
 - On switches with twin-port cages the leaf split follows cages, so the achieved ratio can be slightly under the requested one: QM9700 at 4:1 gives 50 down and 14 up ports.
 - The frontend network is capped at 100G.
 - Power is not budgeted.

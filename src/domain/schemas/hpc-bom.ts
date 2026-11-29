@@ -48,6 +48,15 @@ export const FabricBOMSchema = z.object({
   up: count,
   /** down / up */
   oversubscriptionRatio: z.number(),
+  /** Rail-optimized design of the compute fabric; null for fat-tree and storage */
+  rail: z.object({
+    suNodes: count,
+    railsPerPlane: count,
+    /** SUs per leaf group (k) and leafs per rail per group (m) */
+    susPerGroup: count,
+    leafsPerRailPerGroup: count,
+    targetSUs: count,
+  }).nullable(),
   target: FabricCountsSchema,
   existing: FabricCountsSchema,
   toOrder: FabricCountsSchema,
@@ -84,6 +93,12 @@ export const HPCConstraintViolationSchema = z.discriminatedUnion('code', [
     linksPerNode: z.number(),
     planes: z.number(),
   }),
+  z.object({
+    code: z.literal('HPC_RAIL_LEAF_LIMIT'),
+    fabric: FabricRoleSchema,
+    leafs: z.number(),
+    maxLeafs: z.number(),
+  }),
 ]);
 
 export const HPCAdvisorySchema = z.discriminatedUnion('code', [
@@ -108,6 +123,13 @@ export const HPCAdvisorySchema = z.discriminatedUnion('code', [
     requiredSpines: z.number(),
     roundedSpines: z.number(),
     uplinksPerLeaf: z.number(),
+  }),
+  z.object({
+    code: z.literal('HPC_RAIL_PARTIAL_SU'),
+    fabric: FabricRoleSchema,
+    nodes: z.number(),
+    suNodes: z.number(),
+    freeSlots: z.number(),
   }),
 ]);
 

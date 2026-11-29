@@ -26,6 +26,7 @@ import type { RackConfig } from '../schemas/input';
 import { type CablingTier, nodeLeafCounts, reachExceeded, switchTierCounts } from './hpc/cabling';
 import { type FatTreeDesign, type FatTreeParams, designFatTree, threeLevelCapacity } from './hpc/fat-tree';
 import { builtSwitches, diffCounts } from './hpc/phases';
+import { type RailParams, railBuilt, railGroups, railTargetDesign } from './hpc/rail';
 import { calculateBOM } from './sizing';
 
 type SharedAdvisory = z.infer<typeof AdvisorySchema>;
@@ -43,6 +44,8 @@ interface FabricCtx {
   target: FatTreeDesign;
   linksPerNic: number;
   planes: PlaneCount;
+  /** Rail-optimized design (compute only); null for fat-tree */
+  rail: (RailParams & { railsPerPlane: number }) | null;
   input: HPCSizingInput;
 }
 
@@ -136,7 +139,9 @@ function cablingFor(c: FabricCtx, nodes: number, sw: { leafs: number; aggregatio
 }
 
 function countsAt(c: FabricCtx, nodes: number): CountsWithRounding {
-  const sw = builtSwitches(endpointsFor(c, nodes), c.target, c.params, c.input.spinePolicy);
+  const sw = c.rail
+    ? railBuilt(nodes, c.rail, c.rail.railsPerPlane, c.target, c.params, c.input.spinePolicy)
+    : builtSwitches(endpointsFor(c, nodes), c.target, c.params, c.input.spinePolicy);
   const k = c.planes;
   return {
     leafs: sw.leafs * k,
@@ -158,6 +163,22 @@ function reachAdvisories(c: FabricCtx, target: FabricCounts): HPCAdvisory[] {
       ? []
       : [{ code: 'HPC_REACH_EXCEEDED' as const, fabric: c.fabric, tier: t.tier, medium: t.medium, distanceM, maxReachM }];
   });
+}
+
+/** Quote point and target, once when they coincide; never the existing phase. */
+function partialSUAdvisories(c: FabricCtx): HPCAdvisory[] {
+  if (!c.rail) return [];
+  const { suNodes } = c.rail;
+  const points = [...new Set([c.input.deployedNodes + c.input.quoteNodes, c.input.targetNodes])];
+  return points
+    .filter((nodes) => nodes > 0 && nodes % suNodes !== 0)
+    .map((nodes) => ({
+      code: 'HPC_RAIL_PARTIAL_SU' as const,
+      fabric: c.fabric,
+      nodes,
+      suNodes,
+      freeSlots: suNodes * Math.ceil(nodes / suNodes) - nodes,
+    }));
 }
 
 function fabricAdvisories(c: FabricCtx, existing: FabricCounts, toOrder: FabricCounts, target: CountsWithRounding): HPCAdvisory[] {
@@ -185,7 +206,7 @@ function fabricAdvisories(c: FabricCtx, existing: FabricCounts, toOrder: FabricC
       ? [{ code: 'HPC_UNVERIFIED_CATALOG', modelId: `reach:${t.medium}@${lane}G` }]
       : [];
   });
-  return [...recabling, ...reachAdvisories(c, target), ...unverified, ...unverifiedReach, ...rounding];
+  return [...recabling, ...partialSUAdvisories(c), ...reachAdvisories(c, target), ...unverified, ...unverifiedReach, ...rounding];
 }
 
 function techViolation(fabric: FabricRole, f: FabricInput, leaf: HPCSwitchSpec, spine: HPCSwitchSpec): HPCConstraintViolation | null {
@@ -219,6 +240,12 @@ function toBom(c: FabricCtx, existing: FabricCounts, toOrder: FabricCounts, targ
     down: c.target.down,
     up: c.target.up,
     oversubscriptionRatio: oversubscription(c.target),
+    rail: c.rail && {
+      suNodes: c.rail.suNodes,
+      railsPerPlane: c.rail.railsPerPlane,
+      ...(({ k, m }) => ({ susPerGroup: k, leafsPerRailPerGroup: m }))(railGroups(c.rail.suNodes, c.rail.susPerRailLeaf, c.target.down)),
+      targetSUs: Math.ceil(c.input.targetNodes / c.rail.suNodes),
+    },
     target,
     existing,
     toOrder,
@@ -254,11 +281,14 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
     leafPortsPerCage: leaf.portsPerCage[speed] ?? 1,
   };
   const endpoints = (input.targetNodes * linksPerNode) / planes;
-  const design = designFatTree(endpoints, params);
+  // Rail-optimized applies to the compute fabric only; storage ignores `rail`.
+  const rail = fabric === 'compute' && f.rail ? { ...f.rail, railsPerPlane: linksPerNode / planes } : null;
+  const design = rail ? railTargetDesign(input.targetNodes, rail, rail.railsPerPlane, params) : designFatTree(endpoints, params);
+  if (design && !('levels' in design)) return fail({ code: 'HPC_RAIL_LEAF_LIMIT', fabric, ...design });
   if (!design) {
     return fail({ code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric, endpoints, maxEndpoints: threeLevelCapacity(params) });
   }
-  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, linksPerNic, planes, input };
+  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, linksPerNic, planes, rail, input };
   const existing = countsAt(c, input.deployedNodes);
   const after = countsAt(c, input.deployedNodes + input.quoteNodes);
   const target = countsAt(c, input.targetNodes);

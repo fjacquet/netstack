@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_HPC_INPUT } from '../schemas/defaults';
 import type { FabricCounts } from '../schemas/hpc-bom';
 import type { HPCSizingInput } from '../schemas/hpc-input';
+import { type RailPresetId, applyRailPreset } from '../catalog/hpc-rail-presets';
 import { calculateHPCBOM, chunkRacks, diffFabricCounts } from './hpc-sizing';
 
 const base: HPCSizingInput = {
@@ -299,4 +300,59 @@ describe('calculateHPCBOM multi-plane', () => {
     expect(b.compute?.planes).toBe(1);
     expect(b.storage?.planes).toBe(2);
   });
+});
+
+describe('calculateHPCBOM rail-optimized', () => {
+  const railIn = (id: RailPresetId, nodes: number, o: Partial<HPCSizingInput> = {}): HPCSizingInput => ({
+    ...base, targetNodes: nodes, quoteNodes: nodes, deployedNodes: 0, ...o, compute: applyRailPreset(base.compute, id),
+  });
+  const size = (id: RailPresetId, nodes: number, o: Partial<HPCSizingInput> = {}) => calculateHPCBOM(railIn(id, nodes, o));
+  const check = (id: RailPresetId) => (nodes: number, leafs: number, spines: number) =>
+    expect(size(id, nodes).compute?.target).toMatchObject({ leafs, spines });
+
+  it.each([[32, 8, 4], [64, 16, 8], [96, 24, 16], [128, 32, 16]])('DGX H100 %i nodes: %i leafs, %i spines (RA table)', check('dgx-h100'));
+  it.each([[288, 16, 8], [576, 32, 18], [1152, 64, 36], [2304, 128, 72]])('DGX GB300 %i trays: %i leafs, %i spines (RA table)', check('dgx-gb300'));
+  it.each([[36, 8, 4], [72, 16, 8], [144, 32, 16]])('NVL72 GB300 %i trays: %i leafs, %i spines (RA: 12 at 144, documented gap)', check('nvl72-gb300-spx'));
+
+  it('buys the full SU for a partial one and advises', () => {
+    const b = size('dgx-h100', 40);
+    expect(b.compute?.target.leafs).toBe(16);
+    expect(b.advisories.filter((a) => a.code === 'HPC_RAIL_PARTIAL_SU')).toEqual([
+      { code: 'HPC_RAIL_PARTIAL_SU', fabric: 'compute', nodes: 40, suNodes: 32, freeSlots: 24 },
+    ]);
+    expect(b.compute?.target.cabling.find((t) => t.tier === 'node-leaf')?.links).toBe(320);
+  });
+  it('GB300 100 trays: an SU spans 2 leafs per rail (fat-tree would give 6)', () => check('dgx-gb300')(100, 8, 4));
+  it('reports free slots of a 10-node SU', () => {
+    const b = size('dgx-h100', 10);
+    expect(b.compute?.target.leafs).toBe(8);
+    expect(b.advisories.find((a) => a.code === 'HPC_RAIL_PARTIAL_SU')).toMatchObject({ freeSlots: 22 });
+  });
+  it('phases: day-one buys all spines first, pro-rata grows them', () => {
+    const o = { deployedNodes: 32, quoteNodes: 32, targetNodes: 128 };
+    const day = size('dgx-h100', 128, o).compute;
+    expect(day?.toOrder).toMatchObject({ leafs: 8, spines: 0 });
+    expect(day?.existing.spines).toBe(16);
+    const pro = size('dgx-h100', 128, { ...o, spinePolicy: 'pro-rata' }).compute;
+    expect(pro?.existing.spines).toBe(4);
+    expect(pro?.toOrder.spines).toBe(4);
+  });
+  it('raises the leaf limit above the spine ports', () => {
+    const b = size('dgx-h100', 2080);
+    expect(b.compute).toBeNull();
+    expect(b.violations).toContainEqual({ code: 'HPC_RAIL_LEAF_LIMIT', fabric: 'compute', leafs: 520, maxLeafs: 64 });
+  });
+  it('NVL72 with one plane has 8 rails', () => {
+    const i = railIn('nvl72-gb300-spx', 36);
+    const b = calculateHPCBOM({ ...i, compute: { ...i.compute, planes: 1 } }).compute;
+    expect(b?.rail?.railsPerPlane).toBe(8);
+    expect(b?.target.leafs).toBe(8);
+  });
+  it('ignores rail on storage', () => {
+    const plain = calculateHPCBOM({ ...base, storage: base.compute });
+    const railed = calculateHPCBOM({ ...base, storage: { ...base.compute, rail: { suNodes: 32 } } });
+    expect(railed.storage).toEqual(plain.storage);
+    expect(railed.storage?.rail).toBeNull();
+  });
+  it('fat-tree has no rail block', () => expect(calculateHPCBOM(base).compute?.rail).toBeNull());
 });

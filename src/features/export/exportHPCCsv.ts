@@ -9,9 +9,13 @@ const FABRIC_LABEL = { compute: 'Compute fabric', storage: 'Storage fabric' } as
 /** True when the BOM holds at least one fabric or a frontend network; an all-null BOM has nothing to export. */
 export const hasHPCExportContent = (bom: HPCBOM): boolean => !!(bom.compute || bom.storage || bom.frontendBom)
 
+const railNote = (f: FabricBOM): string =>
+  f.rail ? `; rail-optimized, ${f.rail.targetSUs} SU of ${f.rail.suNodes} nodes, ${f.rail.railsPerPlane} rails per plane` : ''
+
 const notesFor = (key: keyof Omit<FabricCounts, 'cabling'>, f: FabricBOM): string =>
   `existing: ${f.existing[key]} / target: ${f.target[key]}` +
-  (f.planes > 1 ? `; ${f.planes} planes × ${f.target[key] / f.planes} per plane` : '')
+  (f.planes > 1 ? `; ${f.planes} planes × ${f.target[key] / f.planes} per plane` : '') +
+  railNote(f)
 
 /** Switch and UFM rows: quantities are to order; existing/target go in the notes. */
 function equipmentRows(f: FabricBOM): CsvRow[] {

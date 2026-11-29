@@ -71,6 +71,11 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
           {fabric.planes > 1 && (
             <span className="rounded-md border px-2 py-0.5 text-sm font-normal">{t('hpc.bom.planesBadge', { planes: fabric.planes })}</span>
           )}
+          {fabric.rail && (
+            <span className="rounded-md border px-2 py-0.5 text-sm font-normal">
+              {t('hpc.bom.railBadge', { sus: fabric.rail.targetSUs, rails: fabric.rail.railsPerPlane })}
+            </span>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">

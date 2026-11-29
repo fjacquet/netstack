@@ -5,6 +5,7 @@ import { HPCInputAccordion } from './HPCInputAccordion'
 import { useHPCInputStore } from '@/store/hpcInputStore'
 import { HPCBOMPanel } from '@/features/sizing/hpc/HPCBOMPanel'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { HPCSizingInputSchema } from '@/domain/schemas/hpc-input'
 import { HPC_NIC_CATALOG, normalizeFabric, speedsFor } from '@/domain/catalog/hpc'
 
 // jsdom lacks the pointer-capture and scroll APIs Radix Select calls when opening
@@ -141,5 +142,58 @@ describe('HPCInputAccordion', () => {
     expect(compute().nicModel).toBe('CX7-OSFP')
     expect(document.getElementById('hpc-c-planes')!.textContent).toBe('2')
     expect(screen.getByTestId('hpc-violations').textContent).toMatch(/cannot be split evenly over 2 planes/)
+  })
+  describe('rail-optimized architecture', () => {
+    const pick = (id: string, name: string) => {
+      open(id)
+      fireEvent.click(screen.getByRole('option', { name }))
+    }
+
+    it('compute has an Architecture select defaulting to Fat-tree; storage has none', () => {
+      useHPCInputStore.getState().setInput({ storage: { ...compute() } })
+      render(<HPCInputAccordion />)
+      expect(document.getElementById('hpc-c-arch')!.textContent).toBe('Fat-tree')
+      expect(document.getElementById('hpc-s-arch')).toBeNull()
+      expect(screen.queryByLabelText('Nodes per SU')).toBeNull()
+    })
+
+    it('choosing Rail-optimized sets rail and shows the SU fields', () => {
+      render(<HPCInputAccordion />)
+      pick('hpc-c-arch', 'Rail-optimized')
+      expect(compute().rail).toEqual({ suNodes: 32 })
+      expect(screen.getByLabelText('Reference architecture')).toBeTruthy()
+      expect(screen.getByLabelText('Nodes per SU')).toBeTruthy()
+      expect(screen.getByLabelText('SUs per rail leaf')).toBeTruthy()
+    })
+
+    it('a preset sets the fabric but not the node counts; editing an SU field shows Custom', () => {
+      render(<HPCInputAccordion />)
+      const target = useHPCInputStore.getState().input.targetNodes
+      pick('hpc-c-arch', 'Rail-optimized')
+      pick('hpc-c-preset', 'NVL72 GB300 Spectrum-X')
+      expect(compute()).toMatchObject({ planes: 2, linkSpeedGbps: 400, leafModel: 'SN5600', rail: { suNodes: 18, susPerRailLeaf: 2 } })
+      expect(useHPCInputStore.getState().input.targetNodes).toBe(target)
+      expect(document.getElementById('hpc-c-preset')!.textContent).toBe('NVL72 GB300 Spectrum-X')
+      fireEvent.change(screen.getByLabelText('Nodes per SU'), { target: { value: '20' } })
+      expect(compute().rail).toEqual({ suNodes: 20, susPerRailLeaf: 2 })
+      expect(document.getElementById('hpc-c-preset')!.textContent).toBe('Custom')
+    })
+
+    it('SUs per rail leaf = 0 drops the cap and keeps the input valid', () => {
+      render(<HPCInputAccordion />)
+      pick('hpc-c-arch', 'Rail-optimized')
+      pick('hpc-c-preset', 'NVL72 GB300 Spectrum-X')
+      fireEvent.change(screen.getByLabelText('SUs per rail leaf'), { target: { value: '0' } })
+      expect(compute().rail).toEqual({ suNodes: 18 })
+      expect(compute().rail?.susPerRailLeaf).toBeUndefined()
+      expect(HPCSizingInputSchema.safeParse(useHPCInputStore.getState().input).success).toBe(true)
+    })
+
+    it('choosing Fat-tree removes rail', () => {
+      render(<HPCInputAccordion />)
+      pick('hpc-c-arch', 'Rail-optimized')
+      pick('hpc-c-arch', 'Fat-tree')
+      expect(compute().rail).toBeUndefined()
+    })
   })
 })

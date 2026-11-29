@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { useHPCInputStore } from '@/store/hpcInputStore'
 import { useHPCResultStore } from '@/store/hpcResultStore'
 import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
+import { applyRailPreset } from '@/domain/catalog/hpc-rail-presets'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
 import type { HPCAdvisory, HPCConstraintViolation } from '@/domain/schemas/hpc-bom'
 
@@ -66,12 +67,15 @@ describe('HPCBOMPanel', () => {
     { code: 'HPC_SWITCH_TECH_MISMATCH', fabric: 'compute', modelId: 'QM9700', tech: 'ethernet' },
     { code: 'HPC_SPEED_UNSUPPORTED', fabric: 'storage', modelId: 'QM9700', speedGbps: 800 },
     { code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric: 'compute', endpoints: 5000, maxEndpoints: 2048 },
+    { code: 'HPC_PLANE_SPLIT_UNEVEN', fabric: 'compute', linksPerNode: 1, planes: 2 },
+    { code: 'HPC_RAIL_LEAF_LIMIT', fabric: 'compute', leafs: 520, maxLeafs: 64 },
   ]
   const advisories: HPCAdvisory[] = [
     { code: 'HPC_RECABLING_REQUIRED', fabric: 'compute', spinesThisPhase: 8, targetSpines: 16 },
     { code: 'HPC_REACH_EXCEEDED', fabric: 'compute', tier: 'leaf-upper', medium: 'dac', distanceM: 15, maxReachM: 3 },
     { code: 'HPC_UNVERIFIED_CATALOG', modelId: 'X' },
     { code: 'HPC_SPINE_ROUNDING', fabric: 'compute', requiredSpines: 5, roundedSpines: 8, uplinksPerLeaf: 32 },
+    { code: 'HPC_RAIL_PARTIAL_SU', fabric: 'compute', nodes: 40, suNodes: 32, freeSlots: 24 },
   ]
 
   it.each([...violations, ...advisories])('$code renders with no raw interpolation placeholder', (item) => {
@@ -108,6 +112,24 @@ describe('HPCBOMPanel', () => {
     renderPanel()
     act(() => useHPCResultStore.setState({ violations: [{ code: 'LEAF_PORT_SATURATION', required: 60, available: 48 }] }))
     expect(screen.getByText(/60/, { selector: '[role="alert"] *' })).toBeTruthy()
+  })
+
+  describe('rail-optimized', () => {
+    const h100 = calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT, targetNodes: 128, quoteNodes: 128,
+      compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-h100'),
+    })
+
+    it('shows the rail badge', () => {
+      renderPanel()
+      act(() => useHPCResultStore.setState({ bom: h100 }))
+      expect(screen.getByText('Rail-optimized · 4 SU · 8 rails')).toBeTruthy()
+    })
+
+    it('fat-tree: no rail badge', () => {
+      renderPanel()
+      expect(screen.queryByText(/Rail-optimized/)).toBeNull()
+    })
   })
 
   describe('planes', () => {

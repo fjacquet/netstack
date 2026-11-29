@@ -19,6 +19,7 @@ Connectors, optics and cables are covered in the companion reference: `connector
 | QM9790 | NDR | 64×400G | 32 OSFP | 1U | 51.2 Tb/s | 720 W | 1,660 W | External (UFM) | ✅ |
 | Q3200-RA | XDR | 72×800G (2 independent switches × 36) | 36 OSFP224 | 2U | — | 862 W (passive) | 3,486 W (active) | *(verify)* | ✅ |
 | Q3400-RA | XDR | 144×800G | 72 OSFP224 (twin-port) | 4U | 115.2 Tb/s | 2,900 W (passive) | 7,000 W (active) | *(verify)* | ✅ |
+| Q3400-RD | XDR | 144×800G (assumed, as Q3400-RA) | 72 OSFP224 (twin-port, assumed) | 4U (assumed) | — | — | — | *(verify)* | ⚠️ named only in the DGX GB300 SuperPOD RA (144-port); no NVIDIA hardware page found, variant difference from RA unknown |
 | SB7800 | EDR | 36×100G | 36 QSFP28 | 1U | 7.2 Tb/s | 136 W (passive, ATIS) | 203.5 W (manual, ⚠️ third-party copy) | Internal, **up to 2k nodes** | ✅ (legacy, lifecycle not confirmed) |
 | QM8700 | HDR | 40×200G (80×100G HDR100 split, per-port) | 40 QSFP56 | 1U | 16 Tb/s | 274 W (ATIS, NVIDIA product page) | — | Internal, **up to 2,048 nodes** | ✅ (NVIDIA reports EoL: ⚠️) |
 | QM8790 | HDR | same as QM8700 | 40 QSFP56 | 1U | 16 Tb/s | not published | — | External (UFM) | ✅ (EoL ⚠️) |
@@ -134,6 +135,7 @@ Decision (coordinator, 2026-11-29): one link speed per fabric. 1.6T switches are
 | QM9700 | nvidia | infiniband | 32 OSFP | 400:2, 200:4 | 100 | 1 | true | https://docs.nvidia.com/networking/display/QM97X0PUB/Specifications |
 | QM9790 | nvidia | infiniband | 32 OSFP | 400:2, 200:4 | 100 | 1 | true | same |
 | Q3400-RA | nvidia | infiniband | 72 OSFP224 | 800:2 | 200 | 4 | true | https://networking-docs.nvidia.com/xdrswitcheshw/1.6/specifications |
+| Q3400-RD | nvidia | infiniband | 72 OSFP224 | 800:2 | 200 | 4 | false | https://docs.nvidia.com/pdf/dgx-spod-gb300-ra.pdf |
 | SN2700 | nvidia | ethernet | 32 QSFP28 | 100:1 | 25 | 1 | true | https://networking-docs.nvidia.com/sn2000hw/latest/specifications |
 | SN3700 | nvidia | ethernet | 32 QSFP56 | 200:1, 100:1 | 50 | 1 | true | https://networking-docs.nvidia.com/sn3000hw/specifications |
 | SN4600C | nvidia | ethernet | 64 QSFP28 | 100:1 | 25 | 2 | true | https://networking-docs.nvidia.com/sn4000hw/specifications |

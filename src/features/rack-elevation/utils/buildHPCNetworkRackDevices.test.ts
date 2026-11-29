@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { applyRailPreset, type RailPresetId } from '@/domain/catalog/hpc-rail-presets'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
 import type { FabricBOM, HPCBOM } from '@/domain/schemas/hpc-bom'
 import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
@@ -114,5 +115,43 @@ describe('buildHPCNetworkRackDevices', () => {
     expect(ids).toHaveLength(4)
     expect(ids).toContain('hpc-compute-p1-ufm-1')
     expect(ids).toContain('hpc-compute-p2-ufm-1')
+  })
+})
+
+describe('buildHPCNetworkRackDevices rail-optimized', () => {
+  const build = (preset: RailPresetId, nodes: number) =>
+    buildHPCNetworkRackDevices(
+      calculateHPCBOM({
+        ...DEFAULT_HPC_INPUT,
+        targetNodes: nodes,
+        quoteNodes: nodes,
+        compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, preset),
+      }),
+      42,
+    )
+
+  it('puts each SU group in its own rack, spines after', () => {
+    const racks = build('dgx-h100', 64)
+    expect(racks[0].map((d) => d.id)).toEqual(Array.from({ length: 8 }, (_, i) => `hpc-compute-su1-r${i + 1}`))
+    expect(racks[0][0].label).toBe('compute SU 1 R1')
+    expect(racks[1][0].id).toBe('hpc-compute-su2-r1')
+    expect(racks[2].every((d) => d.role === 'spine')).toBe(true)
+  })
+
+  it('labels NVL72 groups per plane (SU 1–2, SU 3)', () => {
+    const racks = build('nvl72-gb300-spx', 54)
+    const ids = racks.flat().map((d) => d.id)
+    expect(ids).toContain('hpc-compute-p1-su1-r1')
+    expect(ids).toContain('hpc-compute-p2-su2-r1')
+    expect(racks.flat().find((d) => d.id === 'hpc-compute-p1-su1-r1')!.label).toBe('compute plane 1 SU 1–2 R1')
+    expect(racks.flat().find((d) => d.id === 'hpc-compute-p1-su2-r1')!.label).toBe('compute plane 1 SU 3 R1')
+  })
+
+  it('labels GB300 leafs per part when a rail has several leafs (m = 2)', () => {
+    const labels = build('dgx-gb300', 144).flat().filter((d) => d.role === 'leaf').map((d) => d.label)
+    expect(labels).toHaveLength(8)
+    expect(labels).toContain('compute SU 1 R1.1')
+    expect(labels).toContain('compute SU 1 R1.2')
+    expect(new Set(labels).size).toBe(8)
   })
 })

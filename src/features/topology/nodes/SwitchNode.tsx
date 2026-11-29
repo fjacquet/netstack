@@ -52,7 +52,7 @@ export function SwitchNode({ data }: NodeProps<SwitchNodeType>) {
   return (
     <div
       role="button"
-      aria-label={t('topology.nodeAriaLabel', { model: data.model, role: data.role })}
+      aria-label={t('topology.nodeAriaLabel', { model: data.model, role: data.role }) + (data.label ? ` ${data.label}` : '')}
       className={[
         'rounded-lg p-2 min-w-[120px] min-h-[64px] shadow-sm hover:shadow-md transition-shadow',
         'border-2 hover:border-[3px] cursor-pointer select-none',
@@ -70,6 +70,9 @@ export function SwitchNode({ data }: NodeProps<SwitchNodeType>) {
         <span className="text-[12px] font-semibold leading-tight text-foreground capitalize text-center">
           {data.role}
         </span>
+        {data.label && (
+          <span className="text-[12px] leading-tight text-foreground text-center">{data.label}</span>
+        )}
         {data.status && (
           <span className="text-[12px] leading-tight text-muted-foreground text-center">
             {t(`hpc.topology.status.${data.status}`)}

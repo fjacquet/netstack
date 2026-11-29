@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-NetStack is a client-side network sizing calculator supporting four modes: **Ethernet** (Dell Leaf-Spine + OOB under SONiC), **FC SAN** (Brocade Fibre Channel fabrics), **Converged** (combined Ethernet + FC in a single design — v3.0, in progress), and **HPC Cluster** (InfiniBand/Ethernet fat-tree compute and storage fabrics with phased growth, plus a frontend/OOB network — v7.0, speed range 100G-800G and Broadcom NICs — v7.1, multi-plane fabrics — v7.2). It takes server count and connectivity inputs and produces a Bill of Materials with topology diagrams. No backend — pure browser PWA deployed to GitHub Pages with offline support via Workbox service worker.
+NetStack is a client-side network sizing calculator supporting four modes: **Ethernet** (Dell Leaf-Spine + OOB under SONiC), **FC SAN** (Brocade Fibre Channel fabrics), **Converged** (combined Ethernet + FC in a single design — v3.0, in progress), and **HPC Cluster** (InfiniBand/Ethernet fat-tree compute and storage fabrics with phased growth, plus a frontend/OOB network — v7.0, speed range 100G-800G and Broadcom NICs — v7.1, multi-plane fabrics — v7.2, rail-optimized compute fabrics — v7.3). It takes server count and connectivity inputs and produces a Bill of Materials with topology diagrams. No backend — pure browser PWA deployed to GitHub Pages with offline support via Workbox service worker.
 
-**Status**: v2.0 shipped (Ethernet + FC SAN complete), v3.0 in progress (converged mode), v7.0 HPC Cluster and v7.1 (100G-800G link speeds, 19 NICs incl. Broadcom, in-app Reference page) on branch `feat/hpc-cluster-mode`, v7.2 multi-plane fabrics (ADR-0029) on branch `feat/hpc-multi-plane`.
+**Status**: v2.0 shipped (Ethernet + FC SAN complete), v3.0 in progress (converged mode), v7.0 HPC Cluster and v7.1 (100G-800G link speeds, 19 NICs incl. Broadcom, in-app Reference page) on branch `feat/hpc-cluster-mode`, v7.2 multi-plane fabrics (ADR-0029) on branch `feat/hpc-multi-plane`, v7.3 rail-optimized compute fabrics (ADR-0030) on branch `feat/hpc-rail-optimized`.
 
 ## Build & Test Commands
 
@@ -66,7 +66,7 @@ Pure TypeScript — zero React dependencies. Testable in isolation with Vitest (
 
 Parallel to Ethernet and FC (ADR-0024); `calculateBOM`, `calculateThreeTierBOM`, `calculateFCBOM` and `calculateConvergedBOM` are untouched.
 
-- **`catalog/hpc.ts`** — `HPC_SWITCH_CATALOG` (20 NVIDIA/Dell models), `HPC_NIC_CATALOG` (19 NICs: ConnectX-6/7/8/9, BlueField-3, Broadcom Thor), `HPC_REACH_M`; types in `catalog/hpc-types.ts`
+- **`catalog/hpc.ts`** — `HPC_SWITCH_CATALOG` (21 NVIDIA/Dell models), `HPC_NIC_CATALOG` (19 NICs: ConnectX-6/7/8/9, BlueField-3, Broadcom Thor), `HPC_REACH_M`; types in `catalog/hpc-types.ts`
 - **`schemas/hpc-input.ts`**, **`schemas/hpc-bom.ts`** — `HPCSizingInput` and `HPCBOM` Zod schemas; `DEFAULT_HPC_INPUT` in `schemas/defaults.ts`
 - **`engine/hpc/fat-tree.ts`** — `designFatTree()` radix-driven fat-tree design (ADR-0027)
 - **`engine/hpc/phases.ts`** — `builtSwitches()` / `diffCounts()` for phased growth (ADR-0025)
@@ -114,7 +114,7 @@ React components organized by feature: input form, BOM panel, topology diagram, 
 | X7-4 | Gen7 | 64G | 192 | 48 | Yes |
 | X7-8 | Gen7 | 64G | 384 | 96 | Yes |
 
-### HPC — Switches (20 models) and NICs (19), `src/domain/catalog/hpc.ts`
+### HPC — Switches (21 models) and NICs (19), `src/domain/catalog/hpc.ts`
 
 One link speed per fabric: `linkSpeedGbps` ∈ 100/200/400/800. 1.6T switches are sized as 128×800G (ADR-0028).
 
@@ -123,7 +123,7 @@ One link speed per fabric: `linkSpeedGbps` ∈ 100/200/400/800. 1.6T switches ar
 | 100G | NVIDIA SB7800 (IB), SN2700, SN4600C; Dell S5232F-ON, Z9264F-ON |
 | 200G | NVIDIA QM8700/QM8790 (IB), SN3700 |
 | 400G | NVIDIA QM9700/QM9790 (IB), SN4700, SN5400; Dell Z9332F-ON, Z9432F-ON |
-| 800G | NVIDIA Q3400-RA (IB), SN5600, SN5610, SN6600 (1.6T cages); Dell Z9864F-ON, Z9964F-ON (1.6T cages) |
+| 800G | NVIDIA Q3400-RA (IB), Q3400-RD (IB, unverified), SN5600, SN5610, SN6600 (1.6T cages); Dell Z9864F-ON, Z9964F-ON (1.6T cages) |
 
 NICs: NVIDIA ConnectX-6 (3 variants incl. Dx), ConnectX-7 (3), ConnectX-8 (3), ConnectX-9 (2), BlueField-3 (3); Broadcom Thor (5, Ethernet only). Only CX6DX-100 is unverified. Q3200-RA is excluded (two independent 36-port switches in one chassis). Full values and sources: `docs/reference/hpc-ai-hardware-catalog.md` and `docs/reference/connectors-optics-cables.md`, also rendered in the app at `#/reference` (`src/features/reference/`).
 
@@ -144,6 +144,7 @@ NICs: NVIDIA ConnectX-6 (3 variants incl. Dx), ConnectX-7 (3), ConnectX-8 (3), C
 - **3 levels**: `leafsPerPod = floor(spineRadix/2)`, `pods = ceil(leafs / leafsPerPod)`, `aggregations = pods · up`
 - **Phases**: to order = built(after) − built(before) on the target structure; spine policy `day-one` or `pro-rata` (`HPC_RECABLING_REQUIRED`)
 - **Planes**: per-plane fat-tree × P (ADR-0029); links per node must divide by P (`HPC_PLANE_SPLIT_UNEVEN`)
+- **Rail-optimized**: compute only, leafs per started SU, spines by divisor rule (ADR-0030)
 - Default fixture (QM9700, 1:1, target 1024, quote 256): 32 target leafs, 16 spines; 8 leafs to order
 
 ## Key Conventions

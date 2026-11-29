@@ -21,6 +21,7 @@ export const HPC_SWITCH_MODEL_IDS = [
   'QM9700',
   'QM9790',
   'Q3400-RA',
+  'Q3400-RD',
   'SN5600',
   'SN5610',
   'Z9864F-ON',
@@ -69,6 +70,8 @@ const SB7800 = 'https://network.nvidia.com/files/doc-2020/pb-sb7800.pdf';
 const QM87 = 'https://networking-docs.nvidia.com/qm87xx/public-view';
 const QM97 = 'https://docs.nvidia.com/networking/display/QM97X0PUB/Specifications';
 const XDR = 'https://networking-docs.nvidia.com/xdrswitcheshw/1.6/specifications';
+// Q3400-RD: named only in the DGX GB300 SuperPOD RA; no NVIDIA hardware page found, geometry assumed equal to Q3400-RA.
+const GB300_RA = 'https://docs.nvidia.com/pdf/dgx-spod-gb300-ra.pdf';
 const SN2000 = 'https://networking-docs.nvidia.com/sn2000hw/latest/specifications';
 const SN3000 = 'https://networking-docs.nvidia.com/sn3000hw/specifications';
 const SN4000 = 'https://networking-docs.nvidia.com/sn4000hw/specifications';
@@ -112,6 +115,10 @@ export const HPC_SWITCH_CATALOG: Readonly<Record<HPCSwitchModelId, HPCSwitchSpec
   'Q3400-RA': {
     modelId: 'Q3400-RA', vendor: 'nvidia', tech: 'infiniband', cages: 72,
     portsPerCage: { 800: 2 }, laneGbps: 200, uHeight: 4, verified: true, sourceUrl: XDR,
+  },
+  'Q3400-RD': {
+    modelId: 'Q3400-RD', vendor: 'nvidia', tech: 'infiniband', cages: 72,
+    portsPerCage: { 800: 2 }, laneGbps: 200, uHeight: 4, verified: false, sourceUrl: GB300_RA,
   },
   SN2700: {
     modelId: 'SN2700', vendor: 'nvidia', tech: 'ethernet', cages: 32,

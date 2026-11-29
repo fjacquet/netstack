@@ -30,6 +30,8 @@ export function violationBody(t: TFunction, v: HPCConstraintViolation): string {
       return t('hpc.bom.violationCapacity', { fabric: t(`hpc.bom.fabric.${v.fabric}`), endpoints: v.endpoints, maxEndpoints: v.maxEndpoints })
     case 'HPC_PLANE_SPLIT_UNEVEN':
       return t('hpc.bom.violationPlaneSplit', { fabric: t(`hpc.bom.fabric.${v.fabric}`), linksPerNode: v.linksPerNode, planes: v.planes })
+    case 'HPC_RAIL_LEAF_LIMIT':
+      return t('hpc.bom.violationRailLeafLimit', { fabric: t(`hpc.bom.fabric.${v.fabric}`), leafs: v.leafs, maxLeafs: v.maxLeafs })
   }
 }
 
@@ -49,5 +51,7 @@ export function advisoryBody(t: TFunction, a: HPCAdvisory): string {
         fabric: t(`hpc.bom.fabric.${a.fabric}`), requiredSpines: a.requiredSpines,
         roundedSpines: a.roundedSpines, uplinksPerLeaf: a.uplinksPerLeaf,
       })
+    case 'HPC_RAIL_PARTIAL_SU':
+      return t('hpc.bom.advisoryRailPartialSU', { fabric: t(`hpc.bom.fabric.${a.fabric}`), nodes: a.nodes, suNodes: a.suNodes, freeSlots: a.freeSlots })
   }
 }

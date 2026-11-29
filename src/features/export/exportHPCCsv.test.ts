@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
+import { applyRailPreset } from '@/domain/catalog/hpc-rail-presets'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
 import { buildHPCCsvRows, buildHPCCsvString, hasHPCExportContent } from './exportHPCCsv'
 
@@ -26,6 +27,22 @@ describe('buildHPCCsvString', () => {
 
   it('omits the frontend section when frontendBom is null', () => {
     expect(buildHPCCsvString({ ...defaultBom, frontendBom: null })).not.toContain('Frontend & OOB')
+  })
+})
+
+describe('rail-optimized', () => {
+  const h100 = calculateHPCBOM({
+    ...DEFAULT_HPC_INPUT, targetNodes: 128, quoteNodes: 128,
+    compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-h100'),
+  })
+
+  it('appends the rail text to leaf notes', () => {
+    const notes = buildHPCCsvRows(h100).find((r) => r.role === 'Leaf')?.notes
+    expect(notes?.endsWith('; rail-optimized, 4 SU of 32 nodes, 8 rails per plane')).toBe(true)
+  })
+
+  it('fat-tree notes have no rail text', () => {
+    expect(buildHPCCsvRows(defaultBom).find((r) => r.role === 'Leaf')?.notes).not.toContain('rail')
   })
 })
 
