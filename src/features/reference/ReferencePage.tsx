@@ -48,6 +48,7 @@ function markdownComponents(names: Map<number, string>): Components {
   return {
     // Keyboard-scrollable labelled region; sticky opaque header via the .ref-table rules in index.css
     table: ({ node, ...props }: ComponentProps<'table'> & { node?: { position?: { start: { line: number } } } }) => (
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable table region must be keyboard-focusable (WCAG 2.1.1)
       <div role="region" tabIndex={0} aria-label={names.get(node?.position?.start.line ?? 0)} className="ref-region">
         <table {...props} className="ref-table" />
       </div>
