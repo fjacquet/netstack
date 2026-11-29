@@ -3,22 +3,23 @@ import { buildCsvRows, wrapCsvValue } from './exportCsv'
 import type { CsvRow } from './types'
 
 const HEADER = 'Category,Model / Type,Role,Quantity,Unit,Connectivity,Notes'
+const MEDIUM_LABEL = { dac: 'DAC', 'active-copper': 'Active copper', aoc: 'AOC', optics: 'Optics' } as const
 const FABRIC_LABEL = { compute: 'Compute fabric', storage: 'Storage fabric' } as const
 
 const notesFor = (key: keyof Omit<FabricCounts, 'cabling'>, f: FabricBOM): string =>
   `existing: ${f.existing[key]} / target: ${f.target[key]}`
 
 /** Switch and UFM rows: quantities are to order; existing/target go in the notes. */
-function equipmentRows(f: FabricBOM, leafModel: string, spineModel: string): CsvRow[] {
+function equipmentRows(f: FabricBOM): CsvRow[] {
   const conn = `${f.speedGbps}G`
   const switchRow = (key: 'leafs' | 'aggregations' | 'spines', role: string, model: string): CsvRow => ({
     category: 'Switch', modelOrType: model, role, quantity: f.toOrder[key], unit: 'each',
     connectivity: conn, notes: notesFor(key, f),
   })
   return [
-    switchRow('leafs', 'Leaf', leafModel),
-    ...(f.levels === 3 ? [switchRow('aggregations', 'Aggregation', spineModel)] : []),
-    switchRow('spines', 'Spine', spineModel),
+    switchRow('leafs', 'Leaf', f.leafModel),
+    ...(f.levels === 3 ? [switchRow('aggregations', 'Aggregation', f.spineModel)] : []),
+    switchRow('spines', 'Spine', f.spineModel),
     ...(f.toOrder.ufmAppliances > 0 || f.target.ufmAppliances > 0
       ? [{
           category: 'Appliance' as const, modelOrType: 'UFM', role: 'Subnet manager',
@@ -32,24 +33,22 @@ function equipmentRows(f: FabricBOM, leafModel: string, spineModel: string): Csv
 function cablingRows(f: FabricBOM): CsvRow[] {
   const conn = `${f.speedGbps}G`
   return f.toOrder.cabling.flatMap((c): CsvRow[] => ([
-    { category: 'Cable', modelOrType: c.tier, role: c.tier, quantity: c.cables, unit: 'each', connectivity: conn, notes: c.medium },
+    { category: 'Cable', modelOrType: `${MEDIUM_LABEL[c.medium]} ${conn}`, role: c.tier, quantity: c.cables, unit: 'each', connectivity: conn, notes: `${c.tier}, ${c.links} links` },
     { category: 'Transceiver', modelOrType: `${conn} optic (switch side)`, role: c.tier, quantity: c.switchTransceivers, unit: 'each', connectivity: conn, notes: '' },
     { category: 'Transceiver', modelOrType: `${conn} optic (NIC side)`, role: c.tier, quantity: c.nicTransceivers, unit: 'each', connectivity: conn, notes: '' },
   ] satisfies CsvRow[]).filter((r) => r.quantity > 0))
 }
 
 /** CSV rows for one fabric; aggregation switches use the spine model. */
-export function buildFabricCsvRows(f: FabricBOM, leafModel: string, spineModel: string): CsvRow[] {
-  return [...equipmentRows(f, leafModel, spineModel), ...cablingRows(f)]
+export function buildFabricCsvRows(f: FabricBOM): CsvRow[] {
+  return [...equipmentRows(f), ...cablingRows(f)]
 }
 
 const fabricsOf = (bom: HPCBOM) =>
   [
-    { label: FABRIC_LABEL.compute, fabric: bom.compute, input: bom.input.compute },
-    { label: FABRIC_LABEL.storage, fabric: bom.storage, input: bom.input.storage },
-  ].flatMap(({ label, fabric, input }) =>
-    fabric && input ? [{ label, rows: buildFabricCsvRows(fabric, input.leafModel, input.spineModel) }] : [],
-  )
+    { label: FABRIC_LABEL.compute, fabric: bom.compute },
+    { label: FABRIC_LABEL.storage, fabric: bom.storage },
+  ].flatMap(({ label, fabric }) => (fabric ? [{ label, rows: buildFabricCsvRows(fabric) }] : []))
 
 export function buildHPCCsvRows(bom: HPCBOM): CsvRow[] {
   return fabricsOf(bom).flatMap((f) => f.rows)

@@ -31,13 +31,12 @@ export function HPCNetStackDocument({ bom }: HPCNetStackDocumentProps) {
     ...violations.map((v) => ({ title: t(`hpc.bom.violationTitle.${v.code}`), body: violationBody(t, v) })),
     ...advisories.map((a) => ({ title: t(`hpc.bom.advisoryTitle.${a.code}`), body: advisoryBody(t, a) })),
   ]
-  const { compute, storage } = bom.input
 
   return (
     <Document title="NetStack -- HPC Cluster Sizing Report" author="NetStack" subject="HPC cluster fabric BOM Report">
       <CoverPage generatedDate={generatedDate} />
-      {bom.compute && <HPCFabricPage fabric={bom.compute} leafModel={compute.leafModel} spineModel={compute.spineModel} />}
-      {bom.storage && storage && <HPCFabricPage fabric={bom.storage} leafModel={storage.leafModel} spineModel={storage.spineModel} />}
+      {bom.compute && <HPCFabricPage fabric={bom.compute} />}
+      {bom.storage && <HPCFabricPage fabric={bom.storage} />}
       {bom.frontendBom && <BOMPage bom={bom.frontendBom} />}
       {ethViolations.length > 0 && <ViolationsPage violations={ethViolations} />}
       {messages.length > 0 && (

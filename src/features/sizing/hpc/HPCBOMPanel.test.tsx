@@ -18,6 +18,12 @@ describe('HPCBOMPanel', () => {
     expect(screen.getByTestId('compute-spines-target').textContent).toBe('16')
   })
 
+  it('names the leaf and spine models in the role cells', () => {
+    renderPanel()
+    const card = screen.getByTestId('hpc-fabric-compute')
+    expect(within(card).getAllByText('QM9700').length).toBe(2)
+  })
+
   it('quoteNodes 0 hides the frontend section', () => {
     act(() => useHPCInputStore.getState().setInput({ quoteNodes: 0 }))
     renderPanel()

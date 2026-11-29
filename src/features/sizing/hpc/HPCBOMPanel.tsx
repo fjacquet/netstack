@@ -77,7 +77,12 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
             <TableBody>
               {rows.filter((r) => r.show).map(({ key }) => (
                 <TableRow key={key}>
-                  <TableCell>{t(`hpc.bom.role.${key}`)}</TableCell>
+                  <TableCell>
+                    {t(`hpc.bom.role.${key}`)}
+                    {key !== 'ufmAppliances' && (
+                      <span className="ml-2 font-mono text-xs text-muted-foreground">{key === 'leafs' ? fabric.leafModel : fabric.spineModel}</span>
+                    )}
+                  </TableCell>
                   <TableCell data-testid={`${id}-${key}-toOrder`}>{fabric.toOrder[key]}</TableCell>
                   <TableCell data-testid={`${id}-${key}-existing`}>{fabric.existing[key]}</TableCell>
                   <TableCell data-testid={`${id}-${key}-target`}>{fabric.target[key]}</TableCell>

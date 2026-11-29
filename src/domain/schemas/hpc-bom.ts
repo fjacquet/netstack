@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { CABLING_TIERS } from '../engine/hpc/cabling';
 import { FABRIC_TECHS, LINK_SPEEDS } from '../catalog/hpc-types';
+import { HPC_SWITCH_MODEL_IDS } from '../catalog/hpc';
 import { AdvisorySchema, ConstraintViolationSchema, NetworkBOMSchema } from './bom';
 import { CableMediumSchema, FABRIC_ROLES, HPCSizingInputSchema } from './hpc-input';
 
@@ -35,6 +36,9 @@ export const FabricCountsSchema = z.object({
 export const FabricBOMSchema = z.object({
   fabric: FabricRoleSchema,
   tech: z.enum(FABRIC_TECHS),
+  /** Leaf model; the aggregation tier uses the spine model */
+  leafModel: z.enum(HPC_SWITCH_MODEL_IDS),
+  spineModel: z.enum(HPC_SWITCH_MODEL_IDS),
   speedGbps: z.union(LINK_SPEEDS.map((s) => z.literal(s)) as [z.ZodLiteral<(typeof LINK_SPEEDS)[number]>, ...z.ZodLiteral<(typeof LINK_SPEEDS)[number]>[]]),
   levels: z.union([z.literal(2), z.literal(3)]),
   /** Leaf ports facing nodes / facing the upper tier */

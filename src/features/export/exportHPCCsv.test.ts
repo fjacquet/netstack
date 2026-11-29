@@ -45,6 +45,16 @@ describe('buildHPCCsvRows', () => {
   })
 })
 
+describe('cable lines', () => {
+  it('carry medium and speed in the type column, tier and links in the notes', () => {
+    const cables = buildHPCCsvRows(defaultBom).filter((r) => r.category === 'Cable')
+    expect(cables).toContainEqual(
+      expect.objectContaining({ modelOrType: 'AOC 400G', role: 'node-leaf', quantity: 256, notes: 'node-leaf, 256 links' }),
+    )
+    expect(cables).toContainEqual(expect.objectContaining({ modelOrType: 'Optics 400G', role: 'leaf-upper' }))
+  })
+})
+
 describe('buildHPCCsvString fabrics', () => {
   it('adds an Aggregation row with the spine model for a 3-level fabric', () => {
     const bom = calculateHPCBOM({

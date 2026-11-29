@@ -1,6 +1,5 @@
 import { HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
 import type { FabricBOM, HPCBOM } from '@/domain/schemas/hpc-bom'
-import type { FabricInput } from '@/domain/schemas/hpc-input'
 import type { RackDevice } from '../types'
 import { positionDeviceGroup } from './buildRackDevices'
 
@@ -11,9 +10,9 @@ const repeat = (count: number, make: (n: number) => RawDevice): RawDevice[] =>
   Array.from({ length: count }, (_, i) => make(i + 1))
 
 /** One fabric's devices in order: leafs, aggregations, spines, UFM. Aggregations use the spine model. */
-function fabricDevices(fabric: FabricBOM, input: FabricInput): RawDevice[] {
+function fabricDevices(fabric: FabricBOM): RawDevice[] {
   const { leafs, aggregations, spines, ufmAppliances } = fabric.toOrder
-  const switches = (role: 'leaf' | 'aggregation' | 'spine', model: FabricInput['leafModel'], count: number, name: string) =>
+  const switches = (role: 'leaf' | 'aggregation' | 'spine', model: FabricBOM['leafModel'], count: number, name: string) =>
     repeat(count, (n) => ({
       id: `hpc-${fabric.fabric}-${role}-${n}`,
       model,
@@ -24,9 +23,9 @@ function fabricDevices(fabric: FabricBOM, input: FabricInput): RawDevice[] {
       totalPorts: 0,
     }))
   return [
-    ...switches('leaf', input.leafModel, leafs, 'Leaf'),
-    ...switches('aggregation', input.spineModel, aggregations, 'Aggregation'),
-    ...switches('spine', input.spineModel, spines, 'Spine'),
+    ...switches('leaf', fabric.leafModel, leafs, 'Leaf'),
+    ...switches('aggregation', fabric.spineModel, aggregations, 'Aggregation'),
+    ...switches('spine', fabric.spineModel, spines, 'Spine'),
     ...repeat(ufmAppliances, (n) => ({
       id: `hpc-${fabric.fabric}-ufm-${n}`,
       model: 'UFM',
@@ -59,8 +58,8 @@ function packRacks(devices: RawDevice[], rackUnits: number): RawDevice[][] {
  */
 export function buildHPCNetworkRackDevices(bom: HPCBOM, rackUnits: number): RackDevice[][] {
   const devices = [
-    ...(bom.compute ? fabricDevices(bom.compute, bom.input.compute) : []),
-    ...(bom.storage && bom.input.storage ? fabricDevices(bom.storage, bom.input.storage) : []),
+    ...(bom.compute ? fabricDevices(bom.compute) : []),
+    ...(bom.storage ? fabricDevices(bom.storage) : []),
   ]
   return packRacks(devices, rackUnits).map((rack) => positionDeviceGroup(rack, 'BoR', rackUnits))
 }

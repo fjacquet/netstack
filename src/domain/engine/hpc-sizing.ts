@@ -21,14 +21,13 @@ import type {
   HPCConstraintViolation,
   TierCabling,
 } from '../schemas/hpc-bom';
-import type { FabricInput, HPCSizingInput } from '../schemas/hpc-input';
+import type { FabricInput, FabricRole, HPCSizingInput } from '../schemas/hpc-input';
 import type { RackConfig } from '../schemas/input';
 import { type CablingTier, nodeLeafCounts, reachExceeded, switchTierCounts } from './hpc/cabling';
 import { type FatTreeDesign, type FatTreeParams, designFatTree, threeLevelCapacity } from './hpc/fat-tree';
 import { builtSwitches, diffCounts } from './hpc/phases';
 import { calculateBOM } from './sizing';
 
-type FabricRole = 'compute' | 'storage';
 type SharedAdvisory = z.infer<typeof AdvisorySchema>;
 type Outcome = { bom: FabricBOM | null; violations: HPCConstraintViolation[]; advisories: HPCAdvisory[] };
 
@@ -195,6 +194,8 @@ function toBom(c: FabricCtx, existing: FabricCounts, toOrder: FabricCounts, targ
   return {
     fabric: c.fabric,
     tech: c.f.tech,
+    leafModel: c.f.leafModel,
+    spineModel: c.f.spineModel,
     speedGbps: c.speed,
     levels: c.target.levels,
     down: c.target.down,

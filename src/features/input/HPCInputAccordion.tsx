@@ -12,6 +12,7 @@ import { CABLE_MEDIA, FABRIC_TECHS, type FabricTech } from '@/domain/catalog/hpc
 import { SPINE_POLICIES } from '@/domain/engine/hpc/phases'
 import { SizingInputSchema } from '@/domain/schemas/input'
 import type { FabricInput, HPCSizingInput } from '@/domain/schemas/hpc-input'
+import { TECH_KEYS } from '@/features/sizing/hpc/hpcMessages'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -19,7 +20,6 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/
 
 const MEDIUM_KEYS = { dac: 'mediumDac', 'active-copper': 'mediumActiveCopper', aoc: 'mediumAoc', optics: 'mediumOptics' } as const
 const POLICY_KEYS = { 'day-one': 'policyDayOne', 'pro-rata': 'policyProRata' } as const
-const TECH_KEYS = { infiniband: 'techInfiniband', ethernet: 'techEthernet' } as const
 const FRONTEND = SizingInputSchema.shape
 
 /** Change a fabric's technology; leaf/spine keep their model only if it matches the new tech. */
@@ -109,7 +109,7 @@ function FabricFields({ prefix, showNic = false, fabric, onChange }: FabricField
   return (
     <div className="space-y-4">
       <SelField id={`${prefix}-tech`} label={t('hpc.tech')} value={fabric.tech}
-        options={FABRIC_TECHS.map((x) => ({ value: x, label: t(`hpc.${TECH_KEYS[x]}`) }))}
+        options={FABRIC_TECHS.map((x) => ({ value: x, label: t(TECH_KEYS[x]) }))}
         onChange={(v) => onChange(withTech(fabric, v as FabricTech))} />
       {showNic && (
         <>

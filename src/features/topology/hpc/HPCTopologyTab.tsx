@@ -1,3 +1,4 @@
+import type { FabricRole } from '@/domain/schemas/hpc-input'
 import { useMemo, useState } from 'react'
 import { ReactFlow, ReactFlowProvider, Background, Controls } from '@xyflow/react'
 import '@xyflow/react/dist/base.css'
@@ -18,7 +19,7 @@ export function HPCTopologyTab() {
   const { t } = useTranslation()
   const { theme } = useTheme()
   const bom = useHPCResultStore((s) => s.bom)
-  const [fabric, setFabric] = useState<'compute' | 'storage'>('compute')
+  const [fabric, setFabric] = useState<FabricRole>('compute')
   const selected = bom && bom[fabric] ? fabric : bom?.compute ? 'compute' : 'storage'
   const graph = useMemo(() => (bom ? buildHPCTopologyGraph(bom, selected) : null), [bom, selected])
   const colorMode =

@@ -1,5 +1,6 @@
 import type { Node, Edge } from '@xyflow/react'
 import type { HPCBOM, FabricBOM, FabricCounts } from '@/domain/schemas/hpc-bom'
+import type { FabricRole } from '@/domain/schemas/hpc-input'
 import type { SwitchNodeData, SwitchStatus, TopologyGraphResult } from '../types'
 
 const MAX_INDIVIDUAL = 16
@@ -26,9 +27,9 @@ function tierEntries(fabric: FabricBOM, tier: Tier): { status: SwitchStatus; cou
     .filter((e) => e.count > 0)
 }
 
-function tierNodes(bom: HPCBOM, fabric: FabricBOM, tier: Tier, row: number): Node<SwitchNodeData>[] {
+function tierNodes(fabric: FabricBOM, tier: Tier, row: number): Node<SwitchNodeData>[] {
   // Aggregation tier uses spineModel, matching the engine's aggSpineTier
-  const model = (tier === 'leafs' ? bom.input[fabric.fabric]?.leafModel : bom.input[fabric.fabric]?.spineModel) ?? ''
+  const model = tier === 'leafs' ? fabric.leafModel : fabric.spineModel
   const entries = tierEntries(fabric, tier)
   const aggregated = fabric.target[tier] > MAX_INDIVIDUAL
   return entries.map((e, i) => ({
@@ -71,13 +72,13 @@ function meshEdges(lower: Node<SwitchNodeData>[], upper: Node<SwitchNodeData>[])
  * Pure function: HPCBOM + fabric role -> { nodes, edges }.
  * One row per tier (spine on top); returns an empty graph when the fabric is absent.
  */
-export function buildHPCTopologyGraph(bom: HPCBOM, fabric: 'compute' | 'storage'): TopologyGraphResult {
+export function buildHPCTopologyGraph(bom: HPCBOM, fabric: FabricRole): TopologyGraphResult {
   const f = bom[fabric]
   if (!f) return { nodes: [], edges: [] }
   const tiers = (['spines', 'aggregations', 'leafs'] as const).filter(
     (t) => (f.target as FabricCounts)[t] > 0,
   )
-  const rows = tiers.map((t, row) => tierNodes(bom, f, t, row))
+  const rows = tiers.map((t, row) => tierNodes(f, t, row))
   return {
     nodes: rows.flat(),
     edges: rows.slice(1).flatMap((lower, i) => meshEdges(lower, rows[i])),

@@ -18,13 +18,11 @@ const styles = StyleSheet.create({
 
 interface HPCFabricPageProps {
   fabric: FabricBOM
-  leafModel: string
-  spineModel: string
 }
 
 /** One page per fabric: the to-order lines (same rows as the CSV export). */
-export function HPCFabricPage({ fabric, leafModel, spineModel }: HPCFabricPageProps) {
-  const rows = buildFabricCsvRows(fabric, leafModel, spineModel)
+export function HPCFabricPage({ fabric }: HPCFabricPageProps) {
+  const rows = buildFabricCsvRows(fabric)
   const title = fabric.fabric === 'compute' ? 'Compute fabric' : 'Storage fabric'
   return (
     <Page size="A4" style={styles.page}>

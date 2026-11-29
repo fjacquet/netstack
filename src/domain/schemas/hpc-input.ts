@@ -17,6 +17,7 @@ export const CableMediumSchema = z.enum(CABLE_MEDIA);
 
 /** Fabric roles; reused by the BOM schema. */
 export const FABRIC_ROLES = ['compute', 'storage'] as const;
+export type FabricRole = (typeof FABRIC_ROLES)[number];
 
 export const FabricInputSchema = z.object({
   tech: z.enum(FABRIC_TECHS),

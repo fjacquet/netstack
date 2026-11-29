@@ -20,8 +20,7 @@ describe('buildHPCNetworkRackDevices', () => {
       ...base.compute!,
       toOrder: { ...base.compute!.toOrder, leafs: 12, aggregations: 0, spines: 0, ufmAppliances: 0 },
     }
-    const input = { ...base.input, compute: { ...base.input.compute, leafModel: 'Q3400-RA' as const } }
-    const bom: HPCBOM = { ...base, input, compute, storage: null }
+    const bom: HPCBOM = { ...base, compute: { ...compute, leafModel: 'Q3400-RA' }, storage: null }
     const racks = buildHPCNetworkRackDevices(bom, 42)
     expect(racks.map((r) => r.length)).toEqual([10, 2])
     expect(racks.every((r) => usedU(r) <= 42)).toBe(true)
@@ -59,9 +58,12 @@ describe('buildHPCNetworkRackDevices', () => {
 
   it('packs mixed heights without overflowing or overlapping', () => {
     const base = calculateHPCBOM(DEFAULT_HPC_INPUT)
-    const input = { ...base.input, compute: { ...base.input.compute, leafModel: 'Q3400-RA' as const } }
-    const compute: FabricBOM = { ...base.compute!, toOrder: { ...base.compute!.toOrder, leafs: 5, spines: 30 } }
-    const racks = buildHPCNetworkRackDevices({ ...base, input, compute, storage: null }, 42)
+    const compute: FabricBOM = {
+      ...base.compute!,
+      leafModel: 'Q3400-RA',
+      toOrder: { ...base.compute!.toOrder, leafs: 5, spines: 30 },
+    }
+    const racks = buildHPCNetworkRackDevices({ ...base, compute, storage: null }, 42)
     expect(racks.length).toBeGreaterThan(1)
     racks.forEach((r) => {
       expect(usedU(r)).toBeLessThanOrEqual(42)
