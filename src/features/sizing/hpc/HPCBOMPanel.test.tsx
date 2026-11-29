@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { useHPCInputStore } from '@/store/hpcInputStore'
 import { useHPCResultStore } from '@/store/hpcResultStore'
 import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
+import { applyRailPreset } from '@/domain/catalog/hpc-rail-presets'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
 import type { HPCAdvisory, HPCConstraintViolation } from '@/domain/schemas/hpc-bom'
 
@@ -111,6 +112,24 @@ describe('HPCBOMPanel', () => {
     renderPanel()
     act(() => useHPCResultStore.setState({ violations: [{ code: 'LEAF_PORT_SATURATION', required: 60, available: 48 }] }))
     expect(screen.getByText(/60/, { selector: '[role="alert"] *' })).toBeTruthy()
+  })
+
+  describe('rail-optimized', () => {
+    const h100 = calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT, targetNodes: 128, quoteNodes: 128,
+      compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-h100'),
+    })
+
+    it('shows the rail badge', () => {
+      renderPanel()
+      act(() => useHPCResultStore.setState({ bom: h100 }))
+      expect(screen.getByText('Rail-optimized · 4 SU · 8 rails')).toBeTruthy()
+    })
+
+    it('fat-tree: no rail badge', () => {
+      renderPanel()
+      expect(screen.queryByText(/Rail-optimized/)).toBeNull()
+    })
   })
 
   describe('planes', () => {

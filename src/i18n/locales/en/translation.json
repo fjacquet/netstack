@@ -452,6 +452,7 @@
       "levelsBadge": "{{levels}} levels, {{tech}} {{speedGbps}}G",
       "ratioBadge": "Ratio {{ratio}}:1",
       "planesBadge": "{{planes}} planes",
+      "railBadge": "Rail-optimized · {{sus}} SU · {{rails}} rails",
       "perPlane": "{{perPlane}} per plane × {{planes}}",
       "switchesHeading": "Switches",
       "colToOrder": "To order",

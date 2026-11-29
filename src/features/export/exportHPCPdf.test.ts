@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
+import { applyRailPreset } from '@/domain/catalog/hpc-rail-presets'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
 
 vi.mock('@react-pdf/renderer', () => ({
@@ -19,6 +20,17 @@ describe('generateHPCPdfBlob', () => {
     const blob = await generateHPCPdfBlob(calculateHPCBOM(DEFAULT_HPC_INPUT))
     expect(blob).toBeInstanceOf(Blob)
     expect(blob.type).toBe('application/pdf')
+  })
+})
+
+describe('HPCFabricPage rail', () => {
+  it('header mentions rail-optimized SUs', async () => {
+    const { HPCFabricPage } = await import('./pdf/HPCFabricPage')
+    const bom = calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT, targetNodes: 128, quoteNodes: 128,
+      compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-h100'),
+    })
+    expect(JSON.stringify(HPCFabricPage({ fabric: bom.compute! }))).toContain('rail-optimized, 4 SU')
   })
 })
 
