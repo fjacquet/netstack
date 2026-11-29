@@ -345,6 +345,7 @@
     "closePanelAriaLabel": "Fermer le panneau de configurations"
   },
   "hpc": {
+    "fabricRack": "Baie fabric {{n}}",
     "topology": {
       "compute": "Fabric de calcul",
       "storage": "Fabric de stockage",

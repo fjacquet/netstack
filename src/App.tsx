@@ -8,16 +8,10 @@ import { ReloadPrompt } from '@/components/ReloadPrompt'
 import { TopBar } from '@/components/TopBar'
 import { InputPage } from '@/features/input/InputPage'
 import { ResultsPage } from '@/features/sizing/ResultsPage'
-import { RackElevationTab, ConvergedRackElevationTab } from '@/features/rack-elevation'
+import { RackElevationTab, ConvergedRackElevationTab, HPCRackElevationTab } from '@/features/rack-elevation'
 import { TopologyTab, FCTopologyTab, ConvergedTopologyTab, HPCTopologyTab } from '@/features/topology'
 import { cn } from '@/lib/utils'
 import type { AppMode } from '@/domain/schemas/mode'
-import { PlaceholderTab } from '@/features/placeholder/PlaceholderTab'
-
-/** Temporary HPC rack tab content until the real rack view exists. */
-function HPCRackPlaceholder() {
-  return <PlaceholderTab headingKey="placeholders.rackElevationHeading" bodyKey="placeholders.rackElevationBody" phase={12} icon="rackElevation" />
-}
 
 function AppContent() {
   const { t } = useTranslation()
@@ -84,7 +78,7 @@ function AppContent() {
           } />
           {mode !== 'fc' && (
             <Route path="/rack" element={
-              mode === 'converged' ? <ConvergedRackElevationTab /> : mode === 'hpc' ? <HPCRackPlaceholder /> : <RackElevationTab />
+              mode === 'converged' ? <ConvergedRackElevationTab /> : mode === 'hpc' ? <HPCRackElevationTab /> : <RackElevationTab />
             } />
           )}
         </Routes>
