@@ -13,6 +13,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Architecture Decision Records: ADR-0023 through ADR-0027 (HPC/AI scope, composed mode, phased growth, reference catalogs, fat-tree sizing rules).
 - Reference catalogs: `docs/reference/hpc-ai-hardware-catalog.md` and `docs/reference/connectors-optics-cables.md`.
 - User guide section "HPC Cluster Mode".
+- **HPC v7.1** — link speed select (`linkSpeedGbps` 100/200/400/800, one speed per fabric); catalog grown to 20 switches (SB7800, QM8700, QM8790, SN2700, SN3700, SN4600C, SN4700, SN5400, SN6600, S5232F-ON, Z9264F-ON, Z9332F-ON, Z9964F-ON added) and 19 NICs (ConnectX-6/9, BlueField-3 and Broadcom Thor, Ethernet only); reach rows for 25/50/100/200G lanes.
+- NIC select filtered by technology, with vendor prefix and an "unverified" suffix; link speed select limited to speeds common to NIC, leaf and spine.
+- In-app **Reference** page (`#/reference`) rendering `docs/reference/*.md`.
+- ADR-0028 (speed range and NIC vendors); ADR-0027 amendment (cage-aligned leaf split).
+
+### Fixed
+- HPC leaf port split aligned to cages, so twin-port leafs no longer split a cage between node and uplink ports (QM9700 at 4:1 gives 50 down, 14 up).
+- Node-to-leaf copper cable count follows the NIC cages.
+- HPC store rehydrate is validated; an invalid saved profile is rejected with an alert.
+- Export is disabled when the HPC BOM is empty.
+- Internal subnet manager limits: QM8700 2,048 and SB7800 2,000 endpoints.
+
+### Changed
+- `hpcInputStore` bumped to version 2: v1 states keep their models and get a link speed; a mismatch shows as a violation.
+- 1.6T switches (Z9964F-ON, SN6600) are sized as 128x800G; no NIC runs a 1.6T link.
+- Removed the unused `mergeHPCSwitchCatalog` (ADR-0026 note). Z9432F-ON is no longer flagged unverified.
 
 ## [5.0.0] - 2026-03-19
 

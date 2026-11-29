@@ -229,7 +229,8 @@ Switch to **HPC Cluster** mode to size the high-speed fabrics of an HPC or AI cl
 | **Nodes to quote** | Nodes ordered in this phase (may be 0) |
 | **Nodes deployed** | Nodes already installed |
 | **Spine policy** | **Day one (full spine)**: all spines are ordered with the first phase. **Pro rata**: spines grow with the leafs; leaf uplinks must be recabled later |
-| **NIC model** | ConnectX-7 OSFP or ConnectX-8 C8180; sets the link speed and links per cage |
+| **NIC (vendor)** | One of 19 NICs (NVIDIA ConnectX-6/7/8/9 and BlueField-3, Broadcom Thor) of the chosen technology, shown with its vendor prefix and an "unverified" suffix when the catalog entry lacks a confirmed spec sheet. Broadcom NICs are Ethernet only; sets the cages and links per cage |
+| **Link speed** | 100, 200, 400 or 800 Gb/s, one per fabric. Only the speeds common to the NIC, the leaf and the spine are offered |
 | **NICs per node** | NIC cards per node (1-16) |
 | **Technology** | InfiniBand or Ethernet |
 | **Leaf model / Spine model** | Switch models of the chosen technology only |
@@ -282,12 +283,17 @@ Advisories (amber) do not block the BOM:
 ### Catalog Notes
 
 - **Q3200-RA** is not offered: it is two independent 36-port switches in one chassis, not one 72-port fabric switch.
-- **Z9432F-ON** (32 x 400G) is offered but marked **unverified**: no Dell spec sheet backs it, only the SONiC platform matrix lists it. Selecting it raises `HPC_UNVERIFIED_CATALOG`.
+- The catalog holds 20 switches (NVIDIA InfiniBand and Ethernet, Dell Ethernet) and 19 NICs. Entries without a confirmed spec sheet (for example the ConnectX-6 Dx NIC) are suffixed "unverified" in the selects and raise `HPC_UNVERIFIED_CATALOG`.
+- Internal subnet manager limits: QM8700 2,048 endpoints, SB7800 and QM9700 2,000. Above the limit, UFM appliances are added.
+- Saved HPC inputs from an earlier version keep their models and receive a link speed; a model that does not support it shows as a violation.
+- An invalid saved profile is rejected with an alert, and export is disabled while the BOM is empty.
 
 ### Limits
 
-- One link speed per fabric.
-- No AI rail-optimized design yet.
+- One link speed per fabric (100, 200, 400 or 800 Gb/s). Mixed-speed uplinks are a future extension (ADR-0028).
+- The 1.6T switches (Z9964F-ON, SN6600) are sized as 128 x 800G. No NIC runs a 1.6T link: ConnectX-9 is 800G per port.
+- Fat tree only. The levels are chosen automatically: 2 levels, then 3 when the 2-level capacity is exceeded. Rail-optimized and dragonfly topologies are not offered.
+- On switches with twin-port cages the leaf split follows cages, so the achieved ratio can be slightly under the requested one: QM9700 at 4:1 gives 50 down and 14 up ports.
 - The frontend network is capped at 100G.
 - Power is not budgeted.
 - The 3-level topology drawing is a schematic full mesh without pod or plane structure.
@@ -299,7 +305,11 @@ Advisories (amber) do not block the BOM:
 - Copper cables at the switch tiers assume cage-to-cage pairing: one cable per twin cage, or `min(lower cages, upper cages)` when the two switch models differ. With a single link per leaf-spine pair the count is a lower bound.
 - Some reach values (DAC at 50G and 100G lanes, active copper at 50G, AOC and optics at 200G lanes) are unverified in the reference and raise `HPC_UNVERIFIED_CATALOG` with a `reach:` id.
 
-For the hardware values and sizing rules, see [HPC/AI hardware catalog](reference/hpc-ai-hardware-catalog.md), [connectors, optics and cables](reference/connectors-optics-cables.md) and ADR-0023 to ADR-0027 in `docs/adr/`.
+For the hardware values and sizing rules, see [HPC/AI hardware catalog](reference/hpc-ai-hardware-catalog.md), [connectors, optics and cables](reference/connectors-optics-cables.md) and ADR-0023 to ADR-0028 in `docs/adr/`.
+
+### Reference Page
+
+The **Reference** entry in the top navigation (`#/reference`) shows the two reference documents inside the app, with the same content as `docs/reference/`: the HPC/AI hardware catalog and the connectors, optics and cables tables. It works offline.
 
 ## Topology Diagram
 

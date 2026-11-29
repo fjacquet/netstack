@@ -10,6 +10,7 @@
 - ✅ **v5.0 Unified Ethernet & Configurations** — Phases 21-24 (shipped 2026-03-19)
 - ✅ **v6.0 Physical Planning** — Phases 25-28 (shipped 2026-03-19)
 - 🚧 **v7.0 HPC Cluster** — Phases 29-41 (in progress)
+- 🚧 **v7.1 HPC speed range** — Phase 42 (in progress)
 
 ## Phases
 
@@ -118,6 +119,15 @@ Plan: `docs/superpowers/specs/2026-11-28-hpc-cluster-mode-design.md` (ADR-0023 t
 
 </details>
 
+<details>
+<summary>v7.1 HPC speed range and NIC vendors (Phase 42) — IN PROGRESS</summary>
+
+Plan: ADR-0028. Link speeds 100-800G (one per fabric), 20 switches and 19 NICs incl. Broadcom, store v2 migration, in-app Reference page, code-review fixes (cage-aligned leaf split, validated rehydrate, empty-BOM export disabled). Implemented on branch `feat/hpc-cluster-mode`.
+
+- [x] Phase 42: v7.1 — speed range, NIC vendors, Reference page, documentation
+
+</details>
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -163,3 +173,4 @@ Plan: `docs/superpowers/specs/2026-11-28-hpc-cluster-mode-design.md` (ADR-0023 t
 | 39. Rack Elevation | v7.0 | 1/1 | Complete | 2026-11-28 |
 | 40. CSV & PDF Export | v7.0 | 1/1 | Complete | 2026-11-28 |
 | 41. Documentation | v7.0 | 1/1 | Complete | 2026-11-28 |
+| 42. HPC Speed Range & NIC Vendors | v7.1 | 1/1 | Complete | 2026-11-29 |

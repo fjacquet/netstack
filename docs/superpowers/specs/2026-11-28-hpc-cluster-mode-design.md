@@ -67,6 +67,8 @@ Presales engineers increasingly get HPC cluster requests, on InfiniBand and on E
 | | `computeCableMedium` per tier (node–leaf, leaf–spine) | DAC / ACC / AOC / optics |
 | Racks | `nodesPerRack`, `rackSize`, `nodeUHeight` | Same as the existing rack config |
 
+> **Amended 2026-11-29 (v7.1, ADR-0028):** each fabric carries one `linkSpeedGbps` ∈ {100, 200, 400, 800} (`LINK_SPEEDS` in `hpc-types.ts`), replacing `computeNicSpeed`. It must be supported by the NIC mode, the leaf and the spine; the UI offers only the common speeds. Persisted v1 states migrate to store v2 keeping their models. 1.6T is not a link speed.
+
 Validation (typed violations): `quoteNodes + deployedNodes ≤ targetNodes`; NIC speed is compatible with the switch; target exceeds the 3-level capacity; reach exceeded for the chosen cable medium.
 
 ### 5.2 Fat-tree engine (`calculateFatTree()`)
@@ -114,6 +116,8 @@ leafs     = ceil(endpoints / down)
 - Initial models: QM9700, QM9790 (NDR); Q3200-RA, Q3400-RA (XDR); SN5600, SN5610 (Spectrum-4); Z9864F-ON (TH5); existing Z9332F/Z9432F reused for 400G. Excluded until spec sheets exist: Z9964F/FL-ON, SN6810/SN6800, Q3450-LD (CPO).
 - Values come from `docs/reference/hpc-ai-hardware-catalog.md` (ADR-0026). `verified: true` only for ✅ rows.
 - NIC entries: ConnectX-7 (400G), ConnectX-8 (800G IB / 2×400GbE).
+> **Amended 2026-11-29 (v7.1, ADR-0028):** the catalog holds 20 switches and 19 NICs. Speeds 100/200/400/800G are modelled (`portsPerCage` per speed). Z9964F-ON and SN6600 (1.6T cages) are used as 128x800G because no NIC or IB port runs 1.6T (ConnectX-9 is 800G per port); mixed-speed uplinks are future work. Broadcom Thor NICs (P2100G, P1200G, P1400GD, P2200G, P1800GO) are Ethernet only. SM limits: QM8700 2048, SB7800 and QM9700 2000. Z9432F-ON is now verified; CX6DX-100 is the only unverified entry.
+
 - Optics and cable entries per speed, with reach.
 - Overridable via the JSON loader (ADR-0012).
 

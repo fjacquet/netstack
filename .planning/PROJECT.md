@@ -83,6 +83,12 @@ Answer the question *"How many boxes and cables do I need to order?"* instantly 
 - [ ] HPC catalogs for NVIDIA InfiniBand/Spectrum-X and Dell switches, ConnectX-7/8 NICs, cable reach (ADR-0026) — v7.0
 - [ ] HPC topology, rack elevation, CSV/PDF export and i18n EN/FR/DE/IT — v7.0
 
+### Active (v7.1 HPC speed range)
+
+- [x] One link speed per fabric (100/200/400/800G), 20 switches and 19 NICs incl. Broadcom, 1.6T switches sized at 800G (ADR-0028) — v7.1
+- [x] Store v2 migration, validated rehydrate, cage-aligned leaf split (ADR-0027 amendment) — v7.1
+- [x] In-app Reference page for the HPC catalogs (`#/reference`) — v7.1
+
 ### Future (v8.0+)
 
 - JSON export / import for sharing configurations
