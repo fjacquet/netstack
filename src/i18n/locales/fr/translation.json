@@ -467,6 +467,7 @@
       "planesBadge": "{{planes}} plans",
       "railBadge": "Optimisé rails · {{sus}} SU · {{rails}} rails",
       "railCoreBadge": "{{pods}} pods · {{groups}} groupes de cœur",
+      "dragonflyBadge": "Dragonfly+ · {{groups}} groupes · {{leafs}} leafs × {{spines}} spines · {{pair}} liens par paire de groupes · global {{ratio}}:1",
       "roleRailSpine": "Spine",
       "roleRailCore": "Cœur",
       "tierRailCore": { "leaf-upper": "Leaf vers spine", "aggregation-spine": "Spine vers cœur" },

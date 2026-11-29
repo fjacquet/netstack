@@ -41,6 +41,12 @@ export function railLeaf(r: Rail, index: number): RailLeaf {
   }
 }
 
+/** Dragonfly+ switch at a plane index within a tier of `perGroup` switches per group: 1-based group and slot. */
+export const dragonflyGroup = (index: number, perGroup: number): { group: number; slot: number } => ({
+  group: Math.floor(index / perGroup) + 1,
+  slot: (index % perGroup) + 1,
+})
+
 /** The rail design of a 3-level fabric (pod spines + core), else null. */
 export const railCore = (f: FabricBOM): Rail | null => (f.levels === 3 ? f.rail : null)
 

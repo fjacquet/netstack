@@ -71,3 +71,11 @@ describe('HPCNetStackDocument', () => {
     expect(tree).toContain('Unverified catalog entry')
   })
 })
+
+describe('HPCFabricPage Dragonfly+', () => {
+  it('header mentions the groups', async () => {
+    const { HPCFabricPage } = await import('./pdf/HPCFabricPage')
+    const bom = calculateHPCBOM({ ...DEFAULT_HPC_INPUT, targetNodes: 4096, quoteNodes: 4096, compute: { ...DEFAULT_HPC_INPUT.compute, dragonfly: {} } })
+    expect(JSON.stringify(HPCFabricPage({ fabric: bom.compute! }))).toContain('Dragonfly+ · 4 groups')
+  })
+})

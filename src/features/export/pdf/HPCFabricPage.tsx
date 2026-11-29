@@ -29,7 +29,7 @@ export function HPCFabricPage({ fabric }: HPCFabricPageProps) {
     <Page size="A4" style={styles.page}>
       <Text style={styles.heading}>{title}</Text>
       <Text style={styles.meta}>
-        {fabric.tech} {fabric.speedGbps}G, {fabric.levels} levels, oversubscription {fabric.oversubscriptionRatio.toFixed(1)}:1{fabric.planes > 1 ? `, ${fabric.planes} planes` : ''}{fabric.rail ? `, rail-optimized, ${fabric.rail.targetSUs} SU${railCore(fabric) ? `, ${fabric.rail.pods} pods` : ''}` : ''}
+        {fabric.tech} {fabric.speedGbps}G, {fabric.levels} levels, oversubscription {fabric.oversubscriptionRatio.toFixed(1)}:1{fabric.planes > 1 ? `, ${fabric.planes} planes` : ''}{fabric.rail ? `, rail-optimized, ${fabric.rail.targetSUs} SU${railCore(fabric) ? `, ${fabric.rail.pods} pods` : ''}` : ''}{fabric.dragonfly ? `, Dragonfly+ · ${fabric.dragonfly.groups} groups` : ''}
       </Text>
       <View style={styles.headerRow}>
         <Text style={[styles.colType, styles.headerText]}>Category</Text>

@@ -188,3 +188,19 @@ describe('HPCBOMPanel', () => {
     })
   })
 })
+
+describe('HPCBOMPanel Dragonfly+', () => {
+  const df = calculateHPCBOM({ ...DEFAULT_HPC_INPUT, targetNodes: 4096, quoteNodes: 4096, compute: { ...DEFAULT_HPC_INPUT.compute, dragonfly: {} } })
+  it('badge, Leaf and Spine rows only, global tier', () => {
+    renderPanel()
+    act(() => useHPCResultStore.setState({ bom: df }))
+    const card = screen.getByTestId('hpc-fabric-compute')
+    expect(within(card).getByText('Dragonfly+ · 4 groups · 32 leafs × 32 spines · 341 links per group pair · global 1.00:1')).toBeTruthy()
+    expect(within(card).queryByText('Aggregation')).toBeNull()
+    expect(within(card).getByText('Leaf')).toBeTruthy()
+    expect(within(card).getByText('Spine')).toBeTruthy()
+    const row = within(card).getByText('Global (group to group)').closest('tr')!
+    expect(within(row).getByText('2046')).toBeTruthy()
+    expect(within(card).queryByText(/Rail-optimized/)).toBeNull()
+  })
+})

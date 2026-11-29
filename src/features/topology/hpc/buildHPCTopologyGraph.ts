@@ -1,6 +1,6 @@
 import type { Node, Edge } from '@xyflow/react'
 import type { HPCBOM, FabricBOM, FabricCounts } from '@/domain/schemas/hpc-bom'
-import { coreSwitch, leafsPerGroup, podSpine, railCore, railLabel, railLeaf, suLabel } from '@/domain/engine/hpc/rail-groups'
+import { coreSwitch, dragonflyGroup, leafsPerGroup, podSpine, railCore, railLabel, railLeaf, suLabel } from '@/domain/engine/hpc/rail-groups'
 import type { FabricRole } from '@/domain/schemas/hpc-input'
 import type { SwitchNodeData, SwitchStatus, TopologyGraphResult } from '../types'
 
@@ -68,11 +68,23 @@ function railEntries(fabric: FabricBOM, rail: NonNullable<FabricBOM['rail']>, ti
     })
 }
 
+/** Dragonfly+ entries: leafs and spines by group; individual ids carry the group for edge routing. */
+function dragonflyEntries(fabric: FabricBOM, df: NonNullable<FabricBOM['dragonfly']>, tier: Tier): Entry[] {
+  const per = tier === 'leafs' ? df.leafsPerGroup : df.spinesPerGroup
+  const letter = tier === 'leafs' ? 'L' : 'S'
+  return groupedEntries(fabric, tier, per, (g) => `Group ${g}`, (i) => {
+    const s = dragonflyGroup(i, per)
+    return `Group ${s.group} · ${letter}${s.slot}`
+  }).map((e, i) => (e.id ? e : { ...e, id: `${tier}-g${dragonflyGroup(i, per).group}-${i}` }))
+}
+
 function tierNodes(fabric: FabricBOM, tier: Tier, row: number): Node<SwitchNodeData>[] {
   // Aggregation tier uses spineModel, matching the engine's aggSpineTier
   const model = tier === 'leafs' ? fabric.leafModel : fabric.spineModel
   const rail = tier === 'leafs' ? fabric.rail : railCore(fabric)
-  const entries: Entry[] = rail ? railEntries(fabric, rail, tier) : tierEntries(fabric, tier)
+  const entries: Entry[] = fabric.dragonfly
+    ? dragonflyEntries(fabric, fabric.dragonfly, tier)
+    : rail ? railEntries(fabric, rail, tier) : tierEntries(fabric, tier)
   const aggregated = fabric.target[tier] > MAX_INDIVIDUAL
   // Rail 3 levels: aggregations are the pod spines, spines the core
   const role = rail ? ({ spines: 'core', aggregations: 'spine', leafs: 'leaf' } as const)[tier] : TIER_ROLE[tier]
@@ -113,6 +125,18 @@ function meshEdges(lower: Node<SwitchNodeData>[], upper: Node<SwitchNodeData>[])
   )
 }
 
+const groupOf = (n: Node<SwitchNodeData>): string | undefined => /-g(\d+)-/.exec(n.id)?.[1]
+
+const edgeBetween = (l: Node<SwitchNodeData>, u: Node<SwitchNodeData>): Edge => meshEdges([l], [u])[0]
+
+/** Dragonfly+: leaf to spine inside a group only; spine groups are meshed pairwise by global links. */
+function dragonflyEdges(leafs: Node<SwitchNodeData>[], spines: Node<SwitchNodeData>[]): Edge[] {
+  return [
+    ...leafs.flatMap((l) => spines.filter((s) => groupOf(s) === groupOf(l)).map((s) => edgeBetween(l, s))),
+    ...spines.flatMap((a, i) => spines.slice(i + 1).filter((b) => groupOf(b) !== groupOf(a)).map((b) => edgeBetween(a, b))),
+  ]
+}
+
 /** Per-plane view: planes are identical, so one is drawn with every count divided by `planes`. */
 const divide = (c: FabricCounts, planes: number): FabricCounts => ({
   ...c,
@@ -139,6 +163,7 @@ export function buildHPCTopologyGraph(bom: HPCBOM, fabric: FabricRole): Topology
     (t) => (f.target as FabricCounts)[t] > 0,
   )
   const rows = tiers.map((t, row) => tierNodes(f, t, row))
+  if (f.dragonfly) return { nodes: rows.flat(), edges: dragonflyEdges(rows[1], rows[0]) }
   return {
     nodes: rows.flat(),
     edges: rows.slice(1).flatMap((lower, i) => meshEdges(lower, rows[i])),

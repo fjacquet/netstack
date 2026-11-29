@@ -170,3 +170,20 @@ describe('buildHPCNetworkRackDevices rail-optimized', () => {
     expect(new Set(labels).size).toBe(8)
   })
 })
+
+describe('buildHPCNetworkRackDevices Dragonfly+', () => {
+  const bom = calculateHPCBOM({ ...DEFAULT_HPC_INPUT, targetNodes: 4096, quoteNodes: 4096, compute: { ...DEFAULT_HPC_INPUT.compute, dragonfly: {} } })
+  it('groups to-order devices per group', () => {
+    const devices = buildHPCNetworkRackDevices(bom, 42).flat()
+    const byId = new Map(devices.map((d) => [d.id, d]))
+    expect(byId.get('hpc-compute-g1-l1')!.label).toBe('compute Group 1 L1')
+    expect(byId.get('hpc-compute-g4-s32')!.label).toBe('compute Group 4 S32')
+    expect(devices.filter((d) => d.role === 'leaf')).toHaveLength(128)
+    expect(devices.filter((d) => d.role === 'spine')).toHaveLength(128)
+  })
+  it('numbers after existing devices', () => {
+    const base = calculateHPCBOM({ ...DEFAULT_HPC_INPUT, targetNodes: 4096, quoteNodes: 1024, compute: { ...DEFAULT_HPC_INPUT.compute, dragonfly: {} } })
+    const ids = buildHPCNetworkRackDevices({ ...base, compute: { ...base.compute!, existing: { ...base.compute!.existing, leafs: 32 } } }, 42).flat().map((d) => d.id)
+    expect(ids).not.toContain('hpc-compute-g1-l1')
+  })
+})
