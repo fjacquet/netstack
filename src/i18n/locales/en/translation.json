@@ -419,7 +419,7 @@
         "HPC_SPINE_ROUNDING": "Spine count rounded"
       },
       "violationNodeCount": "Deployed nodes ({{deployedNodes}}) plus nodes to quote ({{quoteNodes}}) exceed the target of {{targetNodes}}.",
-      "violationTechMismatch": "{{fabric}}: {{modelId}} is not an {{tech}} switch.",
+      "violationTechMismatch": "{{fabric}}: {{modelId}} does not match the {{tech}} technology.",
       "violationSpeed": "{{fabric}}: {{modelId}} does not support {{speedGbps}}G links.",
       "violationCapacity": "{{fabric}}: {{endpoints}} endpoints exceed the maximum of {{maxEndpoints}} for this switch model.",
       "advisoryRecabling": "{{fabric}}: this phase installs {{spinesThisPhase}} of {{targetSpines}} target spines; leaf uplinks must be recabled when the remaining spines are added.",

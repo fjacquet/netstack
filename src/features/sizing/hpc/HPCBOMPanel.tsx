@@ -11,13 +11,21 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ClosBOMContent } from '../BOMPanel'
 import type { ConstraintViolation } from '@/domain/schemas/bom'
+import { HPCAdvisorySchema, HPCConstraintViolationSchema } from '@/domain/schemas/hpc-bom'
 import type { FabricBOM, HPCAdvisory, HPCBOM, HPCConstraintViolation } from '@/domain/schemas/hpc-bom'
 
 type AnyViolation = HPCBOM['violations'][number]
 type AnyAdvisory = HPCBOM['advisories'][number]
 
-const isHPCViolation = (v: AnyViolation): v is HPCConstraintViolation => v.code.startsWith('HPC_')
-const isHPCAdvisory = (a: AnyAdvisory): a is HPCAdvisory => a.code.startsWith('HPC_')
+const optionCodes = (options: readonly { shape: { code: { value: string } } }[]) =>
+  new Set(options.map((o) => o.shape.code.value))
+const HPC_VIOLATION_CODES = optionCodes(HPCConstraintViolationSchema.options)
+const HPC_ADVISORY_CODES = optionCodes(HPCAdvisorySchema.options)
+
+const isHPCViolation = (v: AnyViolation): v is HPCConstraintViolation => HPC_VIOLATION_CODES.has(v.code)
+const isHPCAdvisory = (a: AnyAdvisory): a is HPCAdvisory => HPC_ADVISORY_CODES.has(a.code)
+
+const TECH_KEYS = { infiniband: 'hpc.techInfiniband', ethernet: 'hpc.techEthernet' } as const
 
 const sectionLabel = 'mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground'
 
@@ -28,7 +36,7 @@ function ViolationAlert({ v }: { v: HPCConstraintViolation }) {
       case 'HPC_NODE_COUNT_EXCEEDS_TARGET':
         return t('hpc.bom.violationNodeCount', { targetNodes: v.targetNodes, deployedNodes: v.deployedNodes, quoteNodes: v.quoteNodes })
       case 'HPC_SWITCH_TECH_MISMATCH':
-        return t('hpc.bom.violationTechMismatch', { fabric: t(`hpc.bom.fabric.${v.fabric}`), modelId: v.modelId, tech: v.tech })
+        return t('hpc.bom.violationTechMismatch', { fabric: t(`hpc.bom.fabric.${v.fabric}`), modelId: v.modelId, tech: t(TECH_KEYS[v.tech]) })
       case 'HPC_SPEED_UNSUPPORTED':
         return t('hpc.bom.violationSpeed', { fabric: t(`hpc.bom.fabric.${v.fabric}`), modelId: v.modelId, speedGbps: v.speedGbps })
       case 'HPC_FABRIC_CAPACITY_EXCEEDED':
@@ -80,7 +88,7 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
     { key: 'leafs', show: true },
     { key: 'aggregations', show: fabric.levels === 3 },
     { key: 'spines', show: true },
-    { key: 'ufmAppliances', show: true },
+    { key: 'ufmAppliances', show: [fabric.target, fabric.existing, fabric.toOrder].some((c) => c.ufmAppliances > 0) },
   ] as const
   return (
     <Card data-testid={`hpc-fabric-${id}`}>
@@ -88,7 +96,7 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
         <CardTitle className="flex items-center gap-3 text-lg font-semibold">
           {t(`hpc.bom.fabric.${id}`)}
           <span className="rounded-md border px-2 py-0.5 text-sm font-normal">
-            {t('hpc.bom.levelsBadge', { levels: fabric.levels, tech: fabric.tech, speedGbps: fabric.speedGbps })}
+            {t('hpc.bom.levelsBadge', { levels: fabric.levels, tech: t(TECH_KEYS[fabric.tech]), speedGbps: fabric.speedGbps })}
           </span>
           <span className="rounded-md border px-2 py-0.5 text-sm font-normal">
             {t('hpc.bom.ratioBadge', { ratio: fabric.oversubscriptionRatio.toFixed(1) })}

@@ -282,7 +282,7 @@
     "oversubCriticalValue": "> 6:1",
     "oversubAriaLabel": "Ratio de sursouscription : {{value}}. Statut : {{status}}",
     "colModel": "Modele",
-    "colRole": "Role",
+    "colRole": "Rôle",
     "colQty": "Qte",
     "colUtilization": "Utilisation",
     "colCableType": "Type",
@@ -419,7 +419,7 @@
         "HPC_SPINE_ROUNDING": "Nombre de spines arrondi"
       },
       "violationNodeCount": "Les nœuds déployés ({{deployedNodes}}) plus les nœuds à chiffrer ({{quoteNodes}}) dépassent la cible de {{targetNodes}}.",
-      "violationTechMismatch": "{{fabric}} : {{modelId}} n'est pas un switch {{tech}}.",
+      "violationTechMismatch": "{{fabric}} : {{modelId}} ne correspond pas à la technologie {{tech}}.",
       "violationSpeed": "{{fabric}} : {{modelId}} ne prend pas en charge les liens {{speedGbps}}G.",
       "violationCapacity": "{{fabric}} : {{endpoints}} terminaisons dépassent le maximum de {{maxEndpoints}} pour ce modèle de switch.",
       "advisoryRecabling": "{{fabric}} : cette phase installe {{spinesThisPhase}} spines sur {{targetSpines}} ; les uplinks des leafs devront être recâblés à l'ajout des spines restants.",

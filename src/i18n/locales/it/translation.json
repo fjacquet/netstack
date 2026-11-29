@@ -419,7 +419,7 @@
         "HPC_SPINE_ROUNDING": "Numero di spine arrotondato"
       },
       "violationNodeCount": "I nodi distribuiti ({{deployedNodes}}) più i nodi da quotare ({{quoteNodes}}) superano il target di {{targetNodes}}.",
-      "violationTechMismatch": "{{fabric}}: {{modelId}} non è uno switch {{tech}}.",
+      "violationTechMismatch": "{{fabric}}: {{modelId}} non corrisponde alla tecnologia {{tech}}.",
       "violationSpeed": "{{fabric}}: {{modelId}} non supporta link da {{speedGbps}}G.",
       "violationCapacity": "{{fabric}}: {{endpoints}} endpoint superano il massimo di {{maxEndpoints}} per questo modello di switch.",
       "advisoryRecabling": "{{fabric}}: questa fase installa {{spinesThisPhase}} spine su {{targetSpines}} previste; gli uplink dei leaf andranno ricablati quando si aggiungono le spine rimanenti.",
