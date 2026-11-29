@@ -277,10 +277,22 @@ describe('calculateHPCBOM multi-plane', () => {
     expect(b.violations).toContainEqual({ code: 'HPC_PLANE_SPLIT_UNEVEN', fabric: 'compute', linksPerNode: 1, planes: 2 });
   });
   it('advisories compare fabric totals', () => {
+    const day = calculateHPCBOM(withCompute({ ...cx8, planes: 2 }));
+    expect(day.advisories.some((a) => a.code === 'HPC_SPINE_ROUNDING')).toBe(false); // 16 per plane, unrounded
     const b = calculateHPCBOM(withCompute({ ...cx8, planes: 2 }, { spinePolicy: 'pro-rata' }));
     const r = b.advisories.find((a) => a.code === 'HPC_RECABLING_REQUIRED');
-    expect(r).toMatchObject({ targetSpines: 32 });
-    expect(r && 'spinesThisPhase' in r && r.spinesThisPhase % 2).toBe(0);
+    expect(r).toMatchObject({ targetSpines: 32, spinesThisPhase: 8 });
+  });
+  it('rounding advisory reports fabric totals (per plane x planes)', () => {
+    const z = { tech: 'ethernet' as const, leafModel: 'Z9432F-ON' as const, spineModel: 'Z9432F-ON' as const, blockingRatio: 2, nicsPerNode: 2 };
+    const o = { targetNodes: 21, quoteNodes: 21, deployedNodes: 0 };
+    const rounding = (c: Partial<HPCSizingInput['compute']>) =>
+      calculateHPCBOM(withCompute({ ...z, ...c }, o)).advisories.find((a) => a.code === 'HPC_SPINE_ROUNDING');
+    expect(rounding({})).toMatchObject({ requiredSpines: 2, roundedSpines: 11 });
+    expect(rounding({ planes: 2 })).toMatchObject({ requiredSpines: 4, roundedSpines: 22 });
+  });
+  it('forceUfm with 2 planes gives 4 UFM appliances', () => {
+    expect(calculateHPCBOM(withCompute({ ...cx8, planes: 2, forceUfm: true })).compute?.target.ufmAppliances).toBe(4);
   });
   it('storage planes are independent of compute', () => {
     const b = calculateHPCBOM({ ...base, storage: { ...base.compute, ...cx8, planes: 2 } });
