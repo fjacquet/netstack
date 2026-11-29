@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - NIC select filtered by technology, with vendor prefix and an "unverified" suffix; link speed select limited to speeds common to NIC, leaf and spine.
 - In-app **Reference** page (`#/reference`) rendering `docs/reference/*.md`.
 - ADR-0028 (speed range and NIC vendors); ADR-0027 amendment (cage-aligned leaf split).
+- HPC: "Cabled ports per NIC" input for multi-cage NICs (default all cages cabled).
 
 ### Fixed
 - HPC leaf port split aligned to cages, so twin-port leafs no longer split a cage between node and uplink ports (QM9700 at 4:1 gives 50 down, 14 up).

@@ -232,6 +232,7 @@ Switch to **HPC Cluster** mode to size the high-speed fabrics of an HPC or AI cl
 | **NIC (vendor)** | One of 19 NICs (NVIDIA ConnectX-6/7/8/9 and BlueField-3, Broadcom Thor) of the chosen technology, shown with its vendor prefix and an "unverified" suffix when the catalog entry lacks a confirmed spec sheet. Broadcom NICs are Ethernet only; sets the cages and links per cage |
 | **Link speed** | 100, 200, 400 or 800 Gb/s, one per fabric. Only the speeds common to the NIC, the leaf and the spine are offered |
 | **NICs per node** | NIC cards per node (1-16) |
+| **Cabled ports per NIC** | Cages cabled on each NIC card (1 to the NIC's cage count; default all). Shown only for multi-cage NICs; each cabled cage adds its links and NIC optics |
 | **Technology** | InfiniBand or Ethernet |
 | **Leaf model / Spine model** | Switch models of the chosen technology only |
 | **Blocking ratio (down:up)** | 1 = non-blocking (default); up to 4. Applies to the leaf tier only |
@@ -304,7 +305,7 @@ Advisories (amber) do not block the BOM:
 - UFM appliances are listed in the BOM, CSV and rack elevation but not drawn in the topology diagram.
 - Copper cables at the switch tiers assume cage-to-cage pairing: one cable per twin cage, or `min(lower cages, upper cages)` when the two switch models differ. With a single link per leaf-spine pair the count is a lower bound.
 - Some reach values (DAC at 50G and 100G lanes, active copper at 25G and 50G, AOC at 200G lanes, optics at 25G lanes) are unverified in the reference and raise `HPC_UNVERIFIED_CATALOG` with a `reach:` id.
-- Dual-port NICs are sized with every port cabled (a 2-port card uses both ports, so each node adds two links). Fiber breakout is counted as one cable per link; shared breakout cables are not modelled.
+- Dual-port NICs are sized with every port cabled by default (each node adds two links); set "Cabled ports per NIC" to 1 to cable a single port. Fiber breakout is counted as one cable per link; shared breakout cables are not modelled.
 
 For the hardware values and sizing rules, see [HPC/AI hardware catalog](reference/hpc-ai-hardware-catalog.md), [connectors, optics and cables](reference/connectors-optics-cables.md) and ADR-0023 to ADR-0028 in `docs/adr/`.
 

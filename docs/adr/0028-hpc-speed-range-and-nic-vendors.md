@@ -25,3 +25,4 @@ v7.0 modelled 400G and 800G links with NVIDIA NICs only (ADR-0023). Presales als
 - Dual-port NICs are sized with every port cabled: a 2-port card (for example P2100G or CX7-2P-200) adds two links per node and is billed two cages of NIC optics.
 - Fiber breakout is counted as one cable per link (parked; shared breakout cables are not modelled).
 - `optics@25` joins the unverified reach set: reach at 25G lanes depends on the optic type (SR4 100 m vs DR 500 m).
+- Cabled cages per NIC are configurable (`cabledCagesPerNic`, default all cages); links and NIC optics scale with the cabled count.
