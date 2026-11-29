@@ -117,7 +117,7 @@ describe('buildHPCTopologyGraph rail core', () => {
     const labels = (role: string) => small.filter((n) => data(n).role === role).map((n) => data(n).label)
     expect(labels('spine')).toHaveLength(12)
     expect(labels('spine').every((l) => /^Pod \d+ · S\d+$/.test(l ?? ''))).toBe(true)
-    expect(labels('core').every((l) => /^Group \d+$/.test(l ?? ''))).toBe(true)
+    expect(labels('core').every((l) => /^Core G\d+\.\d+$/.test(l ?? ''))).toBe(true)
   })
 
   it('draws three rows', () => {

@@ -62,7 +62,10 @@ function railEntries(fabric: FabricBOM, rail: NonNullable<FabricBOM['rail']>, ti
       const s = podSpine(rail, i)
       return `Pod ${s.pod} · S${s.slot}`
     })
-    : groupedEntries(fabric, tier, rail.corePerGroup, (g) => `Group ${g}`, (i) => `Group ${coreSwitch(rail, i).group}`)
+    : groupedEntries(fabric, tier, rail.corePerGroup, (g) => `Group ${g}`, (i) => {
+      const c = coreSwitch(rail, i)
+      return `Core G${c.group}.${c.part}`
+    })
 }
 
 function tierNodes(fabric: FabricBOM, tier: Tier, row: number): Node<SwitchNodeData>[] {
