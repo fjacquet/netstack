@@ -322,6 +322,7 @@ describe('calculateHPCBOM rail-optimized', () => {
     ]);
     expect(b.compute?.target.cabling.find((t) => t.tier === 'node-leaf')?.links).toBe(320);
   });
+  it('GB300 100 trays: an SU spans 2 leafs per rail (fat-tree would give 6)', () => check('dgx-gb300')(100, 8, 4));
   it('reports free slots of a 10-node SU', () => {
     const b = size('dgx-h100', 10);
     expect(b.compute?.target.leafs).toBe(8);

@@ -54,6 +54,7 @@ export function railTargetDesign(
   const { down, up } = splitLeafPorts(p.leafRadix, p.blockingRatio, p.leafPortsPerCage);
   const leafs = railLeafsPerPlane(nodes, rail, railsPerPlane, down);
   const spines = upperTierCount(leafs, up, p.spineRadix, 2);
+  // undefined cannot occur within leafs <= spineRadix when up divides the ports; reported as the limit anyway
   if (leafs > p.spineRadix || spines === undefined) return { leafs, maxLeafs: p.spineRadix };
   return {
     levels: 2, down, up, leafs, aggregations: 0, spines,

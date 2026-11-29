@@ -427,13 +427,16 @@
         "HPC_NODE_COUNT_EXCEEDS_TARGET": "Node count exceeds target",
         "HPC_SWITCH_TECH_MISMATCH": "Switch technology mismatch",
         "HPC_SPEED_UNSUPPORTED": "Unsupported link speed",
-        "HPC_FABRIC_CAPACITY_EXCEEDED": "Fabric capacity exceeded"
+        "HPC_FABRIC_CAPACITY_EXCEEDED": "Fabric capacity exceeded",
+        "HPC_PLANE_SPLIT_UNEVEN": "Uneven plane split",
+        "HPC_RAIL_LEAF_LIMIT": "Rail leaf limit exceeded"
       },
       "advisoryTitle": {
         "HPC_RECABLING_REQUIRED": "Recabling required",
         "HPC_REACH_EXCEEDED": "Cable reach exceeded",
         "HPC_UNVERIFIED_CATALOG": "Unverified catalog entry",
-        "HPC_SPINE_ROUNDING": "Spine count rounded"
+        "HPC_SPINE_ROUNDING": "Spine count rounded",
+        "HPC_RAIL_PARTIAL_SU": "Partial scalable unit"
       },
       "violationNodeCount": "Deployed nodes ({{deployedNodes}}) plus nodes to quote ({{quoteNodes}}) exceed the target of {{targetNodes}}.",
       "violationTechMismatch": "{{fabric}}: {{modelId}} does not match the {{tech}} technology.",

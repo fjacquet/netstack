@@ -427,13 +427,16 @@
         "HPC_NODE_COUNT_EXCEEDS_TARGET": "Nombre de nœuds supérieur à la cible",
         "HPC_SWITCH_TECH_MISMATCH": "Technologie de switch incompatible",
         "HPC_SPEED_UNSUPPORTED": "Vitesse de lien non prise en charge",
-        "HPC_FABRIC_CAPACITY_EXCEEDED": "Capacité du fabric dépassée"
+        "HPC_FABRIC_CAPACITY_EXCEEDED": "Capacité du fabric dépassée",
+        "HPC_PLANE_SPLIT_UNEVEN": "Répartition inégale des plans",
+        "HPC_RAIL_LEAF_LIMIT": "Limite de leafs rail dépassée"
       },
       "advisoryTitle": {
         "HPC_RECABLING_REQUIRED": "Recâblage nécessaire",
         "HPC_REACH_EXCEEDED": "Portée du câble dépassée",
         "HPC_UNVERIFIED_CATALOG": "Entrée de catalogue non vérifiée",
-        "HPC_SPINE_ROUNDING": "Nombre de spines arrondi"
+        "HPC_SPINE_ROUNDING": "Nombre de spines arrondi",
+        "HPC_RAIL_PARTIAL_SU": "Unité d'extension partielle"
       },
       "violationNodeCount": "Les nœuds déployés ({{deployedNodes}}) plus les nœuds à chiffrer ({{quoteNodes}}) dépassent la cible de {{targetNodes}}.",
       "violationTechMismatch": "{{fabric}} : {{modelId}} ne correspond pas à la technologie {{tech}}.",

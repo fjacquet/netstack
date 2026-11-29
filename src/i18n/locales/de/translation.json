@@ -427,13 +427,16 @@
         "HPC_NODE_COUNT_EXCEEDS_TARGET": "Knotenzahl über dem Ziel",
         "HPC_SWITCH_TECH_MISMATCH": "Switch-Technologie passt nicht",
         "HPC_SPEED_UNSUPPORTED": "Link-Geschwindigkeit nicht unterstützt",
-        "HPC_FABRIC_CAPACITY_EXCEEDED": "Fabric-Kapazität überschritten"
+        "HPC_FABRIC_CAPACITY_EXCEEDED": "Fabric-Kapazität überschritten",
+        "HPC_PLANE_SPLIT_UNEVEN": "Ungleichmäßige Plane-Aufteilung",
+        "HPC_RAIL_LEAF_LIMIT": "Rail-Leaf-Limit überschritten"
       },
       "advisoryTitle": {
         "HPC_RECABLING_REQUIRED": "Neuverkabelung erforderlich",
         "HPC_REACH_EXCEEDED": "Kabelreichweite überschritten",
         "HPC_UNVERIFIED_CATALOG": "Ungeprüfter Katalogeintrag",
-        "HPC_SPINE_ROUNDING": "Spine-Anzahl aufgerundet"
+        "HPC_SPINE_ROUNDING": "Spine-Anzahl aufgerundet",
+        "HPC_RAIL_PARTIAL_SU": "Teilweise Scalable Unit"
       },
       "violationNodeCount": "Bereitgestellte Knoten ({{deployedNodes}}) plus anzubietende Knoten ({{quoteNodes}}) überschreiten das Ziel von {{targetNodes}}.",
       "violationTechMismatch": "{{fabric}}: {{modelId}} passt nicht zur Technologie {{tech}}.",

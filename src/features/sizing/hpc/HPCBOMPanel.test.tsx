@@ -66,12 +66,15 @@ describe('HPCBOMPanel', () => {
     { code: 'HPC_SWITCH_TECH_MISMATCH', fabric: 'compute', modelId: 'QM9700', tech: 'ethernet' },
     { code: 'HPC_SPEED_UNSUPPORTED', fabric: 'storage', modelId: 'QM9700', speedGbps: 800 },
     { code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric: 'compute', endpoints: 5000, maxEndpoints: 2048 },
+    { code: 'HPC_PLANE_SPLIT_UNEVEN', fabric: 'compute', linksPerNode: 1, planes: 2 },
+    { code: 'HPC_RAIL_LEAF_LIMIT', fabric: 'compute', leafs: 520, maxLeafs: 64 },
   ]
   const advisories: HPCAdvisory[] = [
     { code: 'HPC_RECABLING_REQUIRED', fabric: 'compute', spinesThisPhase: 8, targetSpines: 16 },
     { code: 'HPC_REACH_EXCEEDED', fabric: 'compute', tier: 'leaf-upper', medium: 'dac', distanceM: 15, maxReachM: 3 },
     { code: 'HPC_UNVERIFIED_CATALOG', modelId: 'X' },
     { code: 'HPC_SPINE_ROUNDING', fabric: 'compute', requiredSpines: 5, roundedSpines: 8, uplinksPerLeaf: 32 },
+    { code: 'HPC_RAIL_PARTIAL_SU', fabric: 'compute', nodes: 40, suNodes: 32, freeSlots: 24 },
   ]
 
   it.each([...violations, ...advisories])('$code renders with no raw interpolation placeholder', (item) => {
