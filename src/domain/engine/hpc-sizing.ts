@@ -41,7 +41,7 @@ interface FabricCtx {
   speed: LinkSpeedGbps;
   params: FatTreeParams;
   target: FatTreeDesign;
-  linksPerCage: number;
+  linksPerNic: number;
   input: HPCSizingInput;
 }
 
@@ -71,7 +71,7 @@ export function diffFabricCounts(after: FabricCounts, before: FabricCounts): Fab
   return { ...sw, cabling };
 }
 
-const endpointsFor = (c: FabricCtx, nodes: number): number => nodes * c.f.nicsPerNode * c.linksPerCage;
+const endpointsFor = (c: FabricCtx, nodes: number): number => nodes * c.f.nicsPerNode * c.linksPerNic;
 
 /** UFM pair needed for InfiniBand beyond the internal SM capacity (or when forced). */
 function ufmCount(c: FabricCtx, nodes: number): number {
@@ -227,7 +227,8 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
 
   const early = techViolation(fabric, f, leaf, spine) ?? speedViolation(fabric, f, speed, nic, leaf, spine);
   if (early) return fail(early);
-  const linksPerCage = nicMode(nic, f.tech, speed)?.linksPerCage ?? 1;
+  // R16: every NIC cage is cabled, so a dual-port card carries two cages' links
+  const linksPerNic = (nicMode(nic, f.tech, speed)?.linksPerCage ?? 1) * nic.cages;
 
   const params: FatTreeParams = {
     leafRadix: logicalPorts(leaf, speed),
@@ -235,12 +236,12 @@ export function sizeFabric(fabric: FabricRole, f: FabricInput, input: HPCSizingI
     blockingRatio: f.blockingRatio,
     leafPortsPerCage: leaf.portsPerCage[speed] ?? 1,
   };
-  const endpoints = input.targetNodes * f.nicsPerNode * linksPerCage;
+  const endpoints = input.targetNodes * f.nicsPerNode * linksPerNic;
   const design = designFatTree(endpoints, params);
   if (!design) {
     return fail({ code: 'HPC_FABRIC_CAPACITY_EXCEEDED', fabric, endpoints, maxEndpoints: threeLevelCapacity(params) });
   }
-  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, linksPerCage, input };
+  const c: FabricCtx = { fabric, f, leaf, spine, nic, speed, params, target: design, linksPerNic, input };
   const existing = countsAt(c, input.deployedNodes);
   const after = countsAt(c, input.deployedNodes + input.quoteNodes);
   const target = countsAt(c, input.targetNodes);

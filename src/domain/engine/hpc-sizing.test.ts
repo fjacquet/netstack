@@ -216,3 +216,20 @@ describe('calculateHPCBOM unverified reach', () => {
     expect(ids(b).filter((i) => i === 'reach:dac@100G')).toHaveLength(1);
   });
 });
+
+describe('calculateHPCBOM dual-cage NICs (R16: every cage is cabled)', () => {
+  const eth = (nicModel: 'P2100G' | 'P1400GD', linkSpeedGbps: 100) =>
+    calculateHPCBOM(
+      withCompute(
+        { tech: 'ethernet', nicModel, linkSpeedGbps, leafModel: 'SN5600', spineModel: 'SN5600', nodeLeafMedium: 'optics' },
+        { deployedNodes: 0, quoteNodes: 1024, targetNodes: 1024 },
+      ),
+    ).compute;
+  const nodeLeaf = (s: ReturnType<typeof eth>) => s?.target.cabling.find((t) => t.tier === 'node-leaf');
+  it('P2100G at 1024 nodes carries 2048 links and 2048 NIC optics', () => {
+    expect(nodeLeaf(eth('P2100G', 100))).toMatchObject({ links: 2048, nicTransceivers: 2048 });
+  });
+  it('doubles the leafs of a single-cage NIC at the same speed', () => {
+    expect(eth('P2100G', 100)?.target.leafs).toBe(2 * (eth('P1400GD', 100)?.target.leafs ?? 0));
+  });
+});
