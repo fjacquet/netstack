@@ -28,6 +28,10 @@ function tierEntries(fabric: FabricBOM, tier: Tier): { status: SwitchStatus; cou
     .filter((e) => e.count > 0)
 }
 
+/** The one place the group-carrying node id format lives: built here, read back by groupIdOf. */
+const groupNodeId = (tier: Tier, group: number, suffix: string | number) => `${tier}-g${group}-${suffix}`
+const groupIdOf = (id: string): string | undefined => /-g(\d+)-/.exec(id)?.[1]
+
 type Entry = { status: SwitchStatus; count: number; id?: string; label?: string }
 
 /** Entries of a tier of `per`-sized groups: one per switch when small, else one per group and status. */
@@ -43,7 +47,7 @@ function groupedEntries(
     STATUSES.map((status) => ({
       status,
       count: range(per).filter((j) => statusOf(g * per + j) === status).length,
-      id: `${tier}-g${g + 1}-${status}`,
+      id: groupNodeId(tier, g + 1, status),
       label: groupLabel(g + 1),
     })).filter((e) => e.count > 0),
   )
@@ -75,7 +79,7 @@ function dragonflyEntries(fabric: FabricBOM, df: NonNullable<FabricBOM['dragonfl
   return groupedEntries(fabric, tier, per, (g) => `Group ${g}`, (i) => {
     const s = dragonflyGroup(i, per)
     return `Group ${s.group} · ${letter}${s.slot}`
-  }).map((e, i) => (e.id ? e : { ...e, id: `${tier}-g${dragonflyGroup(i, per).group}-${i}` }))
+  }).map((e, i) => (e.id ? e : { ...e, id: groupNodeId(tier, dragonflyGroup(i, per).group, i) }))
 }
 
 function tierNodes(fabric: FabricBOM, tier: Tier, row: number): Node<SwitchNodeData>[] {
@@ -125,7 +129,7 @@ function meshEdges(lower: Node<SwitchNodeData>[], upper: Node<SwitchNodeData>[])
   )
 }
 
-const groupOf = (n: Node<SwitchNodeData>): string | undefined => /-g(\d+)-/.exec(n.id)?.[1]
+const groupOf = (n: Node<SwitchNodeData>): string | undefined => groupIdOf(n.id)
 
 const edgeBetween = (l: Node<SwitchNodeData>, u: Node<SwitchNodeData>): Edge => meshEdges([l], [u])[0]
 

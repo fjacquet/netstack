@@ -90,7 +90,7 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
                 pair: fabric.dragonfly.linksPerGroupPair,
                 ratio: fabric.dragonfly.globalPortsPerGroup > 0
                   ? ((fabric.dragonfly.leafsPerGroup * fabric.down) / fabric.dragonfly.globalPortsPerGroup).toFixed(2)
-                  : '∞',
+                  : '—',
               })}
             </span>
           )}

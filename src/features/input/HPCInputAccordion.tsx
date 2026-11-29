@@ -10,6 +10,7 @@ import { useHPCInputStore } from '@/store/hpcInputStore'
 import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG, logicalPorts, nicModelsFor, normalizeFabric, speedsFor, switchModelsFor } from '@/domain/catalog/hpc'
 import { CABLE_MEDIA, FABRIC_TECHS, PLANE_COUNTS, type FabricTech } from '@/domain/catalog/hpc-types'
 import { RAIL_PRESETS, RAIL_PRESET_IDS, applyRailPreset, type RailPresetId } from '@/domain/catalog/hpc-rail-presets'
+import { splitLeafPorts } from '@/domain/engine/hpc/fat-tree'
 import { SPINE_POLICIES } from '@/domain/engine/hpc/phases'
 import { SizingInputSchema } from '@/domain/schemas/input'
 import type { FabricInput, HPCSizingInput } from '@/domain/schemas/hpc-input'
@@ -124,12 +125,34 @@ function matchingPreset(f: FabricInput): string {
 function RailFields({ prefix, fabric, set, onChange }: { prefix: string; fabric: FabricInput; set: (p: Partial<FabricInput>) => void; onChange: (f: FabricInput) => void }) {
   const { t } = useTranslation()
   const rail = fabric.rail
+  const df = fabric.dragonfly
   const setRail = (p: Partial<NonNullable<FabricInput['rail']>>) => rail && set({ rail: { ...rail, ...p } })
+  const setDf = (p: Partial<NonNullable<FabricInput['dragonfly']>>) => df && set({ dragonfly: { ...df, ...p } })
+  // Dragonfly+ caps (ADR-0032): a leaf needs one link per spine, and spines keep a global port
+  const leaf = HPC_SWITCH_CATALOG[fabric.leafModel]
+  const R = logicalPorts(HPC_SWITCH_CATALOG[fabric.spineModel], fabric.linkSpeedGbps)
+  const { up } = splitLeafPorts(logicalPorts(leaf, fabric.linkSpeedGbps), fabric.blockingRatio, leaf.portsPerCage[fabric.linkSpeedGbps] ?? 1)
+  const lps = Math.max(1, Math.floor(up / Math.max(1, df?.spinesPerGroup ?? up)))
+  const arch = rail ? 'rail' : df ? 'dragonfly' : 'fat-tree'
+  const options = [
+    { value: 'fat-tree', label: t('hpc.archFatTree') },
+    { value: 'rail', label: t('hpc.archRail') },
+    ...(fabric.tech === 'infiniband' ? [{ value: 'dragonfly', label: t('hpc.archDragonfly') }] : []),
+  ]
   return (
     <>
-      <SelField id={`${prefix}-arch`} label={t('hpc.architecture')} value={rail ? 'rail' : 'fat-tree'}
-        options={[{ value: 'fat-tree', label: t('hpc.archFatTree') }, { value: 'rail', label: t('hpc.archRail') }]}
-        onChange={(v) => set({ rail: v === 'rail' ? { suNodes: 32 } : undefined })} />
+      <SelField id={`${prefix}-arch`} label={t('hpc.architecture')} value={arch} options={options}
+        onChange={(v) => set({ rail: v === 'rail' ? { suNodes: 32 } : undefined, dragonfly: v === 'dragonfly' ? {} : undefined })} />
+      {df && (
+        <>
+          {/* 0 = automatic */}
+          <NumField id={`${prefix}-dfleafs`} label={t('hpc.leafsPerGroup')} value={df.leafsPerGroup ?? 0} min={0}
+            max={Math.max(1, Math.floor((R - 1) / lps))}
+            onChange={(n) => setDf({ leafsPerGroup: n || undefined })} />
+          <NumField id={`${prefix}-dfspines`} label={t('hpc.spinesPerGroup')} value={df.spinesPerGroup ?? 0} min={0} max={up}
+            onChange={(n) => setDf({ spinesPerGroup: n || undefined })} />
+        </>
+      )}
       {rail && (
         <>
           <SelField id={`${prefix}-preset`} label={t('hpc.railPreset')} value={matchingPreset(fabric)}

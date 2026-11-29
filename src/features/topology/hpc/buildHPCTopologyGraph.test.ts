@@ -172,5 +172,7 @@ describe('buildHPCTopologyGraph Dragonfly+', () => {
     const { nodes, edges } = graph(512)
     expect(nodes.filter((n) => data(n).role === 'spine')).toHaveLength(1)
     expect(edges).toHaveLength(16)
+    const spineIds = new Set(nodes.filter((n) => data(n).role === 'spine').map((n) => n.id))
+    expect(edges.filter((e) => spineIds.has(e.source) && spineIds.has(e.target))).toHaveLength(0)
   })
 })

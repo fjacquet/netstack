@@ -210,4 +210,66 @@ describe('HPCInputAccordion', () => {
       expect(compute().rail).toBeUndefined()
     })
   })
+
+  describe('Dragonfly+ architecture', () => {
+    const pick = (id: string, name: string) => {
+      open(id)
+      fireEvent.click(screen.getByRole('option', { name }))
+    }
+
+    it('choosing Dragonfly+ sets dragonfly, clears rail and shows two automatic fields', () => {
+      useHPCInputStore.getState().setInput({ compute: { ...compute(), rail: { suNodes: 32 } } })
+      render(<HPCInputAccordion />)
+      pick('hpc-c-arch', 'Dragonfly+')
+      expect(compute().dragonfly).toEqual({})
+      expect(compute().rail).toBeUndefined()
+      expect((screen.getByLabelText('Leafs per group') as HTMLInputElement).value).toBe('0')
+      expect((screen.getByLabelText('Spines per group') as HTMLInputElement).value).toBe('0')
+    })
+
+    it('choosing Rail-optimized or Fat-tree clears dragonfly', () => {
+      useHPCInputStore.getState().setInput({ compute: { ...compute(), dragonfly: {} } })
+      render(<HPCInputAccordion />)
+      pick('hpc-c-arch', 'Rail-optimized')
+      expect(compute().dragonfly).toBeUndefined()
+      expect(compute().rail).toBeDefined()
+    })
+
+    it('Leafs per group stores the value and 0 stores undefined', () => {
+      useHPCInputStore.getState().setInput({ compute: { ...compute(), dragonfly: {} } })
+      render(<HPCInputAccordion />)
+      fireEvent.change(screen.getByLabelText('Leafs per group'), { target: { value: '18' } })
+      expect(compute().dragonfly).toEqual({ leafsPerGroup: 18 })
+      fireEvent.change(screen.getByLabelText('Leafs per group'), { target: { value: '0' } })
+      expect(compute().dragonfly?.leafsPerGroup).toBeUndefined()
+    })
+
+    it('Leafs per group clamps to 63 and Spines per group to 32 on QM9700 at 400G', () => {
+      useHPCInputStore.getState().setInput({ compute: { ...compute(), dragonfly: {} } })
+      render(<HPCInputAccordion />)
+      fireEvent.change(screen.getByLabelText('Leafs per group'), { target: { value: '99' } })
+      expect(compute().dragonfly?.leafsPerGroup).toBe(63)
+      fireEvent.change(screen.getByLabelText('Spines per group'), { target: { value: '99' } })
+      expect(compute().dragonfly?.spinesPerGroup).toBe(32)
+    })
+
+    it('is offered only on InfiniBand', () => {
+      const { unmount } = render(<HPCInputAccordion />)
+      open('hpc-c-arch')
+      expect(screen.getByRole('option', { name: 'Dragonfly+' })).toBeTruthy()
+      unmount()
+      useHPCInputStore.getState().setInput({ compute: normalizeFabric({ ...compute(), tech: 'ethernet' }) })
+      render(<HPCInputAccordion />)
+      open('hpc-c-arch')
+      expect(screen.queryByRole('option', { name: 'Dragonfly+' })).toBeNull()
+    })
+
+    it('switching the tech to Ethernet clears dragonfly', () => {
+      useHPCInputStore.getState().setInput({ compute: { ...compute(), dragonfly: { leafsPerGroup: 18 } } })
+      render(<HPCInputAccordion />)
+      pick('hpc-c-tech', 'Ethernet')
+      expect(compute().tech).toBe('ethernet')
+      expect(compute().dragonfly).toBeUndefined()
+    })
+  })
 })

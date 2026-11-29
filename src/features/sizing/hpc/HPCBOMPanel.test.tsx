@@ -203,4 +203,12 @@ describe('HPCBOMPanel Dragonfly+', () => {
     expect(within(row).getAllByText('2046').length).toBeGreaterThan(0)
     expect(within(card).queryByText(/Rail-optimized/)).toBeNull()
   })
+  it('badge shows a dash, not infinity, when spines have no global port', () => {
+    const bom = structuredClone(df)
+    bom.compute.dragonfly!.globalPortsPerGroup = 0
+    renderPanel()
+    act(() => useHPCResultStore.setState({ bom }))
+    const card = screen.getByTestId('hpc-fabric-compute')
+    expect(within(card).getByText(/global —:1/)).toBeTruthy()
+  })
 })

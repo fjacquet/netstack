@@ -1,7 +1,7 @@
 # HPC Dragonfly+ Compute Fabric — Design
 
 **Date:** 2026-11-29
-**Status:** Approved 2026-11-29
+**Status:** Implemented 2026-11-29
 **Milestone:** third architecture project, part 2 of 2 (after the rail core tier, PR #33).
 **Builds on:** ADR-0027, ADR-0029, ADR-0030/0031. Branch `feat/hpc-dragonfly`, stacked on `feat/hpc-rail-core`.
 
