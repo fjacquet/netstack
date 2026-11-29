@@ -5,6 +5,8 @@ import { HPCBOMPanel } from './HPCBOMPanel'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useHPCInputStore } from '@/store/hpcInputStore'
 import { useHPCResultStore } from '@/store/hpcResultStore'
+import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
+import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
 import type { HPCAdvisory, HPCConstraintViolation } from '@/domain/schemas/hpc-bom'
 
 const renderPanel = () => render(<TooltipProvider><HPCBOMPanel /></TooltipProvider>)
@@ -106,5 +108,27 @@ describe('HPCBOMPanel', () => {
     renderPanel()
     act(() => useHPCResultStore.setState({ violations: [{ code: 'LEAF_PORT_SATURATION', required: 60, available: 48 }] }))
     expect(screen.getByText(/60/, { selector: '[role="alert"] *' })).toBeTruthy()
+  })
+
+  describe('planes', () => {
+    const twoPlanes = calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT,
+      compute: { ...DEFAULT_HPC_INPUT.compute, nicModel: 'CX8-C8180', planes: 2, nodeLeafMedium: 'optics' },
+    })
+
+    it('2 planes: badge, total and per-plane line', () => {
+      renderPanel()
+      act(() => useHPCResultStore.setState({ bom: twoPlanes }))
+      expect(screen.getByText('2 planes')).toBeTruthy()
+      const cell = screen.getByTestId('compute-leafs-target')
+      expect(cell.textContent).toContain('64')
+      expect(cell.textContent).toContain('32 per plane × 2')
+    })
+
+    it('1 plane: no badge, no per-plane text', () => {
+      renderPanel()
+      expect(screen.queryByText(/planes?$/)).toBeNull()
+      expect(screen.queryByText(/per plane/)).toBeNull()
+    })
   })
 })

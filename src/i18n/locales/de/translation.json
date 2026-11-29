@@ -444,6 +444,8 @@
       "advisorySpineRounding": "{{fabric}}: {{requiredSpines}} Spines erforderlich, aufgerundet auf {{roundedSpines}}, damit sich die {{uplinksPerLeaf}} Uplinks pro Leaf gleichmäßig verteilen.",
       "levelsBadge": "{{levels}} Ebenen, {{tech}} {{speedGbps}}G",
       "ratioBadge": "Verhältnis {{ratio}}:1",
+      "planesBadge": "{{planes}} Ebenen",
+      "perPlane": "{{perPlane}} pro Ebene × {{planes}}",
       "switchesHeading": "Switches",
       "colToOrder": "Zu bestellen",
       "colExisting": "Vorhanden",
