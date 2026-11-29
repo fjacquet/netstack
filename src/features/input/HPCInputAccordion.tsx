@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useHPCInputStore } from '@/store/hpcInputStore'
-import { HPC_NIC_MODEL_IDS, HPC_SWITCH_CATALOG, normalizeFabric, switchModelsFor } from '@/domain/catalog/hpc'
+import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG, nicModelsFor, normalizeFabric, speedsFor, switchModelsFor } from '@/domain/catalog/hpc'
 import { CABLE_MEDIA, FABRIC_TECHS, type FabricTech } from '@/domain/catalog/hpc-types'
 import { SPINE_POLICIES } from '@/domain/engine/hpc/phases'
 import { SizingInputSchema } from '@/domain/schemas/input'
@@ -81,6 +81,17 @@ function SelField({ id, label, value, options, onChange }: SelField) {
   )
 }
 
+const VENDOR_LABEL = { nvidia: 'NVIDIA', broadcom: 'Broadcom' } as const
+
+/** NICs offered for a technology, vendor-prefixed, flagged when the catalog entry is unverified. */
+function nicOptions(tech: FabricTech, unverified: string) {
+  return nicModelsFor(tech).map((id) => {
+    const nic = HPC_NIC_CATALOG[id]
+    const base = `${VENDOR_LABEL[nic.vendor]} ${id}`
+    return { value: id, label: nic.verified ? base : `${base} (${unverified})` }
+  })
+}
+
 const plain = (ids: readonly string[]) => ids.map((v) => ({ value: v, label: v }))
 
 interface FabricFieldsProps {
@@ -93,7 +104,7 @@ interface FabricFieldsProps {
 
 function FabricFields({ prefix, showNic = false, fabric, onChange }: FabricFieldsProps) {
   const { t } = useTranslation()
-  const set = (p: Partial<FabricInput>) => onChange({ ...fabric, ...p })
+  const set = (p: Partial<FabricInput>) => onChange(normalizeFabric({ ...fabric, ...p }))
   const models = switchModelsFor(fabric.tech).map((id) => ({
     value: id,
     label: HPC_SWITCH_CATALOG[id].verified ? id : `${id} (${t('hpc.unverified')})`,
@@ -103,15 +114,18 @@ function FabricFields({ prefix, showNic = false, fabric, onChange }: FabricField
     <div className="space-y-4">
       <SelField id={`${prefix}-tech`} label={t('hpc.tech')} value={fabric.tech}
         options={FABRIC_TECHS.map((x) => ({ value: x, label: t(TECH_KEYS[x]) }))}
-        onChange={(v) => onChange(normalizeFabric({ ...fabric, tech: v as FabricTech }))} />
+        onChange={(v) => set({ tech: v as FabricTech })} />
       {showNic && (
         <>
       <SelField id={`${prefix}-nic`} label={t('hpc.nicModel')} value={fabric.nicModel}
-        options={plain(HPC_NIC_MODEL_IDS)} onChange={(v) => set({ nicModel: v as FabricInput['nicModel'] })} />
+        options={nicOptions(fabric.tech, t('hpc.unverified'))} onChange={(v) => set({ nicModel: v as FabricInput['nicModel'] })} />
       <NumField id={`${prefix}-nics`} label={t('hpc.nicsPerNode')} value={fabric.nicsPerNode} min={1} max={16}
         onChange={(n) => set({ nicsPerNode: n })} />
         </>
       )}
+      <SelField id={`${prefix}-speed`} label={t('hpc.linkSpeed')} value={String(fabric.linkSpeedGbps)}
+        options={speedsFor(fabric).map((v) => ({ value: String(v), label: `${v}G` }))}
+        onChange={(v) => set({ linkSpeedGbps: Number(v) as FabricInput['linkSpeedGbps'] })} />
       <SelField id={`${prefix}-leaf`} label={t('hpc.leafModel')} value={fabric.leafModel} options={models}
         onChange={(v) => set({ leafModel: v as FabricInput['leafModel'] })} />
       <SelField id={`${prefix}-spine`} label={t('hpc.spineModel')} value={fabric.spineModel} options={models}
@@ -157,8 +171,8 @@ export function HPCInputAccordion() {
       </>)}
       {section('node', 'hpc.node', <>
         <SelField id="hpc-node-nic" label={t('hpc.nicModel')} value={input.compute.nicModel}
-          options={plain(HPC_NIC_MODEL_IDS)}
-          onChange={(v) => setInput({ compute: { ...input.compute, nicModel: v as FabricInput['nicModel'] } })} />
+          options={nicOptions(input.compute.tech, t('hpc.unverified'))}
+          onChange={(v) => setInput({ compute: normalizeFabric({ ...input.compute, nicModel: v as FabricInput['nicModel'] }) })} />
         <NumField id="hpc-node-nics" label={t('hpc.nicsPerNode')} value={input.compute.nicsPerNode} min={1} max={16}
           onChange={(n) => setInput({ compute: { ...input.compute, nicsPerNode: n } })} />
       </>)}

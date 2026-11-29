@@ -154,7 +154,8 @@
     "configure": "Configurer",
     "results": "Résultats",
     "topology": "Topologie",
-    "rack": "Élévation de baie"
+    "rack": "Élévation de baie",
+    "reference": "Référence"
   },
   "mode": {
     "ethernet": "Ethernet",
@@ -370,6 +371,7 @@
     "policyDayOne": "Jour un (spines complets)",
     "policyProRata": "Au prorata",
     "nicModel": "Modèle de NIC",
+    "linkSpeed": "Débit du lien",
     "nicsPerNode": "NIC par nœud",
     "tech": "Technologie",
     "techInfiniband": "InfiniBand",
@@ -452,5 +454,11 @@
       "colSwitchOptics": "Optiques switch",
       "colNicOptics": "Optiques NIC"
     }
+  },
+  "reference": {
+    "hardware": "Catalogue matériel",
+    "connectors": "Connecteurs, optiques, câbles",
+    "tabs": "Documents de référence",
+    "region": "Catalogues de référence"
   }
 }

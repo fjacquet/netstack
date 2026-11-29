@@ -3,6 +3,10 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import '@/i18n'
 import { HPCInputAccordion } from './HPCInputAccordion'
 import { useHPCInputStore } from '@/store/hpcInputStore'
+import { HPC_NIC_CATALOG, speedsFor } from '@/domain/catalog/hpc'
+
+// jsdom lacks the pointer-capture and scroll APIs Radix Select calls when opening
+Object.assign(Element.prototype, { hasPointerCapture: () => false, setPointerCapture: () => {}, releasePointerCapture: () => {}, scrollIntoView: () => {} })
 
 describe('HPCInputAccordion', () => {
   beforeEach(() => useHPCInputStore.getState().resetInput())
@@ -57,5 +61,39 @@ describe('HPCInputAccordion', () => {
     fireEvent.change(f, { target: { value: '' } })
     fireEvent.blur(f)
     expect(f.value).toBe('300')
+  })
+
+  const open = (id: string) => {
+    fireEvent.pointerDown(document.getElementById(id)!, { button: 0, ctrlKey: false, pointerType: 'mouse' })
+    return screen.queryAllByRole('option').map((o) => o.textContent ?? '')
+  }
+  const compute = () => useHPCInputStore.getState().input.compute
+
+  it('IB mode lists no Broadcom NIC', () => {
+    useHPCInputStore.getState().setInput({ compute: { ...compute(), tech: 'infiniband', nicModel: 'CX7-OSFP' } })
+    render(<HPCInputAccordion />)
+    const opts = open('hpc-node-nic')
+    expect(opts.some((o) => o.startsWith('NVIDIA CX7'))).toBe(true)
+    expect(opts.some((o) => o.startsWith('Broadcom'))).toBe(false)
+  })
+
+  it('speed select lists only common speeds', () => {
+    render(<HPCInputAccordion />)
+    const expected = speedsFor(compute()).map((s) => `${s}G`)
+    expect(open('hpc-c-speed')).toEqual(expected)
+  })
+
+  it('changing NIC to one lacking the current speed resets the speed', () => {
+    const lacking = (Object.keys(HPC_NIC_CATALOG) as (keyof typeof HPC_NIC_CATALOG)[]).find(
+      (id) => HPC_NIC_CATALOG[id].modes.ethernet && !HPC_NIC_CATALOG[id].modes.ethernet.some((m) => m.speedGbps === 800),
+    )!
+    useHPCInputStore.getState().setInput({ compute: { ...compute(), tech: 'ethernet', nicModel: 'CX8-C8180', leafModel: 'Z9864F-ON', spineModel: 'Z9864F-ON', linkSpeedGbps: 800 } })
+    render(<HPCInputAccordion />)
+    expect(compute().linkSpeedGbps).toBe(800)
+    fireEvent.pointerDown(document.getElementById('hpc-node-nic')!, { button: 0, pointerType: 'mouse' })
+    fireEvent.click(screen.getByRole('option', { name: new RegExp(lacking) }))
+    expect(compute().nicModel).toBe(lacking)
+    expect(speedsFor(compute())).toContain(compute().linkSpeedGbps)
+    expect(compute().linkSpeedGbps).not.toBe(800)
   })
 })
