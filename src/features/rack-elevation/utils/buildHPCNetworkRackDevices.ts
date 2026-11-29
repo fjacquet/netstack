@@ -60,20 +60,24 @@ function packRacks(devices: RawDevice[], rackUnits: number): RawDevice[][] {
   ).racks
 }
 
-/** One device group per plane, so no rack mixes planes. */
-const planeGroups = (fabric: FabricBOM): RawDevice[][] =>
-  Array.from({ length: fabric.planes }, (_, i) => fabricDevices(fabric, i + 1))
+/** One device group per plane, so no rack mixes planes; a single-plane fabric is one group. */
+const fabricGroups = (fabric: FabricBOM): RawDevice[][] =>
+  fabric.planes === 1
+    ? [fabricDevices(fabric)]
+    : Array.from({ length: fabric.planes }, (_, i) => fabricDevices(fabric, i + 1))
 
 /**
  * Build HPC fabric network racks: to-order leafs, aggregations, spines and UFM (1U),
  * compute fabric first then storage, packed into as many racks as needed.
+ * When every fabric has one plane, compute and storage share racks; otherwise each
+ * fabric is packed separately and each plane starts a new rack.
  * Returns [] when nothing is to be ordered.
  */
 export function buildHPCNetworkRackDevices(bom: HPCBOM, rackUnits: number): RackDevice[][] {
-  // Single-plane fabrics share racks (as before); each plane of a multi-plane fabric starts a new rack.
   const fabrics = [bom.compute, bom.storage].filter((f): f is FabricBOM => f !== null)
-  const single = fabrics.filter((f) => f.planes === 1).flatMap((f) => fabricDevices(f))
-  const groups = [single, ...fabrics.filter((f) => f.planes > 1).flatMap(planeGroups)]
+  const groups = fabrics.every((f) => f.planes === 1)
+    ? [fabrics.flatMap((f) => fabricDevices(f))]
+    : fabrics.flatMap(fabricGroups)
   return groups.flatMap((g) => packRacks(g, rackUnits))
     .map((rack) => positionDeviceGroup(rack, 'BoR', rackUnits))
 }

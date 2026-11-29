@@ -90,4 +90,29 @@ describe('buildHPCNetworkRackDevices', () => {
     expect(racks[1][0].id).toBe('hpc-compute-p2-leaf-1')
     expect(racks[1]).toHaveLength(3)
   })
+
+  it('keeps compute racks first when compute is multi-plane and storage single-plane', () => {
+    const base = calculateHPCBOM(DEFAULT_HPC_INPUT)
+    const toOrder = { ...base.compute!.toOrder, leafs: 4, aggregations: 0, spines: 2, ufmAppliances: 0 }
+    const compute: FabricBOM = { ...base.compute!, planes: 2, toOrder }
+    const storage: FabricBOM = { ...base.compute!, fabric: 'storage', planes: 1, toOrder }
+    const racks = buildHPCNetworkRackDevices({ ...base, compute, storage }, 42)
+    expect(racks.map((r) => r[0].id)).toEqual([
+      'hpc-compute-p1-leaf-1',
+      'hpc-compute-p2-leaf-1',
+      'hpc-storage-leaf-1',
+    ])
+  })
+
+  it('emits UFM per plane', () => {
+    const base = calculateHPCBOM({
+      ...DEFAULT_HPC_INPUT,
+      compute: { ...DEFAULT_HPC_INPUT.compute, nicModel: 'CX8-C8180', planes: 2, nodeLeafMedium: 'optics', forceUfm: true },
+    })
+    expect(base.compute!.toOrder.ufmAppliances).toBe(4)
+    const ids = buildHPCNetworkRackDevices(base, 42).flat().filter((d) => d.role === 'ufm').map((d) => d.id)
+    expect(ids).toHaveLength(4)
+    expect(ids).toContain('hpc-compute-p1-ufm-1')
+    expect(ids).toContain('hpc-compute-p2-ufm-1')
+  })
 })
