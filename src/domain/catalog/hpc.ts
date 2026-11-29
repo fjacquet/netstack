@@ -100,10 +100,15 @@ export const HPC_REACH_M: Record<LaneGbps, Record<CableMedium, number>> = {
   200: {
     dac: 0.7,
     'active-copper': 3,
-    aoc: 30, // unverified (reference ⚠️)
+    aoc: 30,
     optics: 500,
   },
 };
+
+/** Reach cells the reference marks ⚠️ or "verify" (docs/reference/connectors-optics-cables.md), keyed `medium@lane`. */
+export const HPC_REACH_UNVERIFIED: ReadonlySet<string> = new Set([
+  'dac@50', 'dac@100', 'active-copper@50', 'aoc@200', 'optics@200',
+]);
 
 /** Logical ports a switch exposes at a given link speed (0 when unsupported). */
 export function logicalPorts(spec: HPCSwitchSpec, speed: LinkSpeedGbps): number {

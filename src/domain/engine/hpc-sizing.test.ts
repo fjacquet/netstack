@@ -153,3 +153,16 @@ describe('calculateHPCBOM mixed ports-per-cage', () => {
     expect(upperOptics('SN5600', 'Z9432F-ON')).toMatchObject({ links: 128, switchTransceivers: 192 });
   });
 });
+
+describe('calculateHPCBOM unverified reach', () => {
+  const ids = (b: ReturnType<typeof calculateHPCBOM>) =>
+    b.advisories.flatMap((a) => (a.code === 'HPC_UNVERIFIED_CATALOG' ? [a.modelId] : []));
+  it('flags a used tier whose reach cell is unverified (AOC at 100G lanes is verified, DAC is not)', () => {
+    expect(ids(calculateHPCBOM(withCompute({ nodeLeafMedium: 'aoc' })))).not.toContain('reach:aoc@100G');
+    expect(ids(calculateHPCBOM(withCompute({ nodeLeafMedium: 'dac' })))).toEqual(['reach:dac@100G']);
+  });
+  it('dedupes the flag when both tiers use the same unverified cell', () => {
+    const b = calculateHPCBOM(withCompute({ nodeLeafMedium: 'dac', switchMedium: 'dac' }));
+    expect(ids(b).filter((i) => i === 'reach:dac@100G')).toHaveLength(1);
+  });
+});

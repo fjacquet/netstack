@@ -8,7 +8,7 @@
  * The Ethernet frontend/OOB network is delegated to calculateBOM().
  */
 
-import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG, logicalPorts } from '../catalog/hpc';
+import { HPC_NIC_CATALOG, HPC_REACH_UNVERIFIED, HPC_SWITCH_CATALOG, logicalPorts } from '../catalog/hpc';
 import type { HPCNicSpec, HPCSwitchSpec, LinkSpeedGbps } from '../catalog/hpc-types';
 import type { z } from 'zod';
 import { DEFAULT_ETH_INPUT } from '../schemas/defaults';
@@ -170,7 +170,13 @@ function fabricAdvisories(c: FabricCtx, existing: FabricCounts, toOrder: FabricC
   const unverified = [c.leaf, c.spine, c.nic]
     .filter((m) => !m.verified)
     .map((m): HPCAdvisory => ({ code: 'HPC_UNVERIFIED_CATALOG', modelId: m.modelId }));
-  return [...recabling, ...reachAdvisories(c, target), ...unverified, ...rounding];
+  const unverifiedReach = target.cabling.flatMap((t): HPCAdvisory[] => {
+    const lane = laneFor(c, t.tier);
+    return HPC_REACH_UNVERIFIED.has(`${t.medium}@${lane}`)
+      ? [{ code: 'HPC_UNVERIFIED_CATALOG', modelId: `reach:${t.medium}@${lane}G` }]
+      : [];
+  });
+  return [...recabling, ...reachAdvisories(c, target), ...unverified, ...unverifiedReach, ...rounding];
 }
 
 function techViolation(fabric: FabricRole, f: FabricInput, leaf: HPCSwitchSpec, spine: HPCSwitchSpec): HPCConstraintViolation | null {
