@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.1.0] - 2026-11-30
+
 ### Added
 - **Presales reference guides** — the Reference page now shows guides per mode (what to pick and when) in FR, EN, DE and IT, written in Markdown under `src/features/reference/guides/`. Specs, reach values and spine counts come from the code catalogs and engine through `netstack` directives and `{{...}}` tokens; a test checks content and locale parity. The audit catalogs remain in `docs/reference/` for support and developers.
 
