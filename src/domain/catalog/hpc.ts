@@ -89,93 +89,93 @@ const Z9864 =
 
 export const HPC_SWITCH_CATALOG: Readonly<Record<HPCSwitchModelId, HPCSwitchSpec>> = {
   SB7800: {
-    modelId: 'SB7800', vendor: 'nvidia', tech: 'infiniband', cages: 36,
+    modelId: 'SB7800', cage: 'QSFP28', vendor: 'nvidia', tech: 'infiniband', cages: 36,
     portsPerCage: { 100: 1 }, laneGbps: 25, uHeight: 1,
     internalSmMaxNodes: 2000, // reference says "2k": rounded to 2000
     verified: true, sourceUrl: SB7800,
   },
   QM8700: {
-    modelId: 'QM8700', vendor: 'nvidia', tech: 'infiniband', cages: 40,
+    modelId: 'QM8700', cage: 'QSFP56', vendor: 'nvidia', tech: 'infiniband', cages: 40,
     portsPerCage: { 200: 1, 100: 2 }, laneGbps: 50, uHeight: 1,
     internalSmMaxNodes: 2048, verified: true, sourceUrl: QM87,
   },
   QM8790: {
-    modelId: 'QM8790', vendor: 'nvidia', tech: 'infiniband', cages: 40,
+    modelId: 'QM8790', cage: 'QSFP56', vendor: 'nvidia', tech: 'infiniband', cages: 40,
     portsPerCage: { 200: 1, 100: 2 }, laneGbps: 50, uHeight: 1, verified: true, sourceUrl: QM87,
   },
   QM9700: {
-    modelId: 'QM9700', vendor: 'nvidia', tech: 'infiniband', cages: 32,
+    modelId: 'QM9700', cage: 'OSFP', vendor: 'nvidia', tech: 'infiniband', cages: 32,
     portsPerCage: { 400: 2, 200: 4 }, laneGbps: 100, uHeight: 1,
     internalSmMaxNodes: 2000, verified: true, sourceUrl: QM97,
   },
   QM9790: {
-    modelId: 'QM9790', vendor: 'nvidia', tech: 'infiniband', cages: 32,
+    modelId: 'QM9790', cage: 'OSFP', vendor: 'nvidia', tech: 'infiniband', cages: 32,
     portsPerCage: { 400: 2, 200: 4 }, laneGbps: 100, uHeight: 1, verified: true, sourceUrl: QM97,
   },
   'Q3400-RA': {
-    modelId: 'Q3400-RA', vendor: 'nvidia', tech: 'infiniband', cages: 72,
+    modelId: 'Q3400-RA', cage: 'OSFP224', vendor: 'nvidia', tech: 'infiniband', cages: 72,
     portsPerCage: { 800: 2 }, laneGbps: 200, uHeight: 4, verified: true, sourceUrl: XDR,
   },
   'Q3400-RD': {
-    modelId: 'Q3400-RD', vendor: 'nvidia', tech: 'infiniband', cages: 72,
+    modelId: 'Q3400-RD', cage: 'OSFP224', vendor: 'nvidia', tech: 'infiniband', cages: 72,
     portsPerCage: { 800: 2 }, laneGbps: 200, uHeight: 4, verified: false, sourceUrl: GB300_RA,
   },
   SN2700: {
-    modelId: 'SN2700', vendor: 'nvidia', tech: 'ethernet', cages: 32,
+    modelId: 'SN2700', cage: 'QSFP28', vendor: 'nvidia', tech: 'ethernet', cages: 32,
     portsPerCage: { 100: 1 }, laneGbps: 25, uHeight: 1, verified: true, sourceUrl: SN2000,
   },
   SN3700: {
-    modelId: 'SN3700', vendor: 'nvidia', tech: 'ethernet', cages: 32,
+    modelId: 'SN3700', cage: 'QSFP56', vendor: 'nvidia', tech: 'ethernet', cages: 32,
     portsPerCage: { 200: 1, 100: 1 }, laneGbps: 50, uHeight: 1, verified: true, sourceUrl: SN3000,
   },
   SN4600C: {
-    modelId: 'SN4600C', vendor: 'nvidia', tech: 'ethernet', cages: 64,
+    modelId: 'SN4600C', cage: 'QSFP28', vendor: 'nvidia', tech: 'ethernet', cages: 64,
     portsPerCage: { 100: 1 }, laneGbps: 25, uHeight: 2, verified: true, sourceUrl: SN4000,
   },
   SN4700: {
-    modelId: 'SN4700', vendor: 'nvidia', tech: 'ethernet', cages: 32,
+    modelId: 'SN4700', cage: 'QSFP-DD', vendor: 'nvidia', tech: 'ethernet', cages: 32,
     portsPerCage: { 400: 1, 200: 2, 100: 4 }, laneGbps: 50, uHeight: 1, verified: true, sourceUrl: SN4000,
   },
   SN5400: {
-    modelId: 'SN5400', vendor: 'nvidia', tech: 'ethernet', cages: 64,
+    modelId: 'SN5400', cage: 'QSFP-DD', vendor: 'nvidia', tech: 'ethernet', cages: 64,
     portsPerCage: { 400: 1, 200: 2, 100: 4 }, laneGbps: 50, uHeight: 2, verified: true, sourceUrl: SN5000,
   },
   SN5600: {
-    modelId: 'SN5600', vendor: 'nvidia', tech: 'ethernet', cages: 64,
+    modelId: 'SN5600', cage: 'OSFP', vendor: 'nvidia', tech: 'ethernet', cages: 64,
     portsPerCage: { 800: 1, 400: 2, 200: 4, 100: 4 }, laneGbps: 100, uHeight: 2, verified: true, sourceUrl: SN5000,
   },
   SN5610: {
-    modelId: 'SN5610', vendor: 'nvidia', tech: 'ethernet', cages: 64,
+    modelId: 'SN5610', cage: 'OSFP', vendor: 'nvidia', tech: 'ethernet', cages: 64,
     portsPerCage: { 800: 1, 400: 2, 200: 4, 100: 4 }, laneGbps: 100, uHeight: 2, verified: true, sourceUrl: SN5000,
   },
   SN6600: {
-    modelId: 'SN6600', vendor: 'nvidia', tech: 'ethernet', cages: 64,
+    modelId: 'SN6600', cage: 'OSFP224', vendor: 'nvidia', tech: 'ethernet', cages: 64,
     portsPerCage: { 800: 2, 400: 4, 200: 8, 100: 8 }, laneGbps: 200, uHeight: 3, verified: true, sourceUrl: SN6000,
   },
   'S5232F-ON': {
-    modelId: 'S5232F-ON', vendor: 'dell', tech: 'ethernet', cages: 32,
+    modelId: 'S5232F-ON', cage: 'QSFP28', vendor: 'dell', tech: 'ethernet', cages: 32,
     portsPerCage: { 100: 1 }, laneGbps: 25, uHeight: 1, verified: true, sourceUrl: DELL_GUIDE,
   },
   'Z9264F-ON': {
-    modelId: 'Z9264F-ON', vendor: 'dell', tech: 'ethernet', cages: 64,
+    modelId: 'Z9264F-ON', cage: 'QSFP28', vendor: 'dell', tech: 'ethernet', cages: 64,
     portsPerCage: { 100: 1 }, laneGbps: 25, uHeight: 2, verified: true, sourceUrl: Z9264,
   },
   'Z9332F-ON': {
-    modelId: 'Z9332F-ON', vendor: 'dell', tech: 'ethernet', cages: 32,
+    modelId: 'Z9332F-ON', cage: 'QSFP-DD', vendor: 'dell', tech: 'ethernet', cages: 32,
     portsPerCage: { 400: 1, 100: 4 }, laneGbps: 50, uHeight: 1, verified: true, sourceUrl: Z9332,
   },
   'Z9432F-ON': {
-    modelId: 'Z9432F-ON', vendor: 'dell', tech: 'ethernet', cages: 32,
+    modelId: 'Z9432F-ON', cage: 'QSFP-DD', vendor: 'dell', tech: 'ethernet', cages: 32,
     portsPerCage: { 400: 1, 200: 2, 100: 4 }, laneGbps: 50, uHeight: 1, verified: true, sourceUrl: DELL_GUIDE,
   },
   // 100G is blank in the reference (Dell lists 320 ports total): unsupported here.
   'Z9864F-ON': {
-    modelId: 'Z9864F-ON', vendor: 'dell', tech: 'ethernet', cages: 64,
+    modelId: 'Z9864F-ON', cage: 'OSFP', vendor: 'dell', tech: 'ethernet', cages: 64,
     portsPerCage: { 800: 1, 400: 2, 200: 4 }, laneGbps: 100, uHeight: 2, verified: true, sourceUrl: Z9864,
   },
   // 1.6T cage capacity is not a link speed (ADR-0028): sized at 800G and below.
   'Z9964F-ON': {
-    modelId: 'Z9964F-ON', vendor: 'dell', tech: 'ethernet', cages: 64,
+    modelId: 'Z9964F-ON', cage: 'OSFP224', vendor: 'dell', tech: 'ethernet', cages: 64,
     portsPerCage: { 800: 2, 400: 4, 200: 8, 100: 8 }, laneGbps: 200, uHeight: 3, verified: true, sourceUrl: DELL_GUIDE,
   },
 };
@@ -196,82 +196,82 @@ const nic = (
 
 export const HPC_NIC_CATALOG: Readonly<Record<HPCNicModelId, HPCNicSpec>> = {
   'CX7-OSFP': nic({
-    modelId: 'CX7-OSFP', cages: 1, sourceUrl: CX7,
+    modelId: 'CX7-OSFP', cage: 'OSFP', cages: 1, sourceUrl: CX7,
     modes: { infiniband: [m(400, 1), m(200, 1)], ethernet: [m(400, 1), m(200, 1)] },
   }),
   'CX8-C8180': nic({
-    modelId: 'CX8-C8180', cages: 1, sourceUrl: CX8,
+    modelId: 'CX8-C8180', cage: 'OSFP', cages: 1, sourceUrl: CX8,
     modes: { infiniband: [m(800, 1), m(400, 2)], ethernet: [m(400, 2), m(200, 4), m(100, 8)] },
   }),
   'CX6-VPI-200': nic({
-    modelId: 'CX6-VPI-200', cages: 1, sourceUrl: CX6,
+    modelId: 'CX6-VPI-200', cage: 'QSFP56', cages: 1, sourceUrl: CX6,
     modes: { infiniband: [m(200, 1), m(100, 1)], ethernet: [m(200, 1), m(100, 1)] },
   }),
   'CX6-VPI-200-2P': nic({
-    modelId: 'CX6-VPI-200-2P', cages: 2, sourceUrl: CX6,
+    modelId: 'CX6-VPI-200-2P', cage: 'QSFP56', cages: 2, sourceUrl: CX6,
     modes: { infiniband: [m(200, 1), m(100, 1)], ethernet: [m(200, 1), m(100, 1)] },
   }),
   'CX6DX-100': nic({
-    modelId: 'CX6DX-100', cages: 2, verified: false, sourceUrl: CX6DX,
+    modelId: 'CX6DX-100', cage: 'QSFP56', cages: 2, verified: false, sourceUrl: CX6DX,
     modes: { ethernet: [m(100, 1)] },
   }),
   'CX7-QSFP112': nic({
-    modelId: 'CX7-QSFP112', cages: 1, sourceUrl: CX7,
+    modelId: 'CX7-QSFP112', cage: 'QSFP112', cages: 1, sourceUrl: CX7,
     modes: { infiniband: [m(400, 1)], ethernet: [m(400, 1)] },
   }),
   'CX7-2P-200': nic({
-    modelId: 'CX7-2P-200', cages: 2, sourceUrl: CX7,
+    modelId: 'CX7-2P-200', cage: 'QSFP112', cages: 2, sourceUrl: CX7,
     modes: { infiniband: [m(200, 1)], ethernet: [m(200, 1)] },
   }),
   'CX8-C8240': nic({
-    modelId: 'CX8-C8240', cages: 2, sourceUrl: CX8,
+    modelId: 'CX8-C8240', cage: 'QSFP112', cages: 2, sourceUrl: CX8,
     modes: { infiniband: [m(400, 1)], ethernet: [m(400, 1), m(100, 4)] },
   }),
   'CX8-C8220': nic({
-    modelId: 'CX8-C8220', cages: 2, sourceUrl: CX8,
+    modelId: 'CX8-C8220', cage: 'QSFP112', cages: 2, sourceUrl: CX8,
     modes: { infiniband: [m(200, 1)], ethernet: [m(200, 1)] },
   }),
   'CX9-C9180': nic({
-    modelId: 'CX9-C9180', cages: 1, sourceUrl: CX9,
+    modelId: 'CX9-C9180', cage: 'OSFP224', cages: 1, sourceUrl: CX9,
     modes: {
       infiniband: [m(800, 1), m(400, 2)],
       ethernet: [m(800, 1), m(400, 2), m(200, 4), m(100, 8)],
     },
   }),
   'CX9-C9240': nic({
-    modelId: 'CX9-C9240', cages: 2, sourceUrl: CX9,
+    modelId: 'CX9-C9240', cage: 'QSFP112', cages: 2, sourceUrl: CX9,
     modes: { infiniband: [m(400, 1)], ethernet: [m(400, 1), m(200, 1), m(100, 4)] },
   }),
   'BF3-B3140H': nic({
-    modelId: 'BF3-B3140H', cages: 1, sourceUrl: BF3,
+    modelId: 'BF3-B3140H', cage: 'QSFP112', cages: 1, sourceUrl: BF3,
     modes: { infiniband: [m(400, 1), m(200, 1), m(100, 1)], ethernet: [m(400, 1), m(200, 1), m(100, 1)] },
   }),
   'BF3-B3220': nic({
-    modelId: 'BF3-B3220', cages: 2, sourceUrl: BF3,
+    modelId: 'BF3-B3220', cage: 'QSFP112', cages: 2, sourceUrl: BF3,
     modes: { infiniband: [m(200, 1), m(100, 1)], ethernet: [m(200, 1), m(100, 1)] },
   }),
   'BF3-B3240': nic({
-    modelId: 'BF3-B3240', cages: 2, sourceUrl: BF3,
+    modelId: 'BF3-B3240', cage: 'QSFP112', cages: 2, sourceUrl: BF3,
     modes: { infiniband: [m(400, 1), m(200, 1), m(100, 1)], ethernet: [m(400, 1), m(200, 1), m(100, 1)] },
   }),
   P2100G: nic({
-    modelId: 'P2100G', vendor: 'broadcom', cages: 2, sourceUrl: THOR,
+    modelId: 'P2100G', cage: 'QSFP56', vendor: 'broadcom', cages: 2, sourceUrl: THOR,
     modes: { ethernet: [m(100, 1)] },
   }),
   P1200G: nic({
-    modelId: 'P1200G', vendor: 'broadcom', cages: 1, sourceUrl: THOR,
+    modelId: 'P1200G', cage: 'QSFP56', vendor: 'broadcom', cages: 1, sourceUrl: THOR,
     modes: { ethernet: [m(200, 1)] },
   }),
   P1400GD: nic({
-    modelId: 'P1400GD', vendor: 'broadcom', cages: 1, sourceUrl: THOR,
+    modelId: 'P1400GD', cage: 'QSFP-DD', vendor: 'broadcom', cages: 1, sourceUrl: THOR,
     modes: { ethernet: [m(400, 1), m(200, 1), m(100, 1)] },
   }),
   P2200G: nic({
-    modelId: 'P2200G', vendor: 'broadcom', cages: 2, sourceUrl: THOR,
+    modelId: 'P2200G', cage: 'QSFP112', vendor: 'broadcom', cages: 2, sourceUrl: THOR,
     modes: { ethernet: [m(200, 1), m(100, 1)] },
   }),
   P1800GO: nic({
-    modelId: 'P1800GO', vendor: 'broadcom', cages: 1, sourceUrl: THOR_ULTRA,
+    modelId: 'P1800GO', cage: 'OSFP', vendor: 'broadcom', cages: 1, sourceUrl: THOR_ULTRA,
     modes: { ethernet: [m(800, 1), m(400, 1), m(200, 1), m(100, 1)] },
   }),
 };

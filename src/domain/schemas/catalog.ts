@@ -5,7 +5,7 @@
  */
 
 import { z } from 'zod';
-import { FABRIC_TECHS, LANE_SPEEDS, LINK_SPEEDS, NIC_VENDORS, SWITCH_VENDORS } from '../catalog/hpc-types';
+import { CAGE_FORMS, FABRIC_TECHS, LANE_SPEEDS, LINK_SPEEDS, NIC_VENDORS, SWITCH_VENDORS } from '../catalog/hpc-types';
 
 export const SwitchSpecSchema = z.object({
   /** Switch model identifier */
@@ -45,6 +45,7 @@ export const HPCSwitchSpecSchema = z.object({
   modelId: z.string().min(1),
   vendor: z.enum(SWITCH_VENDORS),
   tech: z.enum(FABRIC_TECHS),
+  cage: z.enum(CAGE_FORMS),
   cages: z.number().int().min(1),
   portsPerCage: z.partialRecord(z.enum(LINK_SPEEDS.map(String) as [`${(typeof LINK_SPEEDS)[number]}`]), z.number().int().min(1)),
   laneGbps: z.literal(LANE_SPEEDS),
@@ -58,6 +59,7 @@ export const HPCSwitchSpecSchema = z.object({
 export const HPCNicSpecSchema = z.object({
   modelId: z.string().min(1),
   vendor: z.enum(NIC_VENDORS),
+  cage: z.enum(CAGE_FORMS),
   cages: z.number().int().min(1),
   /** Modes per technology, fastest first; a missing technology means the NIC cannot run it. */
   modes: z.partialRecord(
