@@ -534,7 +534,7 @@
       "global": "Global"
     },
     "reason": {
-      "withinCopper": "{{distance}} m is within the {{reach}} m reach of passive copper at {{speed}}G: lowest cost and power.",
+      "withinCopper": "{{distance}} m is within the {{reach}} m reach of copper at {{speed}}G: lowest cost and power.",
       "aocChosen": "AOC selected: up to {{reach}} m without separate optics.",
       "opticsBeyondCopper": "{{distance}} m exceeds copper reach ({{reach}} m): optics required.",
       "opticsChosen": "Optics selected: {{variant}} reaches {{reach}} m.",

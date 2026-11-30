@@ -534,7 +534,7 @@
       "global": "Globale"
     },
     "reason": {
-      "withinCopper": "{{distance}} m rientra nella portata di {{reach}} m del rame passivo a {{speed}}G: costo e consumo minimi.",
+      "withinCopper": "{{distance}} m rientra nella portata di {{reach}} m del rame a {{speed}}G: costo e consumo minimi.",
       "aocChosen": "AOC scelto: fino a {{reach}} m senza ottiche separate.",
       "opticsBeyondCopper": "{{distance}} m supera la portata del rame ({{reach}} m): servono ottiche.",
       "opticsChosen": "Ottiche scelte: {{variant}} raggiunge {{reach}} m.",

@@ -534,7 +534,7 @@
       "global": "Global"
     },
     "reason": {
-      "withinCopper": "{{distance}} m liegen innerhalb der {{reach}} m Reichweite von passivem Kupfer bei {{speed}}G: geringste Kosten und Leistungsaufnahme.",
+      "withinCopper": "{{distance}} m liegen innerhalb der {{reach}} m Reichweite von Kupfer bei {{speed}}G: geringste Kosten und Leistungsaufnahme.",
       "aocChosen": "AOC gewählt: bis {{reach}} m ohne separate Optiken.",
       "opticsBeyondCopper": "{{distance}} m überschreiten die Kupferreichweite ({{reach}} m): Optiken erforderlich.",
       "opticsChosen": "Optiken gewählt: {{variant}} erreicht {{reach}} m.",

@@ -534,7 +534,7 @@
       "global": "Global"
     },
     "reason": {
-      "withinCopper": "{{distance}} m est dans la portée de {{reach}} m du cuivre passif à {{speed}}G : coût et consommation minimaux.",
+      "withinCopper": "{{distance}} m est dans la portée de {{reach}} m du cuivre à {{speed}}G : coût et consommation minimaux.",
       "aocChosen": "AOC retenu : jusqu'à {{reach}} m sans optiques séparées.",
       "opticsBeyondCopper": "{{distance}} m dépasse la portée du cuivre ({{reach}} m) : optiques nécessaires.",
       "opticsChosen": "Optiques retenues : {{variant}} atteint {{reach}} m.",
