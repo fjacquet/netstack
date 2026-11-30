@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-11-30
+
 ### Added
 - **Reference per mode** — the Reference tab shows the documents of the active mode (Ethernet hardware, FC hardware, or both in converged); new `ethernet-hardware-catalog.md` and `fc-hardware-catalog.md`; `sourceUrl` and `verified` on every built-in Ethernet switch, cable class, FC switch and FC optic (catalog numbers unchanged).
 - **PDF Sources appendix** — last page of every PDF (Ethernet, three-tier, FC, converged, HPC): one row per model, optic or cable class in the BOM with vendor, role and source link. `sources.*` keys in FR, EN, DE, IT.

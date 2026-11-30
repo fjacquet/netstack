@@ -1,6 +1,6 @@
 {
   "name": "netstack",
-  "version": "6.0.5",
+  "version": "7.0.0",
   "description": "Dell Leaf-Spine network sizing calculator",
   "type": "module",
   "scripts": {
