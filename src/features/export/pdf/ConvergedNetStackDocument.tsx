@@ -7,6 +7,7 @@ import { TopologyPage } from './TopologyPage'
 import { ViolationsPage } from './ViolationsPage'
 import { SourcesPage } from './SourcesPage'
 import { convergedSourceRows } from '../sources'
+import { convergedConnectivityRows } from '../connectivity'
 import { FCInputsPage } from './FCInputsPage'
 import { FCBOMPage } from './FCBOMPage'
 import { FCTopologyPage } from './FCTopologyPage'
@@ -92,7 +93,7 @@ export function ConvergedNetStackDocument({
       {/* Converged-only alerts (e.g. rack capacity including FC switches) */}
       {convergedOnly.length > 0 && <ViolationsPage violations={convergedOnly} />}
 
-      <SourcesPage rows={convergedSourceRows(bom)} date={generatedDate} />
+      <SourcesPage rows={convergedSourceRows(bom)} connectivity={convergedConnectivityRows(bom)} />
     </Document>
   )
 }

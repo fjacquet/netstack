@@ -46,7 +46,7 @@ describe('ethernetSourceRows', () => {
       const row = ethernetSourceRows(bom)[0]
       expect(row).toMatchObject({ verified: false, sourceUrl: null })
       const { SourcesPage } = await import('./pdf/SourcesPage')
-      expect(() => JSON.stringify(SourcesPage({ rows: [row!], date: 'x' }))).not.toThrow()
+      expect(() => JSON.stringify(SourcesPage({ rows: [row!], connectivity: [] }))).not.toThrow()
     } finally {
       Object.assign(spec, saved)
     }
@@ -104,8 +104,8 @@ describe('Sources page is the last page of every document', () => {
     const { SourcesPage } = await import('./pdf/SourcesPage')
     const pages = kids((doc as El).props?.children)
     expect(pages.at(-1)?.type).toBe(SourcesPage)
-    const html = JSON.stringify(SourcesPage((pages.at(-1) as { props: { rows: []; date: string } }).props))
-    expect(html).toContain('Sources')
+    const html = JSON.stringify(SourcesPage((pages.at(-1) as { props: { rows: []; connectivity: [] } }).props))
+    expect(html).toContain('Connectivity and sources')
   }
   it('Ethernet', async () => {
     const { NetStackDocument } = await import('./pdf/NetStackDocument')

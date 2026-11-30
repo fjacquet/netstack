@@ -498,15 +498,50 @@
     "tableName": "{{doc}} – Tabelle {{n}}"
   },
   "sources": {
-    "title": "Quellen",
+    "title": "Konnektivität und Quellen",
     "model": "Modell",
     "vendor": "Hersteller",
     "role": "Rolle",
-    "mark": "Status",
     "source": "Quelle",
-    "verified": "geprüft",
-    "check": "prüfen",
-    "footer": "Die Werte stammen aus Herstellerdatenblättern und Normen, Stand {{date}}. Zeilen mit „prüfen“ vor einem verbindlichen Angebot kontrollieren.",
-    "legend": "geprüft = alle verwendeten Werte stimmen mit einer offiziellen Quelle überein; prüfen = Händler-, Drittanbieter- oder unveröffentlichter Wert bzw. keine Quelle."
+    "footer": "Einige Werte müssen vor einem verbindlichen Angebot bestätigt werden; siehe die Referenzdokumente."
+  },
+  "connectivity": {
+    "link": "Verbindung",
+    "count": "Anz.",
+    "ports": "Ports",
+    "speed": "Rate",
+    "medium": "Medium",
+    "distance": "Distanz / max. Reichweite",
+    "why": "Warum",
+    "hardware": "Hardwarequellen",
+    "fabric": {
+      "compute": "Compute",
+      "storage": "Storage",
+      "frontend": "Frontend"
+    },
+    "links": {
+      "serverLeaf": "Server zu Leaf",
+      "leafSpine": "Leaf zu Spine",
+      "vlt": "VLT",
+      "oob": "Out-of-Band",
+      "accessAgg": "Access zu Aggregation",
+      "aggCore": "Aggregation zu Core",
+      "fcHost": "FC-Hosts und Storage",
+      "fcIsl": "FC-ISL",
+      "nodeLeaf": "Knoten zu Leaf",
+      "leafUpper": "Leaf zur oberen Ebene",
+      "aggSpine": "Aggregation zu Spine",
+      "global": "Global"
+    },
+    "reason": {
+      "withinCopper": "{{distance}} m liegen innerhalb der {{reach}} m Reichweite von passivem Kupfer bei {{speed}}G: geringste Kosten und Leistungsaufnahme.",
+      "aocChosen": "AOC gewählt: bis {{reach}} m ohne separate Optiken.",
+      "opticsBeyondCopper": "{{distance}} m überschreiten die Kupferreichweite ({{reach}} m): Optiken erforderlich.",
+      "opticsChosen": "Optiken gewählt: {{variant}} erreicht {{reach}} m.",
+      "beyondReach": "{{distance}} m überschreiten die Reichweite von {{reach}} m für {{medium}}: siehe Reichweitenhinweis.",
+      "rj45": "Management mit 1G über RJ45-Kupfer.",
+      "vlt": "Verbindung des Leaf-Paars, benachbarte Switches.",
+      "fcOptic": "Fibre Channel nutzt {{variant}}, bis {{reach}} m."
+    }
   }
 }

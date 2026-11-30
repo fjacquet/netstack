@@ -1,7 +1,7 @@
 # Connectivity Justification and Lighter Reference — Design
 
 **Date:** 2026-11-30
-**Status:** Approved 2026-11-30
+**Status:** Implemented 2026-11-30
 **Builds on:** `2026-11-30-reference-per-mode-design.md`, which is implemented on branch `feat/reference-per-mode`, PR #35. This change lands on the same branch.
 
 ## 1. Intent

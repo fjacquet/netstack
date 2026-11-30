@@ -498,15 +498,50 @@
     "tableName": "{{doc}} – tabella {{n}}"
   },
   "sources": {
-    "title": "Fonti",
+    "title": "Connettività e fonti",
     "model": "Modello",
     "vendor": "Produttore",
     "role": "Ruolo",
-    "mark": "Stato",
     "source": "Fonte",
-    "verified": "verificato",
-    "check": "da verificare",
-    "footer": "I valori provengono da schede tecniche dei produttori e da standard, aggiornati al {{date}}. Controllare le righe «da verificare» prima di un'offerta vincolante.",
-    "legend": "verificato = tutti i valori usati corrispondono a una fonte ufficiale; da verificare = valore di rivenditore, di terzi o non pubblicato, oppure fonte assente."
+    "footer": "Alcuni valori richiedono conferma prima di un'offerta vincolante; vedere i documenti di riferimento."
+  },
+  "connectivity": {
+    "link": "Collegamento",
+    "count": "Qtà",
+    "ports": "Porte",
+    "speed": "Velocità",
+    "medium": "Mezzo",
+    "distance": "Distanza / portata max",
+    "why": "Perché",
+    "hardware": "Fonti hardware",
+    "fabric": {
+      "compute": "Calcolo",
+      "storage": "Storage",
+      "frontend": "Frontend"
+    },
+    "links": {
+      "serverLeaf": "Server verso leaf",
+      "leafSpine": "Leaf verso spine",
+      "vlt": "VLT",
+      "oob": "Out-of-band",
+      "accessAgg": "Access verso aggregation",
+      "aggCore": "Aggregation verso core",
+      "fcHost": "Host e storage FC",
+      "fcIsl": "ISL FC",
+      "nodeLeaf": "Nodo verso leaf",
+      "leafUpper": "Leaf verso livello superiore",
+      "aggSpine": "Aggregation verso spine",
+      "global": "Globale"
+    },
+    "reason": {
+      "withinCopper": "{{distance}} m rientra nella portata di {{reach}} m del rame passivo a {{speed}}G: costo e consumo minimi.",
+      "aocChosen": "AOC scelto: fino a {{reach}} m senza ottiche separate.",
+      "opticsBeyondCopper": "{{distance}} m supera la portata del rame ({{reach}} m): servono ottiche.",
+      "opticsChosen": "Ottiche scelte: {{variant}} raggiunge {{reach}} m.",
+      "beyondReach": "{{distance}} m supera la portata di {{reach}} m di {{medium}}: vedere l'avviso di portata.",
+      "rj45": "Gestione a 1G su rame RJ45.",
+      "vlt": "Interconnessione della coppia di leaf, switch adiacenti.",
+      "fcOptic": "Il Fibre Channel usa {{variant}}, fino a {{reach}} m."
+    }
   }
 }

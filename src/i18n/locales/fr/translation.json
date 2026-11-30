@@ -498,15 +498,50 @@
     "tableName": "{{doc}} – tableau {{n}}"
   },
   "sources": {
-    "title": "Sources",
+    "title": "Connectivité et sources",
     "model": "Modèle",
     "vendor": "Constructeur",
     "role": "Rôle",
-    "mark": "Statut",
     "source": "Source",
-    "verified": "vérifié",
-    "check": "à vérifier",
-    "footer": "Les valeurs proviennent des fiches techniques constructeur et des normes au {{date}}. Vérifiez les lignes « à vérifier » avant une offre ferme.",
-    "legend": "vérifié = toutes les valeurs utilisées correspondent à une source officielle ; à vérifier = valeur revendeur, tierce ou non publiée, ou source absente."
+    "footer": "Certaines valeurs doivent être confirmées avant une offre ferme ; voir les documents de référence."
+  },
+  "connectivity": {
+    "link": "Liaison",
+    "count": "Qté",
+    "ports": "Ports",
+    "speed": "Débit",
+    "medium": "Support",
+    "distance": "Distance / portée max",
+    "why": "Pourquoi",
+    "hardware": "Sources matérielles",
+    "fabric": {
+      "compute": "Calcul",
+      "storage": "Stockage",
+      "frontend": "Frontal"
+    },
+    "links": {
+      "serverLeaf": "Serveur vers leaf",
+      "leafSpine": "Leaf vers spine",
+      "vlt": "VLT",
+      "oob": "Hors bande",
+      "accessAgg": "Accès vers agrégation",
+      "aggCore": "Agrégation vers cœur",
+      "fcHost": "Hôtes et stockage FC",
+      "fcIsl": "ISL FC",
+      "nodeLeaf": "Nœud vers leaf",
+      "leafUpper": "Leaf vers niveau supérieur",
+      "aggSpine": "Agrégation vers spine",
+      "global": "Global"
+    },
+    "reason": {
+      "withinCopper": "{{distance}} m est dans la portée de {{reach}} m du cuivre passif à {{speed}}G : coût et consommation minimaux.",
+      "aocChosen": "AOC retenu : jusqu'à {{reach}} m sans optiques séparées.",
+      "opticsBeyondCopper": "{{distance}} m dépasse la portée du cuivre ({{reach}} m) : optiques nécessaires.",
+      "opticsChosen": "Optiques retenues : {{variant}} atteint {{reach}} m.",
+      "beyondReach": "{{distance}} m dépasse la portée de {{reach}} m de {{medium}} : voir l'alerte de portée.",
+      "rj45": "Administration en 1G sur cuivre RJ45.",
+      "vlt": "Interconnexion de la paire de leafs, commutateurs adjacents.",
+      "fcOptic": "Le Fibre Channel utilise {{variant}}, jusqu'à {{reach}} m."
+    }
   }
 }

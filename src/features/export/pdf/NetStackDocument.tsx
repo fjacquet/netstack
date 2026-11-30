@@ -7,6 +7,7 @@ import { TopologyPage } from './TopologyPage'
 import { ViolationsPage } from './ViolationsPage'
 import { SourcesPage } from './SourcesPage'
 import { ethernetSourceRows } from '../sources'
+import { ethernetConnectivityRows } from '../connectivity'
 
 // Uses built-in Helvetica / Helvetica-Bold — no Font.register needed
 
@@ -36,7 +37,7 @@ export function NetStackDocument({ bom, topoDiagramPng }: NetStackDocumentProps)
       <BOMPage bom={bom} />
       <TopologyPage topoDiagramPng={topoDiagramPng} />
       {bom.violations.length > 0 && <ViolationsPage violations={bom.violations} />}
-      <SourcesPage rows={ethernetSourceRows(bom)} date={generatedDate} />
+      <SourcesPage rows={ethernetSourceRows(bom)} connectivity={ethernetConnectivityRows(bom)} />
     </Document>
   )
 }
