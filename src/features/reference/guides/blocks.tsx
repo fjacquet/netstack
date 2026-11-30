@@ -66,7 +66,7 @@ export function GuideBlock({ directive, when }: { directive: Directive; when: Re
     return (
       <Accordion type="single" collapsible>
         <AccordionItem value="specs">
-          <AccordionTrigger>{t('reference.guide.specsTitle')}</AccordionTrigger>
+          <AccordionTrigger>{t('reference.guide.showAllModels')}</AccordionTrigger>
           <AccordionContent>
             <EntryTable entries={entries} withMore />
           </AccordionContent>

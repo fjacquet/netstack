@@ -57,9 +57,9 @@ models ethernet-oob
 
 La position du leaf dans la rangée détermine le câble. NetStack demande la position du switch et la compare à la portée du cuivre.
 
-- **Top of rack (ToR) :** le leaf se trouve dans le même rack que les serveurs. Un câble DAC (cuivre passif) court suffit et coûte le moins cher. Le cuivre porte jusqu'à {{reach:DAC:25}} m en 25 Gbit/s et {{reach:DAC:100}} m en 100 Gbit/s.
-- **Middle of row (MoR) :** le leaf dessert les racks de part et d'autre. Les distances sont plus longues, le design nécessite donc souvent des câbles optiques actifs (AOC), valables jusqu'à {{reach:AOC:25}} m.
-- **Bottom ou end of row (BoR) :** les serveurs sont à plusieurs racks de distance. On utilise des optiques sur fibre structurée, qui portent jusqu'à {{reach:fiber:25}} m.
+- **Top of rack (ToR) :** le leaf se trouve dans le même rack que les serveurs. Un câble DAC (cuivre passif) court suffit et coûte le moins cher. Le cuivre porte jusqu'à {{reach:DAC:25}} en 25 Gbit/s et {{reach:DAC:100}} en 100 Gbit/s.
+- **Middle of row (MoR) :** le leaf dessert les racks de part et d'autre. Les distances sont plus longues, le design nécessite donc souvent des câbles optiques actifs (AOC), valables jusqu'à {{reach:AOC:25}}.
+- **Bottom ou end of row (BoR) :** les serveurs sont à plusieurs racks de distance. On utilise des optiques sur fibre structurée, qui portent jusqu'à {{reach:fiber:25}}.
 
 Lorsque la distance dépasse la portée du cuivre, NetStack affiche un avertissement sur le résultat. Modifiez le type de câble ou la position du switch pour le lever.
 

@@ -26,6 +26,7 @@ export const CABLE_CATALOG = {
     verified: false,
     speedGbE: [25, 100],
     maxDistanceM: 30,
+    maxDistanceBySpeed: { 25: 10, 100: 30 }, // Dell 25G AOC 10 m; 100G AOC 30 m
   },
 
   /** Fiber optic — long range, highest cost */

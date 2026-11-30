@@ -4,7 +4,7 @@ import { FC_OPTICS_CATALOG } from '@/domain/catalog/brocade'
 import { HPC_REACH_M } from '@/domain/catalog/hpc'
 import { FC_FAN_IN_MAX } from '@/domain/engine/fc-sizing'
 import { DEFAULT_ETH_INPUT } from '@/domain/schemas/defaults'
-import { FAMILIES, type FamilyKind } from './families'
+import { FAMILIES, fmtDistance, type FamilyKind } from './families'
 
 /*
  * Guide Markdown grammar
@@ -12,7 +12,7 @@ import { FAMILIES, type FamilyKind } from './families'
  * Directive: a fenced block with info string `netstack` holding one line `<kind> <family>`.
  *   kind: models | specs | reach (a `models` family also works as `specs`).
  *
- * Inline token: {{reach:...}}, replaced by the catalog value as a plain number (the unit stays in prose):
+ * Inline token: {{reach:...}}, replaced by the catalog value with its unit (m, or km from 1000 m):
  *   {{reach:<DAC|AOC|fiber>:<speedGbE>}}   Ethernet cable reach in m (DAC uses maxDistanceBySpeed)
  *   {{reach:fc:<opticsId>}}                FC optic reach in m, e.g. FC-64G-SW-SFP+
  *   {{reach:hpc:<medium>:<laneGbps>}}      HPC reach in m, medium: dac | active-copper | aoc | optics
@@ -55,7 +55,7 @@ export function resolveToken(token: string): string {
     }
   }
   if (v === undefined) throw new Error(`Unknown guide token: {{${token}}}`)
-  return String(v)
+  return source === 'reach' ? fmtDistance(v) : String(v)
 }
 
 export const substituteTokens = (md: string): string => md.replace(/\{\{([^}]+)\}\}/g, (_, t: string) => resolveToken(t.trim()))

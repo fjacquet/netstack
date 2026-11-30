@@ -49,7 +49,7 @@ models fc-directors
 
 Fibre Channel always uses duplex fibre with LC connectors. There is no multi-fibre connector and no breakout on the SAN side.
 
-- **Inside the room:** short-wave optics on multimode fibre, up to {{reach:fc:FC-64G-SW-SFP+}} m on OM4 fibre for a 64 Gbit/s optic. Other speeds differ, see the FC optics tab.
+- **Inside the room:** short-wave optics on multimode fibre, up to {{reach:fc:FC-64G-SW-SFP+}} on OM4 fibre for a 64 Gbit/s optic. Other speeds differ, see the FC optics tab.
 - **Longer runs:** long-wave optics on single-mode fibre.
 - **Between sites:** extended long-wave optics. NetStack does not choose these for you. Quote them for inter-site links.
 

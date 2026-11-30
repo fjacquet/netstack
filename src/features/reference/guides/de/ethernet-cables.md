@@ -38,7 +38,7 @@ Eine Optikbezeichnung liest man von links nach rechts: Geschwindigkeit, dann die
 
 NetStack bestimmt das Teil aus Entfernung und Link-Geschwindigkeit. Die Mengen in der Stückliste (BOM) ändern sich nicht.
 
-- **DAC gewählt:** passives Kupfer, solange die Entfernung innerhalb von {{reach:DAC:25}} m bei 25 Gbit/s oder {{reach:DAC:100}} m bei 100 Gbit/s liegt. Darüber hinaus weist die Zeile darauf hin, dass die Entfernung die Kupferreichweite überschreitet.
+- **DAC gewählt:** passives Kupfer, solange die Entfernung innerhalb von {{reach:DAC:25}} bei 25 Gbit/s oder {{reach:DAC:100}} bei 100 Gbit/s liegt. Darüber hinaus weist die Zeile darauf hin, dass die Entfernung die Kupferreichweite überschreitet.
 - **AOC gewählt:** ein aktives optisches Kabel bis zu seiner Reichweite. Darüber hinaus weist die Zeile darauf hin.
 - **Glasfaser gewählt:** Multimode-Optiken auf OM4 für kurze Strecken, Singlemode-Optiken auf OS2 für lange. Bei 25 Gbit/s sind das SR- und LR-Optiken mit LC-Steckern. Bei 100 Gbit/s sind es SR4 mit MPO und LR4 mit LC.
 - **Zwischen gepaarten Leafs:** ein kurzes passives Kupferkabel.

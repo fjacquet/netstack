@@ -38,7 +38,7 @@ Il nome di un'ottica si legge da sinistra a destra: la velocità, poi il tipo di
 
 NetStack determina il componente dalla distanza e dalla velocità del collegamento. Le quantità nella distinta base (BOM) non cambiano.
 
-- **DAC selezionato:** rame passivo finché la distanza rientra in {{reach:DAC:25}} m a 25 Gbit/s, o in {{reach:DAC:100}} m a 100 Gbit/s. Oltre, la riga indica che la distanza supera la portata del rame.
+- **DAC selezionato:** rame passivo finché la distanza rientra in {{reach:DAC:25}} a 25 Gbit/s, o in {{reach:DAC:100}} a 100 Gbit/s. Oltre, la riga indica che la distanza supera la portata del rame.
 - **AOC selezionato:** un cavo ottico attivo fino alla sua portata. Oltre, la riga lo segnala.
 - **Fibra selezionata:** ottiche multimodali su OM4 per le tratte corte, ottiche monomodali su OS2 per quelle lunghe. A 25 Gbit/s sono ottiche SR e LR con connettori LC. A 100 Gbit/s sono SR4 con MPO e LR4 con LC.
 - **Tra leaf in coppia:** un breve cavo in rame passivo.

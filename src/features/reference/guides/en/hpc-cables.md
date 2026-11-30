@@ -35,7 +35,7 @@ NetStack looks up the reach from the lane speed of the switch, which is the nati
 reach hpc
 ```
 
-For example, passive copper reaches {{reach:hpc:dac:25}} m on a 25 Gbit/s lane but only {{reach:hpc:dac:200}} m on a 200 Gbit/s lane. Fibre optics reach {{reach:hpc:optics:100}} m on a 100 Gbit/s lane.
+For example, passive copper reaches {{reach:hpc:dac:25}} on a 25 Gbit/s lane but only {{reach:hpc:dac:200}} on a 200 Gbit/s lane. Fibre optics reach {{reach:hpc:optics:100}} on a 100 Gbit/s lane.
 
 ## Which cable for which distance?
 
@@ -51,7 +51,7 @@ For example, passive copper reaches {{reach:hpc:dac:25}} m on a 25 Gbit/s lane b
 
 You choose the medium for the server-to-leaf links and for the switch-to-switch links, and the distance of each. NetStack then counts the parts and checks the distance.
 
-- **Optics:** one transceiver at each end of every link, on the switch side and on the adapter side. They are two different parts, because switch optics and adapter optics have different heat sinks.
+- **Optics:** one transceiver per cage used, at each end, on the switch side and on the adapter side. They are two different parts, because switch optics and adapter optics have different heat sinks.
 - **AOC:** no separate transceivers. The cable is the line in the bill of materials, one per link.
 - **DAC and active copper:** no transceivers. A twin-port cage takes one splitter cable, so copper cables are counted per cage on the switch side.
 - **Reach check:** if the distance you entered is longer than the reach of the medium on that lane speed, the result shows a warning with the maximum reach. The links from a server to its leaf, and from a leaf upwards, use the lane speed of the leaf. The links above that tier, and the Dragonfly+ links between groups, use the lane speed of the spine.

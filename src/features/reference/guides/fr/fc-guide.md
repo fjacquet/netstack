@@ -49,7 +49,7 @@ models fc-directors
 
 Le Fibre Channel utilise toujours de la fibre duplex avec des connecteurs LC. Il n'y a ni connecteur multifibre ni breakout côté SAN.
 
-- **Dans la salle :** optiques short-wave sur fibre multimode, jusqu'à {{reach:fc:FC-64G-SW-SFP+}} m sur fibre OM4 pour une optique 64 Gbit/s. Les autres débits diffèrent, voir l'onglet Optiques FC.
+- **Dans la salle :** optiques short-wave sur fibre multimode, jusqu'à {{reach:fc:FC-64G-SW-SFP+}} sur fibre OM4 pour une optique 64 Gbit/s. Les autres débits diffèrent, voir l'onglet Optiques FC.
 - **Liaisons plus longues :** optiques long-wave sur fibre monomode.
 - **Entre sites :** optiques extended long-wave. NetStack ne les choisit pas à votre place. Chiffrez-les pour les liaisons inter-sites.
 

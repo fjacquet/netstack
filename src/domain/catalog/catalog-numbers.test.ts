@@ -88,6 +88,7 @@ describe('catalog numeric values are frozen', () => {
         "tier": [
           "access",
         ],
+        "uHeight": 2,
         "uplinkPorts": 8,
         "uplinkSpeedGbE": 100,
       },
@@ -144,6 +145,10 @@ describe('catalog numeric values are frozen', () => {
   it('cables', () => { expect(strip(CABLE_CATALOG)).toMatchInlineSnapshot(`
     {
       "AOC": {
+        "maxDistanceBySpeed": {
+          "100": 30,
+          "25": 10,
+        },
         "maxDistanceM": 30,
         "speedGbE": [
           25,

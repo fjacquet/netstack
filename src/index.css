@@ -233,7 +233,7 @@
   }
 }
 
-/* Reference page: rendered repo markdown (docs/reference) */
+/* Reference page: rendered markdown (catalog guides and docs/reference) */
 .ref-md { line-height: 1.6; }
 .ref-md h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 1rem; }
 .ref-md h2 { font-size: 1.25rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }

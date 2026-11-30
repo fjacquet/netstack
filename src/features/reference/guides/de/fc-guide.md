@@ -49,7 +49,7 @@ models fc-directors
 
 Fibre Channel verwendet immer Duplex-Glasfaser mit LC-Steckern. Es gibt keinen Multifaser-Stecker und kein Breakout auf der SAN-Seite.
 
-- **Im Raum:** Short-Wave-Optiken auf Multimode-Faser, bis {{reach:fc:FC-64G-SW-SFP+}} m auf OM4-Faser bei einer 64-Gbit/s-Optik. Andere Geschwindigkeiten weichen ab, siehe den Tab FC-Optiken.
+- **Im Raum:** Short-Wave-Optiken auf Multimode-Faser, bis {{reach:fc:FC-64G-SW-SFP+}} auf OM4-Faser bei einer 64-Gbit/s-Optik. Andere Geschwindigkeiten weichen ab, siehe den Tab FC-Optiken.
 - **Längere Strecken:** Long-Wave-Optiken auf Singlemode-Faser.
 - **Zwischen Standorten:** Extended-Long-Wave-Optiken. NetStack wählt diese nicht für Sie aus. Kalkulieren Sie sie für Standortverbindungen selbst.
 

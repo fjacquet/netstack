@@ -105,6 +105,7 @@ export const SWITCH_CATALOG = {
     uplinkSpeedGbE: 100,
     maxPowerW: 893,
     switchingCapacityTbps: 6.4,
+    uHeight: 2,
   },
 
   /**

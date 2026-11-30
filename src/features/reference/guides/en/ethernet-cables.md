@@ -38,7 +38,7 @@ Read an optic name from left to right: speed, then the type of light, then the n
 
 NetStack names the part from the distance and the link speed. The counts in the bill of materials do not change.
 
-- **DAC selected:** passive copper while the distance is within {{reach:DAC:25}} m at 25 Gbit/s, or {{reach:DAC:100}} m at 100 Gbit/s. Beyond that the row says the distance exceeds copper reach.
+- **DAC selected:** passive copper while the distance is within {{reach:DAC:25}} at 25 Gbit/s, or {{reach:DAC:100}} at 100 Gbit/s. Beyond that the row says the distance exceeds copper reach.
 - **AOC selected:** an active optical cable up to its reach. Beyond that the row says so.
 - **Fibre selected:** multimode optics on OM4 for short runs, single-mode optics on OS2 for long ones. At 25 Gbit/s these are SR and LR optics with LC connectors. At 100 Gbit/s these are SR4 with MPO and LR4 with LC.
 - **Between paired leafs:** a short passive copper cable.

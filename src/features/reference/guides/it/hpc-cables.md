@@ -35,7 +35,7 @@ NetStack ricava la portata dalla velocità di lane dello switch, cioè la lane n
 reach hpc
 ```
 
-Per esempio, il rame passivo arriva a {{reach:hpc:dac:25}} m su una lane da 25 Gbit/s, ma solo a {{reach:hpc:dac:200}} m su una lane da 200 Gbit/s. Le ottiche su fibra arrivano a {{reach:hpc:optics:100}} m su una lane da 100 Gbit/s.
+Per esempio, il rame passivo arriva a {{reach:hpc:dac:25}} su una lane da 25 Gbit/s, ma solo a {{reach:hpc:dac:200}} su una lane da 200 Gbit/s. Le ottiche su fibra arrivano a {{reach:hpc:optics:100}} su una lane da 100 Gbit/s.
 
 ## Quale cavo per quale distanza?
 
@@ -51,7 +51,7 @@ Per esempio, il rame passivo arriva a {{reach:hpc:dac:25}} m su una lane da 25 G
 
 Si sceglie il supporto per i collegamenti server-leaf e per quelli switch-switch, insieme alla distanza di ciascuno. NetStack conta poi i componenti e verifica la distanza.
 
-- **Ottiche:** un transceiver a ciascuna estremità di ogni collegamento, lato switch e lato scheda. Sono due componenti diversi, perché le ottiche per switch e quelle per scheda hanno dissipatori diversi.
+- **Ottiche:** un transceiver per cage utilizzata, a ciascuna estremità, lato switch e lato scheda. Sono due componenti diversi, perché le ottiche per switch e quelle per scheda hanno dissipatori diversi.
 - **AOC:** nessun transceiver separato. Il cavo è la riga della distinta base (BOM), uno per collegamento.
 - **DAC e rame attivo:** nessun transceiver. Una cage twin-port accoglie un cavo splitter, quindi i cavi in rame sono contati per cage sul lato switch.
 - **Verifica della portata:** se la distanza inserita supera la portata del supporto a quella velocità di lane, il risultato mostra un avviso con la portata massima. I collegamenti da un server al suo leaf, e da un leaf verso l'alto, usano la velocità di lane del leaf. I collegamenti sopra quel livello, e quelli Dragonfly+ tra gruppi, usano la velocità di lane dello spine.

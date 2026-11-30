@@ -35,7 +35,7 @@ NetStack détermine la portée d'après le débit de lane du switch, c'est-à-di
 reach hpc
 ```
 
-Par exemple, le cuivre passif porte {{reach:hpc:dac:25}} m sur une lane de 25 Gbit/s, mais seulement {{reach:hpc:dac:200}} m sur une lane de 200 Gbit/s. Les optiques sur fibre portent {{reach:hpc:optics:100}} m sur une lane de 100 Gbit/s.
+Par exemple, le cuivre passif porte {{reach:hpc:dac:25}} sur une lane de 25 Gbit/s, mais seulement {{reach:hpc:dac:200}} sur une lane de 200 Gbit/s. Les optiques sur fibre portent {{reach:hpc:optics:100}} sur une lane de 100 Gbit/s.
 
 ## Quel câble pour quelle distance ?
 
@@ -51,7 +51,7 @@ Par exemple, le cuivre passif porte {{reach:hpc:dac:25}} m sur une lane de 25 Gb
 
 Vous choisissez le support pour les liens serveur-leaf et pour les liens switch-switch, ainsi que la distance de chacun. NetStack compte ensuite les pièces et vérifie la distance.
 
-- **Optiques :** un transceiver à chaque extrémité de chaque lien, côté switch et côté carte réseau. Ce sont deux références différentes, car les optiques de switch et de carte ont des dissipateurs thermiques différents.
+- **Optiques :** un transceiver par cage utilisée, à chaque extrémité, côté switch et côté carte réseau. Ce sont deux références différentes, car les optiques de switch et de carte ont des dissipateurs thermiques différents.
 - **AOC :** pas de transceivers séparés. Le câble constitue la ligne de la nomenclature (BOM), un par lien.
 - **DAC et cuivre actif :** pas de transceivers. Une cage twin-port reçoit un câble répartiteur : les câbles cuivre sont donc comptés par cage côté switch.
 - **Contrôle de portée :** si la distance saisie dépasse la portée du support pour ce débit de lane, le résultat affiche un avertissement avec la portée maximale. Les liens d'un serveur vers son leaf, et d'un leaf vers le haut, utilisent le débit de lane du leaf. Les liens au-dessus de ce niveau, ainsi que les liens Dragonfly+ entre groupes, utilisent le débit de lane du spine.

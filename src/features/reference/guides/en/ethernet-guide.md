@@ -57,9 +57,9 @@ models ethernet-oob
 
 Where the leaf sits in the row decides the cable. NetStack asks for the switch position and compares it with the copper reach.
 
-- **Top of rack (ToR):** the leaf is in the same rack as the servers. Short passive copper (DAC) is enough and cheapest. Copper reaches {{reach:DAC:25}} m at 25 Gbit/s and {{reach:DAC:100}} m at 100 Gbit/s.
-- **Middle of row (MoR):** the leaf serves the racks on both sides. Runs are longer, so the design often needs active optical cables, good for up to {{reach:AOC:25}} m.
-- **Bottom or end of row (BoR):** servers are several racks away. Use optics on structured fibre, which reaches up to {{reach:fiber:25}} m.
+- **Top of rack (ToR):** the leaf is in the same rack as the servers. Short passive copper (DAC) is enough and cheapest. Copper reaches {{reach:DAC:25}} at 25 Gbit/s and {{reach:DAC:100}} at 100 Gbit/s.
+- **Middle of row (MoR):** the leaf serves the racks on both sides. Runs are longer, so the design often needs active optical cables, good for up to {{reach:AOC:25}}.
+- **Bottom or end of row (BoR):** servers are several racks away. Use optics on structured fibre, which reaches up to {{reach:fiber:25}}.
 
 When the distance goes beyond copper reach, NetStack raises an advisory on the result. Change the cable type or the switch position to clear it.
 

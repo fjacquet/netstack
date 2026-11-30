@@ -57,9 +57,9 @@ models ethernet-oob
 
 La posizione del leaf nella fila determina il cavo. NetStack chiede la posizione dello switch e la confronta con la portata del rame.
 
-- **Top of rack (ToR):** il leaf è nello stesso rack dei server. Basta un breve cavo in rame passivo (DAC), che è anche il più economico. Il rame arriva a {{reach:DAC:25}} m a 25 Gbit/s e a {{reach:DAC:100}} m a 100 Gbit/s.
-- **Middle of row (MoR):** il leaf serve i rack su entrambi i lati. Le tratte sono più lunghe, quindi il progetto richiede spesso cavi ottici attivi (AOC), validi fino a {{reach:AOC:25}} m.
-- **Bottom o end of row (BoR):** i server sono a diversi rack di distanza. Si usano ottiche su fibra strutturata, che arriva fino a {{reach:fiber:25}} m.
+- **Top of rack (ToR):** il leaf è nello stesso rack dei server. Basta un breve cavo in rame passivo (DAC), che è anche il più economico. Il rame arriva a {{reach:DAC:25}} a 25 Gbit/s e a {{reach:DAC:100}} a 100 Gbit/s.
+- **Middle of row (MoR):** il leaf serve i rack su entrambi i lati. Le tratte sono più lunghe, quindi il progetto richiede spesso cavi ottici attivi (AOC), validi fino a {{reach:AOC:25}}.
+- **Bottom o end of row (BoR):** i server sono a diversi rack di distanza. Si usano ottiche su fibra strutturata, che arriva fino a {{reach:fiber:25}}.
 
 Quando la distanza supera la portata del rame, NetStack mostra un avviso sul risultato. Per eliminarlo, si cambia il tipo di cavo o la posizione dello switch.
 

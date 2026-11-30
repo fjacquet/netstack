@@ -25,9 +25,13 @@ describe('parseDirective', () => {
 
 describe('tokens', () => {
   it('resolves reach tokens from the catalogs', () => {
-    expect(resolveToken('reach:DAC:25')).toBe(String(CABLE_CATALOG.DAC.maxDistanceBySpeed[25]))
-    expect(resolveToken('reach:fc:FC-32G-SW-SFP28')).toBe(String(FC_OPTICS_CATALOG['FC-32G-SW-SFP28'].maxDistanceM))
-    expect(resolveToken('reach:hpc:dac:200')).toBe(String(HPC_REACH_M[200].dac))
+    expect(resolveToken('reach:DAC:25')).toBe(`${CABLE_CATALOG.DAC.maxDistanceBySpeed[25]} m`)
+    expect(resolveToken('reach:fc:FC-32G-SW-SFP28')).toBe(`${FC_OPTICS_CATALOG['FC-32G-SW-SFP28'].maxDistanceM} m`)
+    expect(resolveToken('reach:hpc:dac:200')).toBe(`${HPC_REACH_M[200].dac} m`)
+    expect(resolveToken('reach:AOC:25')).toBe(`${CABLE_CATALOG.AOC.maxDistanceBySpeed[25]} m`)
+  })
+  it('formats distances from 1000 m as km', () => {
+    expect(resolveToken('reach:fiber:25')).toBe('10 km')
   })
   it('resolves the default spine port count', () => {
     expect(resolveToken('eth:spinePorts')).toBe(String(SWITCH_CATALOG[DEFAULT_ETH_INPUT.spineModel].downlinkPorts))
@@ -44,7 +48,7 @@ describe('tokens', () => {
     expect(() => substituteTokens('x {{reach:nope:1}}')).toThrow()
   })
   it('substitutes inside text', () => {
-    expect(substituteTokens('up to {{reach:DAC:100}} m')).toBe('up to 5 m')
+    expect(substituteTokens('up to {{reach:DAC:100}}')).toBe('up to 5 m')
   })
 })
 

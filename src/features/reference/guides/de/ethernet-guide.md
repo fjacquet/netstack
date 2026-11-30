@@ -57,9 +57,9 @@ models ethernet-oob
 
 Die Position des Leafs in der Reihe bestimmt das Kabel. NetStack fragt die Switch-Position ab und vergleicht sie mit der Kupferreichweite.
 
-- **Top of Rack (ToR):** der Leaf steht im selben Rack wie die Server. Ein kurzes passives Kupferkabel (DAC) genügt und ist am günstigsten. Kupfer reicht {{reach:DAC:25}} m bei 25 Gbit/s und {{reach:DAC:100}} m bei 100 Gbit/s.
-- **Middle of Row (MoR):** der Leaf bedient die Racks zu beiden Seiten. Die Strecken sind länger, das Design braucht daher oft aktive optische Kabel (AOC), geeignet bis {{reach:AOC:25}} m.
-- **Bottom oder End of Row (BoR):** die Server stehen mehrere Racks entfernt. Verwenden Sie Optiken auf strukturierter Verkabelung mit Glasfaser, die bis {{reach:fiber:25}} m reicht.
+- **Top of Rack (ToR):** der Leaf steht im selben Rack wie die Server. Ein kurzes passives Kupferkabel (DAC) genügt und ist am günstigsten. Kupfer reicht {{reach:DAC:25}} bei 25 Gbit/s und {{reach:DAC:100}} bei 100 Gbit/s.
+- **Middle of Row (MoR):** der Leaf bedient die Racks zu beiden Seiten. Die Strecken sind länger, das Design braucht daher oft aktive optische Kabel (AOC), geeignet bis {{reach:AOC:25}}.
+- **Bottom oder End of Row (BoR):** die Server stehen mehrere Racks entfernt. Verwenden Sie Optiken auf strukturierter Verkabelung mit Glasfaser, die bis {{reach:fiber:25}} reicht.
 
 Überschreitet die Entfernung die Kupferreichweite, zeigt NetStack einen Hinweis am Ergebnis an. Ändern Sie den Kabeltyp oder die Switch-Position, um ihn zu beseitigen.
 

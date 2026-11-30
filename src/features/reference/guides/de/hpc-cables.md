@@ -35,7 +35,7 @@ NetStack ermittelt die Reichweite aus der Lane-Geschwindigkeit des Switches, als
 reach hpc
 ```
 
-Beispielsweise reicht passives Kupfer {{reach:hpc:dac:25}} m auf einer Lane mit 25 Gbit/s, aber nur {{reach:hpc:dac:200}} m auf einer Lane mit 200 Gbit/s. Glasfaser-Optiken reichen {{reach:hpc:optics:100}} m auf einer Lane mit 100 Gbit/s.
+Beispielsweise reicht passives Kupfer {{reach:hpc:dac:25}} auf einer Lane mit 25 Gbit/s, aber nur {{reach:hpc:dac:200}} auf einer Lane mit 200 Gbit/s. Glasfaser-Optiken reichen {{reach:hpc:optics:100}} auf einer Lane mit 100 Gbit/s.
 
 ## Welches Kabel für welche Entfernung?
 
@@ -51,7 +51,7 @@ Beispielsweise reicht passives Kupfer {{reach:hpc:dac:25}} m auf einer Lane mit 
 
 Sie wählen das Medium für die Links Server zu Leaf und für die Links zwischen Switches sowie die Entfernung jedes Links. NetStack zählt dann die Teile und prüft die Entfernung.
 
-- **Optiken:** ein Transceiver an jedem Ende jedes Links, auf der Switch-Seite und auf der Adapter-Seite. Es sind zwei verschiedene Teile, weil Switch-Optiken und Adapter-Optiken unterschiedliche Kühlkörper haben.
+- **Optiken:** ein Transceiver pro genutzter Cage, an jedem Ende, auf der Switch-Seite und auf der Adapter-Seite. Es sind zwei verschiedene Teile, weil Switch-Optiken und Adapter-Optiken unterschiedliche Kühlkörper haben.
 - **AOC:** keine separaten Transceiver. Das Kabel ist die Zeile in der Stückliste (BOM), eines pro Link.
 - **DAC und aktives Kupfer:** keine Transceiver. Eine Twin-Port-Cage nimmt ein Splitter-Kabel auf, Kupferkabel werden daher pro Cage auf der Switch-Seite gezählt.
 - **Reichweitenprüfung:** ist die eingegebene Entfernung länger als die Reichweite des Mediums bei dieser Lane-Geschwindigkeit, zeigt das Ergebnis eine Warnung mit der maximalen Reichweite. Die Links vom Server zu seinem Leaf und vom Leaf nach oben verwenden die Lane-Geschwindigkeit des Leafs. Die Links oberhalb dieser Ebene und die Dragonfly+-Links zwischen Gruppen verwenden die Lane-Geschwindigkeit des Spines.

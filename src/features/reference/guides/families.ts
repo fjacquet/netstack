@@ -8,6 +8,9 @@ import type { FCOpticsSpec, FCSwitchSpec } from '@/domain/catalog/fc-types'
 import type { SwitchSpec } from '@/domain/catalog/types'
 import { RAIL_PRESETS } from '@/domain/catalog/hpc-rail-presets'
 
+/** Distances from 1000 m up read as km, so "10000 m" shows as "10 km". */
+export const fmtDistance = (m: number) => (m >= 1000 ? `${m / 1000} km` : `${m} m`)
+
 export type Figure = { labelKey: string; value: string }
 /** `figures` are the 2-4 key figures shown on a card; `more` completes the spec-table row. */
 export type FamilyEntry = { id: string; tone: Role; figures: Figure[]; more?: Figure[] }
@@ -91,14 +94,14 @@ const reachEthernet = (): FamilyEntry[] =>
   Object.entries(CABLE_CATALOG).map(([id, c]) => ({
     id,
     tone: 'cable',
-    figures: c.speedGbE.map((sp) => raw(`${sp}G`, `${('maxDistanceBySpeed' in c ? (c.maxDistanceBySpeed as Record<number, number>)[sp] : undefined) ?? c.maxDistanceM} m`)),
+    figures: c.speedGbE.map((sp) => raw(`${sp}G`, fmtDistance(('maxDistanceBySpeed' in c ? (c.maxDistanceBySpeed as Record<number, number>)[sp] : undefined) ?? c.maxDistanceM))),
   }))
 
 const reachFc = (): FamilyEntry[] =>
   (Object.entries(FC_OPTICS_CATALOG) as [string, FCOpticsSpec][]).map(([id, o]) => ({
     id,
     tone: 'cable',
-    figures: [fig('speed', `${o.speedGbps}G`), fig('formFactor', o.formFactor), fig('wavelength', `${o.wavelengthNm} nm`), fig('reach', `${o.maxDistanceM} m`)],
+    figures: [fig('speed', `${o.speedGbps}G`), fig('formFactor', o.formFactor), fig('wavelength', `${o.wavelengthNm} nm`), fig('reach', fmtDistance(o.maxDistanceM))],
   }))
 
 const reachHpc = (): FamilyEntry[] => {
@@ -106,7 +109,7 @@ const reachHpc = (): FamilyEntry[] => {
   return (Object.keys(HPC_REACH_M[lanes[0]]) as (keyof (typeof HPC_REACH_M)[25])[]).map((medium) => ({
     id: medium,
     tone: 'cable',
-    figures: lanes.map((l) => raw(`${l}G`, `${HPC_REACH_M[l][medium]} m`)),
+    figures: lanes.map((l) => raw(`${l}G`, fmtDistance(HPC_REACH_M[l][medium]))),
   }))
 }
 

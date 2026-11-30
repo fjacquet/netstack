@@ -38,7 +38,7 @@ Une référence d'optique se lit de gauche à droite : le débit, puis le type d
 
 NetStack détermine la référence à partir de la distance et du débit du lien. Les quantités de la nomenclature (BOM) ne changent pas.
 
-- **DAC sélectionné :** cuivre passif tant que la distance reste dans la limite de {{reach:DAC:25}} m en 25 Gbit/s, ou de {{reach:DAC:100}} m en 100 Gbit/s. Au-delà, la ligne indique que la distance dépasse la portée du cuivre.
+- **DAC sélectionné :** cuivre passif tant que la distance reste dans la limite de {{reach:DAC:25}} en 25 Gbit/s, ou de {{reach:DAC:100}} en 100 Gbit/s. Au-delà, la ligne indique que la distance dépasse la portée du cuivre.
 - **AOC sélectionné :** un câble optique actif jusqu'à sa portée. Au-delà, la ligne l'indique.
 - **Fibre sélectionnée :** optiques multimodes sur OM4 pour les distances courtes, optiques monomodes sur OS2 pour les longues. En 25 Gbit/s, ce sont des optiques SR et LR avec connecteurs LC. En 100 Gbit/s, ce sont des SR4 avec MPO et des LR4 avec LC.
 - **Entre leafs appairés :** un câble cuivre passif court.
