@@ -121,3 +121,13 @@ describe('SourcesPage', () => {
     expect(text).not.toMatch(/verified|check/i)
   })
 })
+
+describe('HPC optic variant', () => {
+  it('names the single-mode variant behind the 500 m optics reach (default QM9700 400G leaf-upper)', () => {
+    const rows = hpcConnectivityRows(calculateHPCBOM(DEFAULT_HPC_INPUT))
+    const upper = rows.find((r) => r.fabric === 'compute' && r.link === 'leafUpper')
+    expect(upper?.medium).toBe('400G DR4, OS2, MPO-12/APC')
+    expect(upper?.reason.values.variant).toBe('400G DR4, OS2, MPO-12/APC')
+    expect(rows.find((r) => r.fabric === 'compute' && r.link === 'nodeLeaf')?.medium).toBe('400G AOC')
+  })
+})

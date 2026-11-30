@@ -151,6 +151,19 @@ export function convergedConnectivityRows(bom: ConvergedBOM): ConnectivityRow[] 
 const MEDIUM_LABEL: Record<CableMedium, string> = {
   dac: 'Passive DAC', 'active-copper': 'Active copper', aoc: 'AOC', optics: 'Optics',
 }
+/**
+ * Optic variant behind HPC_REACH_M's 500 m optics reach, per link speed (docs/reference/connectors-optics-cables.md:
+ * single-mode DR on MPO-12/APC from 400G; 100G DR and 200G FR4 on duplex LC).
+ */
+const HPC_OPTIC: Record<number, string> = {
+  100: '100G DR, OS2, LC duplex',
+  200: '200G FR4, OS2, LC duplex',
+  400: '400G DR4, OS2, MPO-12/APC',
+  800: '800G 2xDR4, OS2, 2x MPO-12/APC',
+}
+const hpcMedium = (medium: CableMedium, speedGbps: number): string =>
+  medium === 'optics' ? (HPC_OPTIC[speedGbps] ?? `${speedGbps}G single-mode optic, OS2`) : `${speedGbps}G ${MEDIUM_LABEL[medium]}`
+
 const TIER_LINK = { 'node-leaf': 'nodeLeaf', 'leaf-upper': 'leafUpper', 'aggregation-spine': 'aggSpine', global: 'global' } as const
 
 export function hpcConnectivityRows(bom: HPCBOM): ConnectivityRow[] {
@@ -170,7 +183,7 @@ export function hpcConnectivityRows(bom: HPCBOM): ConnectivityRow[] {
       const [from, to, lane] = ends[t.tier]
       const distanceM = t.tier === 'node-leaf' ? bom.input.nodeLeafDistanceM : bom.input.switchDistanceM
       const reachM = HPC_REACH_M[lane][t.medium]
-      const medium = MEDIUM_LABEL[t.medium]
+      const medium = hpcMedium(t.medium, f.speedGbps)
       const reason: ConnectivityRow['reason'] = distanceM > reachM
         ? { key: 'beyondReach', values: { distance: distanceM, reach: reachM, medium } }
         : t.medium === 'aoc' ? { key: 'aocChosen', values: { reach: reachM } }
