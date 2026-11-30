@@ -496,6 +496,15 @@
     "connectors": "Connectors, optics, cables",
     "tabs": "Reference documents",
     "tableName": "{{doc}} – table {{n}}",
+    "pages": {
+      "ethernet-guide": "Ethernet guide",
+      "ethernet-cables": "Ethernet cables and optics",
+      "fc-guide": "FC guide",
+      "fc-optics": "FC optics",
+      "hpc-hardware": "HPC hardware",
+      "hpc-cables": "HPC cables and optics",
+      "hpc-architectures": "HPC architectures"
+    },
     "guide": {
       "specsTitle": "Full specifications",
       "model": "Model",

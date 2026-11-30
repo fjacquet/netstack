@@ -496,6 +496,15 @@
     "connectors": "Steckverbinder, Optiken, Kabel",
     "tabs": "Referenzdokumente",
     "tableName": "{{doc}} – Tabelle {{n}}",
+    "pages": {
+      "ethernet-guide": "Ethernet-Leitfaden",
+      "ethernet-cables": "Ethernet-Kabel und Optiken",
+      "fc-guide": "FC-Leitfaden",
+      "fc-optics": "FC-Optiken",
+      "hpc-hardware": "HPC-Hardware",
+      "hpc-cables": "HPC-Kabel und Optiken",
+      "hpc-architectures": "HPC-Architekturen"
+    },
     "guide": {
       "specsTitle": "Vollständige Spezifikationen",
       "model": "Modell",

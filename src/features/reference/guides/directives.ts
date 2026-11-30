@@ -23,7 +23,7 @@ const KINDS: readonly string[] = ['models', 'specs', 'reach']
 
 export function parseDirective(src: string): Directive {
   const [kind, family, ...rest] = src.trim().split(/\s+/)
-  const f = FAMILIES[family]
+  const f = Object.hasOwn(FAMILIES, family) ? FAMILIES[family] : undefined
   if (rest.length || !KINDS.includes(kind) || !f) throw new Error(`Invalid netstack directive: "${src.trim()}"`)
   const ok = kind === 'specs' ? f.kind !== 'reach' : f.kind === kind
   if (!ok) throw new Error(`Family "${family}" cannot be used with kind "${kind}"`)
@@ -34,9 +34,12 @@ export function resolveToken(token: string): string {
   const [source, a, b, c] = token.split(':')
   let v: number | undefined
   if (source === 'reach') {
-    if (a === 'fc') v = (FC_OPTICS_CATALOG as Record<string, { maxDistanceM: number }>)[b]?.maxDistanceM
-    else if (a === 'hpc') v = (HPC_REACH_M as Record<string, Record<string, number>>)[c]?.[b]
-    else if (a in CABLE_CATALOG) {
+    if (a === 'fc') {
+      if (Object.hasOwn(FC_OPTICS_CATALOG, b)) v = (FC_OPTICS_CATALOG as Record<string, { maxDistanceM: number }>)[b].maxDistanceM
+    } else if (a === 'hpc') {
+      const lanes = HPC_REACH_M as Record<string, Record<string, number>>
+      if (Object.hasOwn(lanes, c) && Object.hasOwn(lanes[c], b)) v = lanes[c][b]
+    } else if (Object.hasOwn(CABLE_CATALOG, a)) {
       const cable = CABLE_CATALOG[a as keyof typeof CABLE_CATALOG]
       if ((cable.speedGbE as readonly number[]).includes(Number(b))) {
         v = ('maxDistanceBySpeed' in cable ? (cable.maxDistanceBySpeed as Record<number, number>)[Number(b)] : undefined) ?? cable.maxDistanceM

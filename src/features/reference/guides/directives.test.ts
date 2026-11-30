@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { CABLE_CATALOG } from '@/domain/catalog/cables'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
-import { FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
-import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
+import { FC_OPTICS_CATALOG, FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
+import { HPC_NIC_CATALOG, HPC_REACH_M, HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
 import { parseDirective, resolveToken, substituteTokens, whenLines } from './directives'
 import { FAMILIES } from './families'
 
@@ -16,17 +16,20 @@ describe('parseDirective', () => {
     expect(() => parseDirective('models nope')).toThrow()
     expect(() => parseDirective('models hpc')).toThrow()
     expect(() => parseDirective('reach ethernet-leaf')).toThrow()
+    expect(() => parseDirective('specs constructor')).toThrow()
   })
 })
 
 describe('tokens', () => {
   it('resolves reach tokens from the catalogs', () => {
     expect(resolveToken('reach:DAC:25')).toBe(String(CABLE_CATALOG.DAC.maxDistanceBySpeed[25]))
-    expect(resolveToken('reach:fc:FC-32G-SW-SFP28')).toBe('100')
-    expect(resolveToken('reach:hpc:dac:200')).toBe('0.7')
+    expect(resolveToken('reach:fc:FC-32G-SW-SFP28')).toBe(String(FC_OPTICS_CATALOG['FC-32G-SW-SFP28'].maxDistanceM))
+    expect(resolveToken('reach:hpc:dac:200')).toBe(String(HPC_REACH_M[200].dac))
   })
   it('throws on unknown tokens', () => {
     expect(() => resolveToken('reach:nope')).toThrow()
+    expect(() => resolveToken('reach:constructor:25')).toThrow()
+    expect(() => resolveToken('reach:fc:constructor')).toThrow()
     expect(() => resolveToken('reach:DAC:7')).toThrow()
     expect(() => substituteTokens('x {{reach:nope:1}}')).toThrow()
   })
