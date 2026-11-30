@@ -87,7 +87,7 @@ function AppContent() {
               mode === 'converged' ? <ConvergedRackElevationTab /> : mode === 'hpc' ? <HPCRackElevationTab /> : <RackElevationTab />
             } />
           )}
-          <Route path="/reference" element={<Suspense fallback={null}><ReferencePage /></Suspense>} />
+          <Route path="/reference" element={<Suspense fallback={null}><ReferencePage mode={mode} /></Suspense>} />
         </Routes>
       </main>
     </div>

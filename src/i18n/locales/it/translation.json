@@ -489,6 +489,9 @@
     }
   },
   "reference": {
+    "ethernet": "Hardware Ethernet",
+    "fc": "Hardware FC",
+    "architectures": "Architetture di riferimento",
     "hardware": "Catalogo hardware",
     "connectors": "Connettori, ottiche, cavi",
     "tabs": "Documenti di riferimento",

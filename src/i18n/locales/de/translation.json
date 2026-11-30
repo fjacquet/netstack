@@ -489,6 +489,9 @@
     }
   },
   "reference": {
+    "ethernet": "Ethernet-Hardware",
+    "fc": "FC-Hardware",
+    "architectures": "Referenzarchitekturen",
     "hardware": "Hardwarekatalog",
     "connectors": "Steckverbinder, Optiken, Kabel",
     "tabs": "Referenzdokumente",
