@@ -1,7 +1,7 @@
 # Presales Reference Guides — Design
 
 **Date:** 2026-11-30
-**Status:** Draft
+**Status:** Draft (builder check done)
 **Branch:** `feat/reference-guides`, stacked on `feat/visual-refresh` (PR #36), because both touch `ReferencePage.tsx`.
 
 ## 1. Intent
@@ -60,7 +60,7 @@ User choices: structure A, "decision guide", over B, "clean catalog"; all four l
 |---|---|
 | Ethernet | Ethernet guide (leaf-spine and 3-tier), Cables and optics |
 | FC | FC guide (switch vs director, POD licences, ISL), Optics (SWL/LWL/ELWL, OM/OS) |
-| Converged | Ethernet guide, FC guide, Cables and optics (Ethernet and FC) |
+| Converged | Ethernet guide, FC guide, Ethernet cables and optics, FC optics (the same pages as the other modes; no new file) |
 | HPC | Switches and NICs (choose by speed and technology), Cables and optics (DAC/ACC/AOC/optics, OSFP/QSFP, MPO), Architectures (fat-tree, multi-plane, rail-optimized and SuperPOD presets, Dragonfly+) |
 
 ### 5.2 Content model
@@ -107,6 +107,26 @@ User choices: structure A, "decision guide", over B, "clean catalog"; all four l
 3. A parity test fails the build if a locale is missing a page, a heading or a model's "when" line.
 4. The audit documents leave the app bundle entirely. Developers and support read them in the repo.
 5. The guides show the catalog as it is. The discrepancy fixes (G730 POD and others) come with the next project.
+6. **Data source:**
+   - The generated blocks read the same exported catalogs the engines import, so the guides always equal what sizing uses.
+   - There is no store access.
+7. **No catalog figure is typed in prose.**
+   - Prose may embed an inline token `{{<source>:<key>}}`, for example `{{reach:DAC:25}}` or `{{reach:DAC:100}}`. It is substituted from the same catalogs.
+   - The DAC reach quoted per link speed uses `maxDistanceBySpeed`, the field the engine's DAC advisory uses. The builder confirms this in the engine.
+   - An unknown token is a test failure.
+8. **Directive grammar:**
+   - Exactly one directive per fenced `netstack` block, on a single line: `<kind> <family>`, where kind ∈ `models`, `specs`, `reach`.
+   - An unknown kind or family is a test failure.
+   - A block renders exactly where it is placed.
+9. **"When" lines:**
+   - The list immediately follows its `models` block, one line per model: `- **<modelId>**: <text>`, with the catalog id verbatim.
+   - Only models shown in a `models` block need a line.
+   - HPC NICs and the long tail of models appear only in `specs` tables. The cards are for the switches a presales engineer chooses between.
+10. **Labels:** generated-block labels live in `src/i18n/locales/*`, under the existing parity test.
+11. **Accessibility:**
+    - The current tab behaviour is kept: all panels are mounted, `hidden="until-found"` and the table region names, so browser find works across tabs.
+    - Collapsed specification sections use `hidden="until-found"` too where the Accordion allows it.
+12. `reference-docs.test.ts` (the audit docs) is unchanged.
 
 ## 7. Left to the builder
 
