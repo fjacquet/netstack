@@ -5,13 +5,13 @@
 NetStack designs a leaf-spine network. Each rack gets two leaf switches, so a single switch failure never cuts a server off. The spine switches join the leafs together.
 
 - **Leafs:** 2 leafs per rack.
-- **Spines:** at least 2 spines, and one more spine for every 32 leafs.
+- **Spines:** at least 2 spines. Beyond that, enough spines that every leaf gets a port on one. With the default spine, one spine has ports for {{eth:spinePorts}} leafs.
 - **Management:** one management (OOB) switch per rack, more when the rack needs more ports than one switch offers.
 - **Cables:** counted from links, not from ports, so the bill of materials never double counts.
 
 ### Leaf-spine or three-tier?
 
-Leaf-spine is the default. Every leaf connects to every spine, so any two servers are the same number of hops apart. It is simple to grow: add racks, add leafs.
+Leaf-spine is the default. Each leaf has uplinks to the spines, so any two servers in different racks are the same number of hops apart. The number of uplinks per leaf is capped by what the leaf model offers. It is simple to grow: add racks, add leafs.
 
 Three-tier (access, aggregation, core) fits a campus or a data centre that already has an aggregation layer. NetStack sizes it when you pick the three-tier topology. The switches that can serve each tier are listed in the full specifications.
 

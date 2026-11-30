@@ -4,6 +4,7 @@ import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
 import { FC_OPTICS_CATALOG, FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import { HPC_NIC_CATALOG, HPC_REACH_M, HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
 import { FC_FAN_IN_MAX } from '@/domain/engine/fc-sizing'
+import { DEFAULT_ETH_INPUT } from '@/domain/schemas/defaults'
 import { parseDirective, resolveToken, substituteTokens, whenLines } from './directives'
 import { FAMILIES } from './families'
 
@@ -26,6 +27,9 @@ describe('tokens', () => {
     expect(resolveToken('reach:DAC:25')).toBe(String(CABLE_CATALOG.DAC.maxDistanceBySpeed[25]))
     expect(resolveToken('reach:fc:FC-32G-SW-SFP28')).toBe(String(FC_OPTICS_CATALOG['FC-32G-SW-SFP28'].maxDistanceM))
     expect(resolveToken('reach:hpc:dac:200')).toBe(String(HPC_REACH_M[200].dac))
+  })
+  it('resolves the default spine port count', () => {
+    expect(resolveToken('eth:spinePorts')).toBe(String(SWITCH_CATALOG[DEFAULT_ETH_INPUT.spineModel].downlinkPorts))
   })
   it('resolves the FC fan-in limit from the engine', () => {
     expect(resolveToken('fc:fanInMax')).toBe(String(FC_FAN_IN_MAX))

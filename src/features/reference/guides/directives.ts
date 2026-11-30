@@ -1,7 +1,9 @@
 import { CABLE_CATALOG } from '@/domain/catalog/cables'
+import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
 import { FC_OPTICS_CATALOG } from '@/domain/catalog/brocade'
 import { HPC_REACH_M } from '@/domain/catalog/hpc'
 import { FC_FAN_IN_MAX } from '@/domain/engine/fc-sizing'
+import { DEFAULT_ETH_INPUT } from '@/domain/schemas/defaults'
 import { FAMILIES, type FamilyKind } from './families'
 
 /*
@@ -15,6 +17,7 @@ import { FAMILIES, type FamilyKind } from './families'
  *   {{reach:fc:<opticsId>}}                FC optic reach in m, e.g. FC-64G-SW-SFP+
  *   {{reach:hpc:<medium>:<laneGbps>}}      HPC reach in m, medium: dac | active-copper | aoc | optics
  *
+ *   {{eth:spinePorts}}                    Downlink ports of the default spine model (leafs one spine can serve)
  *   {{fc:fanInMax}}                       FC host-to-storage fan-in ceiling
  *
  * "When" lines: `- **<modelId>**: <text>` right after a `models` block.
@@ -37,6 +40,7 @@ export function resolveToken(token: string): string {
   const [source, a, b, c] = token.split(':')
   let v: number | undefined
   if (source === 'fc' && a === 'fanInMax') v = FC_FAN_IN_MAX
+  if (source === 'eth' && a === 'spinePorts') v = SWITCH_CATALOG[DEFAULT_ETH_INPUT.spineModel].downlinkPorts
   if (source === 'reach') {
     if (a === 'fc') {
       if (Object.hasOwn(FC_OPTICS_CATALOG, b)) v = (FC_OPTICS_CATALOG as Record<string, { maxDistanceM: number }>)[b].maxDistanceM

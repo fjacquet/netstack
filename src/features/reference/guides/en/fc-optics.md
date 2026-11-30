@@ -28,5 +28,3 @@ Every Fibre Channel link uses a pair of optics and duplex fibre with LC connecto
 ```netstack
 reach fc
 ```
-
-The reach of the fastest generation has not been confirmed with the vendor. Treat it as a planning figure.

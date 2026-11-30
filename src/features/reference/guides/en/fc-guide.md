@@ -14,7 +14,9 @@ Fixed switches ship with a base set of ports enabled. You unlock more in steps, 
 
 ### What is an ISL?
 
-An inter-switch link joins two switches in the same fabric. When one switch cannot hold all the devices, NetStack adds switches and ISLs. Each ISL takes a port on both ends, so a multi-switch fabric reserves ports for them. NetStack sizes ISLs from the ratio of host ports to storage ports, and keeps that ratio within the recommended ceiling of {{fc:fanInMax}} hosts per storage port.
+An inter-switch link joins two switches in the same fabric. When one switch cannot hold all the devices, NetStack adds switches and ISLs. Each ISL takes a port on both ends, so a multi-switch fabric reserves ports for them. NetStack sizes ISLs from the number of host ports, so that no more than {{fc:fanInMax}} hosts share one ISL. A multi-switch fabric gets at least 2 ISLs. A single-switch fabric has none.
+
+Separately, NetStack warns when a fabric has more than {{fc:fanInMax}} host ports for each storage port, because the storage ports then become the bottleneck. The fix is more storage ports, not more ISLs.
 
 ## Which model to choose?
 
@@ -47,7 +49,7 @@ models fc-directors
 
 Fibre Channel always uses duplex fibre with LC connectors. There is no multi-fibre connector and no breakout on the SAN side.
 
-- **Inside the room:** short-wave optics on multimode fibre, up to {{reach:fc:FC-64G-SW-SFP+}} m on OM4 fibre at the usual speeds.
+- **Inside the room:** short-wave optics on multimode fibre, up to {{reach:fc:FC-64G-SW-SFP+}} m on OM4 fibre for a 64 Gbit/s optic. Other speeds differ, see the FC optics tab.
 - **Longer runs:** long-wave optics on single-mode fibre.
 - **Between sites:** extended long-wave optics. NetStack does not choose these for you. Quote them for inter-site links.
 
