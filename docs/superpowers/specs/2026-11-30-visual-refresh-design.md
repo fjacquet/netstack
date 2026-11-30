@@ -1,7 +1,7 @@
 # Visual Refresh (style C) — Design
 
 **Date:** 2026-11-30
-**Status:** Draft
+**Status:** Draft (builder check done)
 **Branch:** `feat/visual-refresh`
 **Mockups:** `.superpowers/brainstorm/56108-1796067576/content/` (`visual-style.html`, `light-theme.html`, `scope.html`). They are git-ignored, so the values that matter are copied below.
 
@@ -142,11 +142,24 @@ FC amber sits close to the warning amber. The builder must keep warning advisori
 
 ## 6. Calls made by the designer (check these)
 
-1. **The PDF topology image keeps today's rule.** Its background follows the current theme (`TopologyCanvas.tsx:87`), so the new node colours appear in the PDF image. Only the two hard-coded background values are updated to the new tokens.
+1. **The PDF topology image is always captured on white** (`#ffffff`), whatever the theme, so the PDF stays white and sober (the user's choice). This replaces the theme-following `bgColor` in `TopologyCanvas.tsx:87` and the FC equivalent. Edges and node text must stay legible on white: role-gradient nodes have white text, and edges use a mid slate (`#64748b`) that reads on both.
 2. Role colours for HPC: leaf is violet; all upper tiers (spine, aggregation, rail core, Dragonfly spine) are cyan; storage reuses the same roles; frontend is green.
 3. The KPI tiles show only figures the BOMs already compute.
 4. The PNG nav icons stay. They are not replaced by lucide.
 5. `backdrop-blur` is progressive: without support, cards are simply translucent.
+6. **AA applies to node and tile labels too.** White text sits on role gradients whose stops are darkened enough for AA at 12 px; the values in §5.1 are starting points. Expected fixes: FC `#d97706 → #b45309`, spine `#0891b2 → #2563eb`, OOB `#059669 → #047857`. Power tiles carry no text on the gradient.
+7. **Token storage:**
+   - The existing convention stays: space-separated HSL triplets used as `hsl(var(--x))`.
+   - Translucency uses alpha at the use site (`hsl(var(--card) / 0.05)`) or a dedicated triplet.
+   - Each role has two triplets, `--role-<name>` (solid, the first stop) and `--role-<name>-to` (the second stop).
+   - Racks use the solid colour; tiles and nodes use the gradient between the two.
+   - `--app-gradient` is a full `radial-gradient(...)` value, used only on `body`.
+8. **Migration scope:**
+   - Every hard-coded `bg-[hsl(…)]` that encodes a **role** moves to the tokens. That covers the topology nodes, legends, rack and server devices, and the role colours in `BOMPanel`, `FCBOMPanel`, `ConvergedBOMPanel`, `FCTopologyTab` and `ConvergedTopologyTab`.
+   - **Saturation** (`saturation.ts`) and **advisory severity** colours stay semantic and stay where they are, as their single home.
+   - Each hard-coded colour is classified as role or semantic during the work.
+9. **Popovers, dropdowns, selects and tooltips stay opaque**, on the solid card colour of the theme, for legibility.
+10. **PWA `theme_color` and `background_color`** become `#0f172a`, along with the `<meta name="theme-color">`.
 
 ## 7. Left to the builder
 
