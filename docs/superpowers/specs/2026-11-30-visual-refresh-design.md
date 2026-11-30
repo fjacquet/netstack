@@ -1,7 +1,7 @@
 # Visual Refresh (style C) — Design
 
 **Date:** 2026-11-30
-**Status:** Draft (builder check done)
+**Status:** Implemented 2026-11-30
 **Branch:** `feat/visual-refresh`
 **Mockups:** `.superpowers/brainstorm/56108-1796067576/content/` (`visual-style.html`, `light-theme.html`, `scope.html`). They are git-ignored, so the values that matter are copied below.
 

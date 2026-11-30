@@ -12,7 +12,7 @@ const AccordionItem = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AccordionPrimitive.Item
     ref={ref}
-    className={cn("border-b", className)}
+    className={cn("rounded-[var(--radius)] border bg-card/70 dark:bg-card/5 backdrop-blur-md mb-3 px-4 shadow-sm", className)}
     {...props}
   />
 ))
