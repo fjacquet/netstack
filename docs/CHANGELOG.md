@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Presales reference guides** — the Reference page now shows guides per mode (what to pick and when) in FR, EN, DE and IT, written in Markdown under `src/features/reference/guides/`. Specs, reach values and spine counts come from the code catalogs and engine through `netstack` directives and `{{...}}` tokens; a test checks content and locale parity. The audit catalogs remain in `docs/reference/` for support and developers.
+
 ### Changed
 - **Style C visual refresh** — glass cards, violet primary and gradient page background, light/dark tokens in `src/index.css`; KPI tiles on the BOM panels; role colour palette (leaf, spine, OOB, FC, server, cable, power) in topology, rack elevation and BOM dots; FC fabric B shown in rose; glass inputs, accordions, alerts and Reference tables.
 - **PDF** — layout unchanged; the topology image is now always captured on white, whatever the theme.

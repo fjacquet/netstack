@@ -1,7 +1,7 @@
 # Presales Reference Guides — Design
 
 **Date:** 2026-11-30
-**Status:** Draft (builder check done)
+**Status:** Implemented 2026-11-30
 **Branch:** `feat/reference-guides`, stacked on `feat/visual-refresh` (PR #36), because both touch `ReferencePage.tsx`.
 
 ## 1. Intent
