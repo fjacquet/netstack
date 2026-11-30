@@ -1,6 +1,7 @@
 import { CABLE_CATALOG } from '@/domain/catalog/cables'
 import { FC_OPTICS_CATALOG } from '@/domain/catalog/brocade'
 import { HPC_REACH_M } from '@/domain/catalog/hpc'
+import { FC_FAN_IN_MAX } from '@/domain/engine/fc-sizing'
 import { FAMILIES, type FamilyKind } from './families'
 
 /*
@@ -13,6 +14,8 @@ import { FAMILIES, type FamilyKind } from './families'
  *   {{reach:<DAC|AOC|fiber>:<speedGbE>}}   Ethernet cable reach in m (DAC uses maxDistanceBySpeed)
  *   {{reach:fc:<opticsId>}}                FC optic reach in m, e.g. FC-64G-SW-SFP+
  *   {{reach:hpc:<medium>:<laneGbps>}}      HPC reach in m, medium: dac | active-copper | aoc | optics
+ *
+ *   {{fc:fanInMax}}                       FC host-to-storage fan-in ceiling
  *
  * "When" lines: `- **<modelId>**: <text>` right after a `models` block.
  */
@@ -33,6 +36,7 @@ export function parseDirective(src: string): Directive {
 export function resolveToken(token: string): string {
   const [source, a, b, c] = token.split(':')
   let v: number | undefined
+  if (source === 'fc' && a === 'fanInMax') v = FC_FAN_IN_MAX
   if (source === 'reach') {
     if (a === 'fc') {
       if (Object.hasOwn(FC_OPTICS_CATALOG, b)) v = (FC_OPTICS_CATALOG as Record<string, { maxDistanceM: number }>)[b].maxDistanceM

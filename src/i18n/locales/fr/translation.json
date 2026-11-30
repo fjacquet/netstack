@@ -489,11 +489,6 @@
     }
   },
   "reference": {
-    "ethernet": "Matériel Ethernet",
-    "fc": "Matériel FC",
-    "architectures": "Architectures de référence",
-    "hardware": "Catalogue matériel",
-    "connectors": "Connecteurs, optiques, câbles",
     "tabs": "Documents de référence",
     "tableName": "{{doc}} – tableau {{n}}",
     "pages": {

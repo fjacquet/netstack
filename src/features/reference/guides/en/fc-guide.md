@@ -14,7 +14,7 @@ Fixed switches ship with a base set of ports enabled. You unlock more in steps, 
 
 ### What is an ISL?
 
-An inter-switch link joins two switches in the same fabric. When one switch cannot hold all the devices, NetStack adds switches and ISLs. Each ISL takes a port on both ends, so a multi-switch fabric reserves ports for them. NetStack sizes ISLs from the ratio of host ports to storage ports, and keeps that ratio within the recommended ceiling of seven hosts per storage port.
+An inter-switch link joins two switches in the same fabric. When one switch cannot hold all the devices, NetStack adds switches and ISLs. Each ISL takes a port on both ends, so a multi-switch fabric reserves ports for them. NetStack sizes ISLs from the ratio of host ports to storage ports, and keeps that ratio within the recommended ceiling of {{fc:fanInMax}} hosts per storage port.
 
 ## Which model to choose?
 
