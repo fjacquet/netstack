@@ -158,7 +158,7 @@ NICs: NVIDIA ConnectX-6 (3 variants incl. Dx), ConnectX-7 (3), ConnectX-8 (3), C
 - **@react-pdf/renderer** — for PDF generation (not `react-pdf` which is a viewer). Must be lazy-loaded.
 - **@xyflow/react** — for topology diagrams (not the deprecated `reactflow` package).
 - **i18n** — FR, EN, DE, IT with language switcher.
-- **Theme** — light/dark mode with system preference detection.
+- **Theme** — light/dark mode with system preference detection; style C tokens in src/index.css: role colours `--role-<name>` (+ `-to`), `bg-role-*` / `role-gradient-*`; white text AA guarded by src/index.css.test.ts.
 - **`vite-plugin-pwa`** — PWA with Workbox service worker, prompt-based updates for offline support.
 - **FC parallel domain** — separate catalog/schemas/engine per ADR-0009, no shared generics between Ethernet and FC.
 - **Switch positioning** — ToR/MoR/BoR selector affects rack elevation layout and cable distance advisory.

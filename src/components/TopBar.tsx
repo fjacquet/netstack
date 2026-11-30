@@ -171,7 +171,7 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
     <>
     <header className="flex h-11 items-center border-b bg-secondary/50 px-4">
       <img src={`${import.meta.env.BASE_URL}favicon-32x32.png`} alt="NetStack" className="mr-2 h-7 w-7" />
-      <span className="text-[28px] font-semibold leading-none tracking-tight">
+      <span className="text-[28px] font-semibold leading-none tracking-tight brand-text">
         {t('app.title')}
       </span>
 

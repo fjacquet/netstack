@@ -25,12 +25,12 @@ function AppContent() {
       'inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-sm transition-colors',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
       isActive
-        ? 'border-b-2 border-primary text-foreground bg-background shadow-sm -mb-px'
+        ? 'border-b-2 border-primary text-foreground -mb-px'
         : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
     )
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-screen flex-col text-foreground">
       {/* TopBar renders ProfileManager internally via fixed positioning */}
       <TopBar
         mode={mode}
@@ -38,7 +38,7 @@ function AppContent() {
         profilesOpen={profilesOpen}
         onToggleProfiles={() => setProfilesOpen((v) => !v)}
       />
-      <nav aria-label="page navigation" className="border-b bg-secondary/30 px-4 h-11 flex items-center gap-1">
+      <nav aria-label="page navigation" className="border-b px-4 h-11 flex items-center gap-1">
         <NavLink
           to="/input"
           className={navLinkClass}

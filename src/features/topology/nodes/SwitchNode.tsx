@@ -4,6 +4,7 @@ import { Network, Share2, Monitor, Globe } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { SwitchNodeData } from '../types'
 import { getSaturationBorderClass } from '../utils/saturation'
+import { ROLE_GRADIENT, ROLE_OF } from '@/lib/roleStyle'
 
 type SwitchNodeType = Node<SwitchNodeData, 'switchNode'>
 
@@ -21,24 +22,13 @@ const roleIcons = {
  * Custom ReactFlow node for spine/leaf/OOB switches.
  * Renders role icon, model name, role label, and port utilization.
  * Border color reflects port saturation (green < 80%, amber >= 80%, red >= 100%).
- * Background fill varies by role (blue/purple/gray).
+ * Background gradient follows the role palette.
  */
 export function SwitchNode({ data }: NodeProps<SwitchNodeType>) {
   const { t } = useTranslation()
   const Icon = roleIcons[data.role]
 
-  const roleColor =
-    data.role === 'leaf' || data.role === 'access'
-      ? 'bg-[hsl(213_94%_92%)] dark:bg-[hsl(213_94%_20%)]'
-      : data.role === 'spine'
-        ? 'bg-[hsl(270_91%_92%)] dark:bg-[hsl(270_91%_20%)]'
-        : data.role === 'border'
-          ? 'bg-[hsl(142_76%_92%)] dark:bg-[hsl(142_76%_20%)]'
-          : data.role === 'aggregation'
-            ? 'bg-[hsl(38_92%_92%)] dark:bg-[hsl(38_92%_20%)]'
-            : data.role === 'core'
-              ? 'bg-[hsl(270_91%_92%)] dark:bg-[hsl(270_91%_20%)]'
-              : 'bg-muted'
+  const roleColor = ROLE_GRADIENT[ROLE_OF[data.role] ?? 'server']
 
   // HPC phasing (ADR-0019) replaces saturation colouring: muted / primary / dashed
   const borderColor = data.status
@@ -62,24 +52,24 @@ export function SwitchNode({ data }: NodeProps<SwitchNodeType>) {
     >
       <Handle type="target" position={Position.Bottom} />
       <div className="flex flex-col items-center gap-0.5">
-        <Icon size={18} className="text-foreground/70" />
-        <span className="font-mono text-[12px] leading-tight text-foreground/90 text-center">
+        <Icon size={18} className="text-white/80" />
+        <span className="font-mono text-[12px] leading-tight text-white/90 text-center">
           {data.model}
           {data.count !== undefined && data.count > 1 ? ` ×${data.count}` : ''}
         </span>
-        <span className="text-[12px] font-semibold leading-tight text-foreground capitalize text-center">
+        <span className="text-[12px] font-semibold leading-tight text-white capitalize text-center">
           {data.role}
         </span>
         {data.label && (
-          <span className="text-[12px] leading-tight text-foreground text-center">{data.label}</span>
+          <span className="text-[12px] leading-tight text-white text-center">{data.label}</span>
         )}
         {data.status && (
-          <span className="text-[12px] leading-tight text-muted-foreground text-center">
+          <span className="text-[12px] leading-tight text-white/80 text-center">
             {t(`hpc.topology.status.${data.status}`)}
           </span>
         )}
         {!data.status && (
-          <span className="text-[12px] leading-tight text-muted-foreground text-center">
+          <span className="text-[12px] leading-tight text-white/80 text-center">
             {data.usedPorts}/{data.totalPorts} ports
           </span>
         )}

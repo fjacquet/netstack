@@ -20,19 +20,19 @@ export function TopologyLegend({ show }: TopologyLegendProps) {
         {/* Node role colors */}
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-sm bg-[hsl(213_94%_92%)] dark:bg-[hsl(213_94%_20%)] border border-border flex-shrink-0" />
+            <div className="h-3 w-3 rounded-sm bg-role-leaf flex-shrink-0" />
             <span className="text-xs">{t('topology.legendLeaf')}</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-sm bg-[hsl(270_91%_92%)] dark:bg-[hsl(270_91%_20%)] border border-border flex-shrink-0" />
+            <div className="h-3 w-3 rounded-sm bg-role-spine flex-shrink-0" />
             <span className="text-xs">{t('topology.legendSpine')}</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-sm bg-muted border border-border flex-shrink-0" />
+            <div className="h-3 w-3 rounded-sm bg-role-oob flex-shrink-0" />
             <span className="text-xs">{t('topology.legendOob')}</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-sm bg-secondary border border-border flex-shrink-0" />
+            <div className="h-3 w-3 rounded-sm bg-role-server flex-shrink-0" />
             <span className="text-xs">{t('topology.legendRack')}</span>
           </div>
         </div>
@@ -59,7 +59,7 @@ export function TopologyLegend({ show }: TopologyLegendProps) {
             <div
               className="h-0 w-8 flex-shrink-0"
               style={{
-                borderTop: '2px dashed hsl(213, 94%, 68%)',
+                borderTop: '2px dashed #64748b',
               }}
             />
             <span className="text-xs">{t('topology.legendVlt')}</span>

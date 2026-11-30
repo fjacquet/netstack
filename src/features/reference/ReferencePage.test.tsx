@@ -25,6 +25,13 @@ describe('ReferencePage', () => {
     })
   })
 
+  it('wraps tables in a glass card', () => {
+    render(<ReferencePage mode="hpc" />)
+    const region = document.querySelector('[role="region"][tabindex="0"]')!
+    expect(region.className).toContain('backdrop-blur-md')
+    expect(region.className).toContain('bg-card/70')
+  })
+
   it('hides the inactive panel again when switching back', () => {
     render(<ReferencePage mode="hpc" />)
     const conn = screen.getByRole('heading', { level: 1, name: /Connectors, Optics and Cables/, hidden: true }).closest('[role="tabpanel"]')!

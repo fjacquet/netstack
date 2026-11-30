@@ -34,3 +34,6 @@ export async function captureTopologyPng(
     },
   })
 }
+
+/** PDF pages are white: capture on white regardless of the app theme. */
+export const TOPOLOGY_CAPTURE_BG = '#ffffff'

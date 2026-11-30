@@ -31,8 +31,8 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        background_color: '#ffffff',
-        theme_color: '#2563EB',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
         icons: [
           {
             src: 'android-chrome-192x192.png',

@@ -543,5 +543,26 @@
       "vlt": "Interconnexion de la paire de leafs, commutateurs adjacents.",
       "fcOptic": "Le Fibre Channel utilise {{variant}}, jusqu'à {{reach}} m."
     }
+  },
+  "kpi": {
+    "leafs": "Commutateurs leaf",
+    "spines": "Commutateurs spine",
+    "oob": "Commutateurs OOB",
+    "racks": "Racks",
+    "networkRacks": "Racks réseau",
+    "cables": "Câbles",
+    "ethCables": "Câbles Ethernet",
+    "switches": "Commutateurs",
+    "fcPorts": "Ports par fabric",
+    "optics": "Optiques",
+    "access": "Commutateurs d'accès",
+    "aggregation": "Commutateurs d'agrégation",
+    "core": "Commutateurs cœur",
+    "ethSwitches": "Commutateurs Ethernet",
+    "fcSwitches": "Commutateurs FC",
+    "leafSwitches": "Leaf à commander",
+    "upperSwitches": "Niveau supérieur à commander",
+    "nicOptics": "Optiques NIC à commander",
+    "links": "Liens à commander"
   }
 }

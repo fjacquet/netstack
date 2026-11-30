@@ -10,23 +10,17 @@ import {
 import '@xyflow/react/dist/base.css'
 import { useTheme } from '@/components/theme-provider'
 import { buildFCTopologyGraph } from './utils/buildFCTopologyGraph'
-import { captureTopologyPng } from '../utils/captureTopologyPng'
+import { captureTopologyPng, TOPOLOGY_CAPTURE_BG } from '../utils/captureTopologyPng'
 import type { FCSwitchNodeData } from '../types'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
 
-// Fabric color constants — single source of truth for both canvas and legend
+// Fabric node gradients
 const FABRIC_COLORS = {
   A: {
-    nodeBg: 'bg-[hsl(213_94%_92%)] dark:bg-[hsl(213_94%_20%)]',
-    edge: 'hsl(213, 94%, 55%)',
-    label: 'Fabric A',
-    labelClass: 'text-blue-600 dark:text-blue-400',
+    nodeBg: 'role-gradient-fc',
   },
   B: {
-    nodeBg: 'bg-[hsl(32_95%_92%)] dark:bg-[hsl(32_95%_28%)]',
-    edge: 'hsl(32, 95%, 55%)',
-    label: 'Fabric B',
-    labelClass: 'text-orange-500 dark:text-orange-400',
+    nodeBg: 'role-gradient-fcb',
   },
 } as const
 
@@ -36,14 +30,14 @@ function FCSwitchNode({ data }: { data: FCSwitchNodeData }) {
   const colors = FABRIC_COLORS[data.fabric]
   return (
     <div
-      className={`px-3 py-2 rounded border border-border text-xs font-mono min-w-[80px] ${colors.nodeBg}`}
+      className={`px-3 py-2 rounded border border-white/20 text-xs font-mono min-w-[80px] ${colors.nodeBg}`}
     >
       <div className="font-semibold">{data.model}</div>
-      <div className="text-muted-foreground">
+      <div className="text-white/80">
         {data.usedPorts}/{data.totalPorts}p
       </div>
       {data.islPorts > 0 && (
-        <div className="text-muted-foreground">{data.islPorts} ISL</div>
+        <div className="text-white/80">{data.islPorts} ISL</div>
       )}
     </div>
   )
@@ -107,8 +101,7 @@ export function FCTopologyCanvas({ fabric, bom }: FCTopologyCanvasProps) {
     if (captureTimeoutRef.current) clearTimeout(captureTimeoutRef.current)
     captureTimeoutRef.current = setTimeout(async () => {
       try {
-        const bgColor = resolvedTheme === 'dark' ? 'hsl(240 10% 3.9%)' : 'hsl(0 0% 100%)'
-        const png = await captureTopologyPng(rfInstance, bgColor)
+        const png = await captureTopologyPng(rfInstance, TOPOLOGY_CAPTURE_BG)
         lastCapturePngMap.set(fabric, png)
       } catch {
         // Capture fails when viewport not visible — not critical
@@ -148,6 +141,7 @@ export function FCTopologyCanvas({ fabric, bom }: FCTopologyCanvasProps) {
         edges={edges}
         nodeTypes={fcNodeTypes}
         colorMode={resolvedTheme}
+        style={{ background: 'transparent' }}
         fitView
         fitViewOptions={{ padding: 0.1 }}
         minZoom={0.2}

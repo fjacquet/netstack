@@ -3,6 +3,17 @@ import { render, screen } from '@testing-library/react'
 import { ReactFlowProvider } from '@xyflow/react'
 import '@/i18n'
 import { SwitchNode } from './SwitchNode'
+import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
+import { applyRailPreset } from '@/domain/catalog/hpc-rail-presets'
+import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
+import { buildHPCTopologyGraph } from '../hpc/buildHPCTopologyGraph'
+import type { SwitchNodeData } from '../types'
+
+const renderNode = (data: Partial<SwitchNodeData>) => {
+  const props = { data: { model: 'X', usedPorts: 1, totalPorts: 64, ...data } } as unknown as Parameters<typeof SwitchNode>[0]
+  render(<ReactFlowProvider><SwitchNode {...props} /></ReactFlowProvider>)
+  return screen.getByRole('button')
+}
 
 describe('SwitchNode', () => {
   it('appends the SU/rail label to the aria-label', () => {
@@ -11,5 +22,24 @@ describe('SwitchNode', () => {
     } as unknown as Parameters<typeof SwitchNode>[0]
     render(<ReactFlowProvider><SwitchNode {...props} /></ReactFlowProvider>)
     expect(screen.getByRole('button').getAttribute('aria-label')).toContain('SU 1 · R3')
+  })
+
+  it('colours leaf with the role gradient and keeps the saturation border', () => {
+    const leaf = renderNode({ role: 'leaf', usedPorts: 64 })
+    expect(leaf.className).toContain('role-gradient-leaf')
+    expect(leaf.className).toContain('border-')
+  })
+
+  it('colours spine with the spine gradient', () => {
+    expect(renderNode({ role: 'spine' }).className).toContain('role-gradient-spine')
+  })
+
+  it.each([
+    ['rail core', { ...DEFAULT_HPC_INPUT, targetNodes: 512, quoteNodes: 512, compute: applyRailPreset(DEFAULT_HPC_INPUT.compute, 'dgx-h100') }, 'core'],
+    ['Dragonfly spine', { ...DEFAULT_HPC_INPUT, targetNodes: 4096, quoteNodes: 4096, compute: { ...DEFAULT_HPC_INPUT.compute, dragonfly: {} } }, 'spine'],
+  ])('%s node renders the spine gradient', (_n, input, role) => {
+    const node = buildHPCTopologyGraph(calculateHPCBOM(input), 'compute').nodes.find((x) => (x.data as SwitchNodeData).role === role)
+    expect(node).toBeDefined()
+    expect(renderNode(node!.data as SwitchNodeData).className).toContain('role-gradient-spine')
   })
 })

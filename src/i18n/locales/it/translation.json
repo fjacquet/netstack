@@ -543,5 +543,26 @@
       "vlt": "Interconnessione della coppia di leaf, switch adiacenti.",
       "fcOptic": "Il Fibre Channel usa {{variant}}, fino a {{reach}} m."
     }
+  },
+  "kpi": {
+    "leafs": "Switch leaf",
+    "spines": "Switch spine",
+    "oob": "Switch OOB",
+    "racks": "Rack",
+    "networkRacks": "Rack di rete",
+    "cables": "Cavi",
+    "ethCables": "Cavi Ethernet",
+    "switches": "Switch",
+    "fcPorts": "Porte per fabric",
+    "optics": "Ottiche",
+    "access": "Switch di accesso",
+    "aggregation": "Switch di aggregazione",
+    "core": "Switch core",
+    "ethSwitches": "Switch Ethernet",
+    "fcSwitches": "Switch FC",
+    "leafSwitches": "Leaf da ordinare",
+    "upperSwitches": "Livello superiore da ordinare",
+    "nicOptics": "Ottiche NIC da ordinare",
+    "links": "Link da ordinare"
   }
 }

@@ -13,7 +13,7 @@ import { useShallow } from 'zustand/shallow'
 import { useResultStore } from '@/store/resultStore'
 import { useTheme } from '@/components/theme-provider'
 import { buildTopologyGraph } from './utils/buildTopologyGraph'
-import { captureTopologyPng } from './utils/captureTopologyPng'
+import { captureTopologyPng, TOPOLOGY_CAPTURE_BG } from './utils/captureTopologyPng'
 import { SwitchNode } from './nodes/SwitchNode'
 import { RackNode } from './nodes/RackNode'
 import type { SwitchNodeData, RackNodeData } from './types'
@@ -84,8 +84,7 @@ export function TopologyCanvas() {
     if (captureTimeoutRef.current) clearTimeout(captureTimeoutRef.current)
     captureTimeoutRef.current = setTimeout(async () => {
       try {
-        const bgColor = resolvedTheme === 'dark' ? 'hsl(240 10% 3.9%)' : 'hsl(0 0% 100%)'
-        const png = await captureTopologyPng(rfInstance, bgColor)
+        const png = await captureTopologyPng(rfInstance, TOPOLOGY_CAPTURE_BG)
         lastCapturePng = png
       } catch {
         // Capture fails when viewport not visible — not critical
@@ -144,6 +143,7 @@ export function TopologyCanvas() {
         edges={edges}
         nodeTypes={nodeTypes}
         colorMode={resolvedTheme}
+        style={{ background: 'transparent' }}
         onNodeClick={handleNodeClick}
         onPaneClick={() => setPopoverOpen(false)}
         fitView

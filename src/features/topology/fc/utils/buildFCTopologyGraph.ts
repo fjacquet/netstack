@@ -25,7 +25,7 @@ function buildFabricSubgraph(
 ): FCTopologySubgraph {
   const prefix = fabric === 'A' ? 'fc-a' : 'fc-b'
   const islEdgePrefix = fabric === 'A' ? 'isl-a' : 'isl-b'
-  const islColor = fabric === 'A' ? 'hsl(213, 94%, 55%)' : 'hsl(32, 95%, 55%)'
+  const islColor = '#64748b'
 
   // Per-switch port usage — host + storage combined, distributed across switches
   const usedPortsPerSwitch = switchCount > 0

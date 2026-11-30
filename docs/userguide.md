@@ -580,6 +580,10 @@ NetStack calculates FC BOMs for the following Brocade / Broadcom Fibre Channel s
 
 **Generation filtering:** Use the Preferred Generation selector to restrict the switch model list to Gen 7 (64G) or Gen 8 (128G) models only.
 
+## Appearance
+
+The interface uses the "style C" look: translucent glass cards over a soft gradient background, a violet accent, and a light or dark theme (follows the system preference, switchable in the header). Equipment roles share one colour legend across the topology, rack elevation and BOM: leaf (violet), spine (blue), OOB (green), FC (amber, fabric B in rose), server and cable (slate), power. The PDF export keeps its layout; the topology image is always rendered on a white background, whatever the theme.
+
 ## Troubleshooting
 
 ### Ethernet Issues
