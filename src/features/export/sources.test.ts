@@ -128,3 +128,11 @@ describe('Sources page is the last page of every document', () => {
     await lastPageIsSources(HPCNetStackDocument({ bom: calculateHPCBOM(DEFAULT_HPC_INPUT) }))
   })
 })
+
+describe('source row invariants', () => {
+  it('FC optics: exactly one catalog optic per speed (the FC optic row is matched by switch speed)', async () => {
+    const { FC_OPTICS_CATALOG } = await import('@/domain/catalog/brocade')
+    const speeds = Object.values(FC_OPTICS_CATALOG).map((o) => o.speedGbps)
+    expect(new Set(speeds).size).toBe(speeds.length)
+  })
+})

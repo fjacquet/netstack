@@ -37,7 +37,8 @@ function dell(model: EthModel, role: string, count: number): SourceRow[] {
 }
 
 function cableRow(type: keyof typeof CABLE_CATALOG): SourceRow {
-  return row(`${type} (generic)`, '—', 'Cable', CABLE_CATALOG[type])
+  const label = type === 'fiber' ? 'Fiber' : type
+  return row(`${label} (generic)`, '—', 'Cable', CABLE_CATALOG[type])
 }
 
 function borderRows(model: EthModel | 'none', count: number): SourceRow[] {
@@ -110,5 +111,6 @@ export function hpcSourceRows(bom: HPCBOM): SourceRow[] {
       return [row(f.nicModel, HPC_VENDORS[n.vendor], 'NIC', n)]
     }),
   )
-  return [...switches, ...nics, ...(bom.frontendBom ? ethernetSwitchRows(bom.frontendBom) : [])]
+  // A Dell model used both in a fabric and in the frontend gets one row with both roles
+  return mergeRoles([...switches, ...nics, ...(bom.frontendBom ? ethernetSwitchRows(bom.frontendBom) : [])])
 }

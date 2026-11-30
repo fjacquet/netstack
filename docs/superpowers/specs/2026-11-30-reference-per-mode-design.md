@@ -123,7 +123,7 @@ The values come from the new documents. The schemas are updated where these type
 7. **Generic cables** (`CABLE_CATALOG`: DAC, AOC, fiber) are listed in the appendix as "DAC (generic)" and so on:
    - the vendor is "—";
    - the source is the governing standard (IEEE 802.3 clause) or a Dell cable spec;
-   - an official standard counts as ✅.
+   - an official standard counts as ✅ only when the clause text itself was read. As built (2026-11-30), research read only the IEEE objectives and landing pages and a Dell shop page, so DAC, AOC and fiber ship ⚠️ (`verified: false`).
    - FC optics are vendor parts (Brocade SFP and QSFP) and use their datasheet.
 8. **The Ethernet document covers all 9 `SWITCH_CATALOG` models,** 3-tier ones included. The appendix takes switch models and cable types from each BOM's existing rows: the Ethernet, 3-tier and FC BOMs already carry the model ids and cable types. Converged lists the Ethernet rows, then the FC rows, with no shared rows.
 9. **The Reference page gets the mode as a prop** from `AppContent`, where the mode lives in `useState`. The selected tab resets to the first document when the mode changes.
