@@ -548,8 +548,9 @@
     "leafs": "Leaf-Switches",
     "spines": "Spine-Switches",
     "oob": "OOB-Switches",
+    "racks": "Racks",
+    "networkRacks": "Netzwerk-Racks",
     "cables": "Kabel",
-    "power": "Max. Leistung",
     "switches": "Switches",
     "fcPorts": "Ports pro Fabric",
     "optics": "Optiken",
@@ -560,7 +561,7 @@
     "fcSwitches": "FC-Switches",
     "leafSwitches": "Leaf zu bestellen",
     "upperSwitches": "Obere Ebene zu bestellen",
-    "nicOptics": "NIC-Transceiver",
+    "nicOptics": "NIC-Optiken zu bestellen",
     "links": "Fabric-Links"
   }
 }

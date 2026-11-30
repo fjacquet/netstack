@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { cva } from 'class-variance-authority'
-import { BarChart3, AlertCircle, AlertTriangle, Network, Server, Cable, Zap, Layers } from 'lucide-react'
+import { BarChart3, AlertCircle, AlertTriangle, Network, Server, Cable, Layers, Boxes } from 'lucide-react'
 import { useResultStore } from '@/store/resultStore'
 import { useInputStore } from '@/store/inputStore'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
@@ -21,8 +21,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { ConstraintViolation, NetworkBOM } from '@/domain/schemas/bom'
 import type { ThreeTierBOM, ThreeTierConstraintViolation } from '@/domain/schemas/three-tier-bom'
 import { AdvisoryAlert } from './AdvisoryAlert'
-import { KpiRow, KpiTile, RoleDot, formatKw } from '@/components/ui/kpi-tile'
-import { closTotals, threeTierTotals } from './kpiTotals'
+import { KpiRow, KpiTile, RoleDot } from '@/components/ui/kpi-tile'
+import { closCables, threeTierCables } from './kpiTotals'
 
 // -- Oversubscription badge variants --
 
@@ -238,7 +238,7 @@ function OversubBadge({ label, ratio, severityFn }: { label: string; ratio: numb
 
 function ThreeTierBOMContent({ bom, violations, existingCoreDeployed }: { bom: ThreeTierBOM; violations: ThreeTierConstraintViolation[]; existingCoreDeployed: boolean }) {
   const { t } = useTranslation()
-  const totals = threeTierTotals(bom)
+  const cables = threeTierCables(bom)
 
   return (
     <Card>
@@ -248,11 +248,11 @@ function ThreeTierBOMContent({ bom, violations, existingCoreDeployed }: { bom: T
       <CardContent>
         <div className="space-y-6">
           <KpiRow>
-            <KpiTile role="leaf" icon={Network} value={bom.accessSwitches} label={t('kpi.access')} />
-            <KpiTile role="spine" icon={Layers} value={bom.aggregationSwitches} label={t('kpi.aggregation')} />
-            <KpiTile role="spine" icon={Layers} value={bom.coreSwitches} label={t('kpi.core')} />
-            <KpiTile role="cable" icon={Cable} value={totals.cables} label={t('kpi.cables')} />
-            <KpiTile role="power" icon={Zap} value={formatKw(totals.powerW)} label={t('kpi.power')} />
+            <KpiTile tone="leaf" icon={Network} value={bom.accessSwitches} label={t('kpi.access')} />
+            <KpiTile tone="spine" icon={Layers} value={bom.aggregationSwitches} label={t('kpi.aggregation')} />
+            <KpiTile tone="spine" icon={Layers} value={bom.coreSwitches} label={t('kpi.core')} />
+            <KpiTile tone="cable" icon={Cable} value={cables} label={t('kpi.cables')} />
+            <KpiTile tone="server" icon={Boxes} value={bom.racks} label={t('kpi.racks')} />
           </KpiRow>
 
           {/* -- Section A: Oversubscription Ratios -- */}
@@ -290,17 +290,17 @@ function ThreeTierBOMContent({ bom, violations, existingCoreDeployed }: { bom: T
               </TableHeader>
               <TableBody>
                 <TableRow>
-                  <TableCell><RoleDot role="leaf" />{t('threeTier.accessSwitches')}</TableCell>
+                  <TableCell><RoleDot tone="leaf" />{t('threeTier.accessSwitches')}</TableCell>
                   <TableCell className="font-mono">{bom.input.accessModel}</TableCell>
                   <TableCell>{bom.accessSwitches}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell><RoleDot role="spine" />{t('threeTier.aggregationSwitches')}</TableCell>
+                  <TableCell><RoleDot tone="spine" />{t('threeTier.aggregationSwitches')}</TableCell>
                   <TableCell className="font-mono">{bom.input.aggregationModel}</TableCell>
                   <TableCell>{bom.aggregationSwitches}</TableCell>
                 </TableRow>
                 <TableRow className={existingCoreDeployed ? 'opacity-60' : ''}>
-                  <TableCell><RoleDot role="spine" />{t('threeTier.coreSwitches')}</TableCell>
+                  <TableCell><RoleDot tone="spine" />{t('threeTier.coreSwitches')}</TableCell>
                   <TableCell className="font-mono">{bom.input.coreModel}</TableCell>
                   <TableCell>
                     {bom.coreSwitches}
@@ -310,13 +310,13 @@ function ThreeTierBOMContent({ bom, violations, existingCoreDeployed }: { bom: T
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell><RoleDot role="oob" />{t('threeTier.oobSwitches')}</TableCell>
+                  <TableCell><RoleDot tone="oob" />{t('threeTier.oobSwitches')}</TableCell>
                   <TableCell className="font-mono">S3248T-ON</TableCell>
                   <TableCell>{bom.oobSwitches}</TableCell>
                 </TableRow>
                 {bom.borderLeafSwitches > 0 && (
                   <TableRow>
-                    <TableCell><RoleDot role="leaf" />{t('threeTier.borderLeafSwitches')}</TableCell>
+                    <TableCell><RoleDot tone="leaf" />{t('threeTier.borderLeafSwitches')}</TableCell>
                     <TableCell className="font-mono">{bom.input.borderLeafModel}</TableCell>
                     <TableCell>{bom.borderLeafSwitches}</TableCell>
                   </TableRow>
@@ -469,7 +469,7 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
   const ratio = bom.oversubscriptionRatio
   const ratioFormatted = `${ratio.toFixed(1)}:1`
   const severity = getSeverity(ratio)
-  const totals = closTotals(bom)
+  const cables = closCables(bom)
 
   // -- Port utilization data --
   // RACK-03: Use worst-case rack (max serverCount) for port utilization display
@@ -511,11 +511,11 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
       <CardContent>
         <div className="space-y-6">
           <KpiRow>
-            <KpiTile role="leaf" icon={Network} value={bom.leafSwitches} label={t('kpi.leafs')} />
-            <KpiTile role="spine" icon={Layers} value={bom.spineSwitches} label={t('kpi.spines')} />
-            <KpiTile role="oob" icon={Server} value={bom.oobSwitches} label={t('kpi.oob')} />
-            <KpiTile role="cable" icon={Cable} value={totals.cables} label={t('kpi.cables')} />
-            <KpiTile role="power" icon={Zap} value={formatKw(totals.powerW)} label={t('kpi.power')} />
+            <KpiTile tone="leaf" icon={Network} value={bom.leafSwitches} label={t('kpi.leafs')} />
+            <KpiTile tone="spine" icon={Layers} value={bom.spineSwitches} label={t('kpi.spines')} />
+            <KpiTile tone="oob" icon={Server} value={bom.oobSwitches} label={t('kpi.oob')} />
+            <KpiTile tone="cable" icon={Cable} value={cables} label={t('kpi.cables')} />
+            <KpiTile tone="server" icon={Boxes} value={bom.racks} label={t('kpi.racks')} />
           </KpiRow>
 
           {/* -- Section A: Oversubscription Metric -- */}
@@ -588,7 +588,7 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
               <TableBody>
                 {/* Leaf row */}
                 <TableRow>
-                  <TableCell className="font-mono"><RoleDot role="leaf" />{bom.input.leafModel}</TableCell>
+                  <TableCell className="font-mono"><RoleDot tone="leaf" />{bom.input.leafModel}</TableCell>
                   <TableCell>{t('bom.roleLeaf')}</TableCell>
                   <TableCell>{bom.leafSwitches}</TableCell>
                   <TableCell>
@@ -619,7 +619,7 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
                 </TableRow>
                 {/* Spine row */}
                 <TableRow className={existingSpinesDeployed ? 'opacity-60' : ''}>
-                  <TableCell className="font-mono"><RoleDot role="spine" />S5232F-ON</TableCell>
+                  <TableCell className="font-mono"><RoleDot tone="spine" />S5232F-ON</TableCell>
                   <TableCell>{t('bom.roleSpine')}</TableCell>
                   <TableCell>
                     {bom.spineSwitches}
@@ -655,7 +655,7 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
                 </TableRow>
                 {/* OOB row */}
                 <TableRow>
-                  <TableCell className="font-mono"><RoleDot role="oob" />S3248T-ON</TableCell>
+                  <TableCell className="font-mono"><RoleDot tone="oob" />S3248T-ON</TableCell>
                   <TableCell>{t('bom.roleOob')}</TableCell>
                   <TableCell>{bom.oobSwitches}</TableCell>
                   <TableCell>

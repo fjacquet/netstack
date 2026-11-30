@@ -22,10 +22,10 @@ const DOT: Record<Role, string> = {
   power: 'bg-role-power',
 }
 
-export function KpiTile({ role, icon: Icon, value, label }: { role: Role; icon: LucideIcon; value: string | number; label: string }) {
+export function KpiTile({ tone, icon: Icon, value, label }: { tone: Role; icon: LucideIcon; value: string | number; label: string }) {
   return (
     <div className="flex items-center gap-3 rounded-[var(--radius)] border bg-card/70 p-3 dark:bg-card/5" data-testid="kpi-tile">
-      <span data-testid="kpi-icon" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${GRADIENT[role]}`}>
+      <span data-testid="kpi-icon" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${GRADIENT[tone]}`}>
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
@@ -40,9 +40,6 @@ export function KpiRow({ children }: { children: React.ReactNode }) {
   return <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{children}</div>
 }
 
-export function RoleDot({ role }: { role: Role }) {
-  return <span data-testid={`role-dot-${role}`} aria-hidden="true" className={`mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle ${DOT[role]}`} />
+export function RoleDot({ tone }: { tone: Role }) {
+  return <span data-testid={`role-dot-${tone}`} aria-hidden="true" className={`mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle ${DOT[tone]}`} />
 }
-
-/** Display-only: watts to a compact kW string. */
-export const formatKw = (watts: number) => `${(watts / 1000).toFixed(1)} kW`

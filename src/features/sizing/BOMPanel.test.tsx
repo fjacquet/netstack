@@ -367,7 +367,7 @@ describe('BOMPanel', () => {
     const tileValue = (label: string) =>
       (screen.getByText(label).closest('[data-testid="kpi-tile"]') as HTMLElement).querySelector('.text-xl')?.textContent
 
-    it('renders leafs, spines, oob, cables and power tiles from the BOM', () => {
+    it('renders leafs, spines, oob, cables and racks tiles from the BOM', () => {
       const bom = makeBom({ leafSwitches: 6, spineSwitches: 4, oobSwitches: 3 })
       mockStore({ bom, threeTierBom: null, violations: [] })
       render(<BOMPanel />, { wrapper: Wrapper })
@@ -376,7 +376,7 @@ describe('BOMPanel', () => {
       expect(tileValue('kpi.spines')).toBe(String(bom.spineSwitches))
       expect(tileValue('kpi.oob')).toBe(String(bom.oobSwitches))
       expect(tileValue('kpi.cables')).toBe(String(bom.leafSpineCables + bom.serverLeafCables + bom.serverOobCables + bom.vltCables))
-      expect(tileValue('kpi.power')).toMatch(/^\d+\.\d kW$/)
+      expect(tileValue('kpi.racks')).toBe(String(bom.racks))
     })
 
     it('puts a role dot before each switch row', () => {

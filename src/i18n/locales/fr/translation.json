@@ -548,8 +548,9 @@
     "leafs": "Commutateurs leaf",
     "spines": "Commutateurs spine",
     "oob": "Commutateurs OOB",
+    "racks": "Racks",
+    "networkRacks": "Racks réseau",
     "cables": "Câbles",
-    "power": "Puissance max",
     "switches": "Commutateurs",
     "fcPorts": "Ports par fabric",
     "optics": "Optiques",
@@ -560,7 +561,7 @@
     "fcSwitches": "Commutateurs FC",
     "leafSwitches": "Leaf à commander",
     "upperSwitches": "Niveau supérieur à commander",
-    "nicOptics": "Transceivers NIC",
+    "nicOptics": "Optiques NIC à commander",
     "links": "Liens du fabric"
   }
 }

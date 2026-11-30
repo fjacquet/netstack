@@ -201,7 +201,7 @@ describe('FCBOMPanel', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('renders switches, ports, optics and power tiles', () => {
+  it('renders switches, ports and optics tiles', () => {
     const bom = makeBom({ fabricASwitches: 3, fabricBSwitches: 3, fcOpticsCount: 96 })
     mockStore(bom)
     render(<FCBOMPanel />, { wrapper: Wrapper })
@@ -210,6 +210,5 @@ describe('FCBOMPanel', () => {
     expect(tile('kpi.switches')).toBe('6')
     expect(tile('kpi.fcPorts')).toBe(String(48 + 2 + 4))
     expect(tile('kpi.optics')).toBe('96')
-    expect(tile('kpi.power')).toMatch(/^\d+\.\d kW$/)
   })
 })

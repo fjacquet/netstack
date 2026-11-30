@@ -118,7 +118,7 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
               {rows.filter((r) => r.show).map(({ key }) => (
                 <TableRow key={key}>
                   <TableCell>
-                    <RoleDot role={key === 'leafs' ? 'leaf' : key === 'ufmAppliances' ? 'oob' : 'spine'} />
+                    <RoleDot tone={key === 'leafs' ? 'leaf' : key === 'ufmAppliances' ? 'oob' : 'spine'} />
                     {roleLabel(key)}
                     {key !== 'ufmAppliances' && (
                       <span className="ml-2 font-mono text-xs text-muted-foreground">{key === 'leafs' ? fabric.leafModel : fabric.spineModel}</span>
@@ -195,10 +195,10 @@ export function HPCBOMPanel() {
   return (
     <div className="space-y-6">
       <KpiRow>
-        <KpiTile role="leaf" icon={Network} value={sum((x) => x.toOrder.leafs)} label={t('kpi.leafSwitches')} />
-        <KpiTile role="spine" icon={Layers} value={sum((x) => x.toOrder.aggregations + x.toOrder.spines)} label={t('kpi.upperSwitches')} />
-        <KpiTile role="server" icon={Share2} value={cabling('nicTransceivers')} label={t('kpi.nicOptics')} />
-        <KpiTile role="cable" icon={Cable} value={cabling('links')} label={t('kpi.links')} />
+        <KpiTile tone="leaf" icon={Network} value={sum((x) => x.toOrder.leafs)} label={t('kpi.leafSwitches')} />
+        <KpiTile tone="spine" icon={Layers} value={sum((x) => x.toOrder.aggregations + x.toOrder.spines)} label={t('kpi.upperSwitches')} />
+        <KpiTile tone="server" icon={Share2} value={cabling('nicTransceivers')} label={t('kpi.nicOptics')} />
+        <KpiTile tone="cable" icon={Cable} value={cabling('links')} label={t('kpi.links')} />
       </KpiRow>
       {bom.compute && <FabricSection fabric={bom.compute} />}
       {bom.storage && <FabricSection fabric={bom.storage} />}
