@@ -9,8 +9,7 @@ Every link in an HPC fabric is a cable or a pair of optics. There are four media
 | Term | Meaning |
 |---|---|
 | DAC | Passive direct attach copper. Cheapest and lowest power. Shortest reach. |
-| ACC | Active copper cable. Copper with a signal booster in each end. Reaches a little further than DAC, at a power cost. |
-| AEC | Active electrical cable. Copper with a retimer. Used at the highest speeds. |
+| ACC | Active copper cable. Copper with a signal booster in each end. It draws more power than DAC. The reach table shows how far it goes on each lane speed. |
 | AOC | Active optical cable. Fibre with the optics built in. Light, one fixed length. |
 | SR | Short reach, multimode fibre. Inside a room. |
 | DR | Parallel single-mode fibre, one fibre per lane. Across a hall. |

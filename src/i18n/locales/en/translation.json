@@ -525,7 +525,11 @@
       "formFactor": "Form factor",
       "wavelength": "Wavelength",
       "reach": "Max reach",
-      "when": "When to choose it"
+      "when": "When to choose it",
+      "planes": "Planes",
+      "switchModels": "Switches",
+      "nicsPerNode": "Adapters per node",
+      "nodeLeafMedium": "Node-to-leaf medium"
     }
   },
   "sources": {

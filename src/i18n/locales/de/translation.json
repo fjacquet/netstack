@@ -525,7 +525,11 @@
       "formFactor": "Bauform",
       "wavelength": "Wellenlänge",
       "reach": "Max. Reichweite",
-      "when": "Wann wählen"
+      "when": "Wann wählen",
+      "planes": "Ebenen",
+      "switchModels": "Switches",
+      "nicsPerNode": "Adapter pro Knoten",
+      "nodeLeafMedium": "Medium Knoten-Leaf"
     }
   },
   "sources": {

@@ -46,21 +46,25 @@ In a rail-optimized design, each adapter of a node is a rail. All the nodes of a
 - **Leaf sets:** each rail has its own leafs. If an SU fits within the down ports of a leaf, several SUs can share one leaf, up to the limit you set. Otherwise one SU spreads over several leafs per rail.
 - **Count of leafs:** per plane, the rails times the leafs per rail for each group of SUs, for every group that has been started. A partly filled SU still needs its full set of leafs, and the result tells you how many node slots are free.
 - **Rails per plane:** the links per node divided by the planes.
-- **Two levels:** used when the leafs of one plane do not exceed the spine radix. The spines follow the same rules as the fat-tree.
+- **Two levels:** used when the leafs of one plane do not exceed the spine radix. The spines follow the same rules as the fat-tree. Setting a pod size forces three levels, see the core tier below.
 - **Not combined with Dragonfly+:** if both are set, rail is used.
 
 **When to use it:** for GPU nodes with several adapters, when the application is built for rails, as the NVIDIA SuperPOD designs are. For general servers with one adapter, use a plain fat-tree.
 
 ### SuperPOD presets
 
-Presets fill the fabric fields of the input form with the layout of an NVIDIA reference design. They set the technology, adapter, number of adapters per node, link speed, switch models, number of planes, blocking ratio, cable medium and the rail settings. They never change the number of nodes, the phases or the racks.
+Presets fill the fabric fields of the input form with the layout of an NVIDIA reference design: technology, adapter, adapters per node, link speed, switch models, planes, blocking ratio, the node-to-leaf cable medium and the rail settings. They never change the number of nodes, the phases or the racks.
 
-- **DGX H100 and B200 SuperPOD:** InfiniBand at 400 Gbit/s, eight rails, one plane, optics to the servers.
-- **DGX GB200 SuperPOD:** InfiniBand at 400 Gbit/s, with the core tier described below.
-- **DGX GB300 SuperPOD:** InfiniBand at 800 Gbit/s on the XDR generation switch that the reference design names.
-- **NVL72 GB300 Spectrum-X:** Ethernet at 400 Gbit/s, two planes, SN5600 switches.
+- **DGX H100 and B200 SuperPOD:** the classic InfiniBand SuperPOD with one rail per adapter.
+- **DGX GB200 SuperPOD:** a SuperPOD that uses the core tier described below.
+- **DGX GB300 SuperPOD:** the XDR generation SuperPOD, on the switch that the reference design names.
+- **NVL72 GB300 Spectrum-X:** an Ethernet design with two planes.
 
 **When to use them:** as a starting point for a quote that follows an NVIDIA design. Check every field afterwards: the models and the distances are yours to confirm.
+
+```netstack
+specs hpc-rail-presets
+```
 
 ## Rail-optimized with a core tier
 

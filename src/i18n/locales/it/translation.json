@@ -525,7 +525,11 @@
       "formFactor": "Formato",
       "wavelength": "Lunghezza d’onda",
       "reach": "Portata max",
-      "when": "Quando sceglierlo"
+      "when": "Quando sceglierlo",
+      "planes": "Piani",
+      "switchModels": "Switch",
+      "nicsPerNode": "Schede per nodo",
+      "nodeLeafMedium": "Mezzo nodo-leaf"
     }
   },
   "sources": {

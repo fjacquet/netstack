@@ -7,6 +7,7 @@ import { FC_FAN_IN_MAX } from '@/domain/engine/fc-sizing'
 import { DEFAULT_ETH_INPUT } from '@/domain/schemas/defaults'
 import { parseDirective, resolveToken, substituteTokens, whenLines } from './directives'
 import { FAMILIES } from './families'
+import { RAIL_PRESETS } from '@/domain/catalog/hpc-rail-presets'
 
 describe('parseDirective', () => {
   it('parses a valid directive', () => {
@@ -66,6 +67,16 @@ describe('families', () => {
     const ids = new Set(Object.values(FAMILIES).filter((f) => f.kind !== 'reach').flatMap((f) => f.entries().map((x) => x.id)))
     for (const id of [...Object.keys(SWITCH_CATALOG), ...Object.keys(FC_SWITCH_CATALOG), ...Object.keys(HPC_SWITCH_CATALOG), ...Object.keys(HPC_NIC_CATALOG)]) {
       expect(ids.has(id), id).toBe(true)
+    }
+  })
+  it('hpc-rail-presets rows equal the presets source', () => {
+    const rows = FAMILIES['hpc-rail-presets'].entries()
+    expect(rows.map((r) => r.id)).toEqual(Object.values(RAIL_PRESETS).map((p) => p.label))
+    for (const [r, p] of rows.map((r, i) => [r, Object.values(RAIL_PRESETS)[i]] as const)) {
+      expect(r.figures[0].value).toBe(`${p.fields.linkSpeedGbps}G`)
+      expect(r.figures[1].value).toBe(String(p.fields.planes))
+      expect(r.figures[2].value).toContain(p.fields.leafModel)
+      expect(r.more?.map((m) => m.value)).toEqual([String(p.fields.nicsPerNode), p.fields.nodeLeafMedium])
     }
   })
   it('keeps 2-4 key figures per model entry', () => {

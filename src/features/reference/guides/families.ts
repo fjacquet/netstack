@@ -6,6 +6,7 @@ import { FC_OPTICS_CATALOG, FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import { HPC_NIC_CATALOG, HPC_REACH_M, HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
 import type { FCOpticsSpec, FCSwitchSpec } from '@/domain/catalog/fc-types'
 import type { SwitchSpec } from '@/domain/catalog/types'
+import { RAIL_PRESETS } from '@/domain/catalog/hpc-rail-presets'
 
 export type Figure = { labelKey: string; value: string }
 /** `figures` are the 2-4 key figures shown on a card; `more` completes the spec-table row. */
@@ -74,6 +75,18 @@ const nics = (): FamilyEntry[] =>
     ],
   }))
 
+const railPresets = (): FamilyEntry[] =>
+  Object.values(RAIL_PRESETS).map(({ label, fields: f }) => ({
+    id: label,
+    tone: 'spine',
+    figures: [
+      fig('speed', `${f.linkSpeedGbps}G`),
+      fig('planes', f.planes ?? 1),
+      fig('switchModels', f.leafModel === f.spineModel ? f.leafModel : `${f.leafModel} / ${f.spineModel}`),
+    ],
+    more: [fig('nicsPerNode', f.nicsPerNode), fig('nodeLeafMedium', f.nodeLeafMedium)],
+  }))
+
 const reachEthernet = (): FamilyEntry[] =>
   Object.entries(CABLE_CATALOG).map(([id, c]) => ({
     id,
@@ -113,6 +126,7 @@ export const FAMILIES: Record<string, Family> = {
   'hpc-ib-switches': { kind: 'models', entries: () => hpcSwitches('infiniband') },
   'hpc-eth-switches': { kind: 'models', entries: () => hpcSwitches('ethernet') },
   'hpc-nics': { kind: 'models', entries: nics },
+  'hpc-rail-presets': { kind: 'specs', entries: railPresets },
   ethernet: { kind: 'reach', entries: reachEthernet },
   fc: { kind: 'reach', entries: reachFc },
   hpc: { kind: 'reach', entries: reachHpc },

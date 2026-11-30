@@ -525,7 +525,11 @@
       "formFactor": "Format",
       "wavelength": "Longueur d’onde",
       "reach": "Portée max",
-      "when": "Quand le choisir"
+      "when": "Quand le choisir",
+      "planes": "Plans",
+      "switchModels": "Commutateurs",
+      "nicsPerNode": "Cartes par nœud",
+      "nodeLeafMedium": "Média nœud-leaf"
     }
   },
   "sources": {
