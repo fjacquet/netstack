@@ -55,3 +55,39 @@ Sources:
 | FC-128G-SW-SFP+ | 128G | SFP+ ✅ (listed as "128G FC SFP+ SWL", https://docs.broadcom.com/doc/GA-MX-460; G820 brief lists 128G SWL, LWL, ELWL) | 850 nm ❌ | 100 m ❌ (no Broadcom reach figure found; FC-PI-8 text not read) | https://docs.broadcom.com/doc/G820-Switch-PB | ❌ |
 
 The 32G and 64G briefs state reach as 0.5 m to 100 m on OM4, OM4+ and OM5 at that speed, and 0.5 m to 70 m on OM3.
+
+## 4. Choosing the transceiver per link
+
+Marks as above (✅ Broadcom document, ⚠️ secondary, ❌ not found). The PDF shows no marks.
+
+### 4.1 Reading the name (glossary)
+
+| Piece | Meaning |
+|---|---|
+| SW / SWL / SN | Short wave: 850 nm laser on multimode fiber, duplex LC |
+| LW / LWL | Long wave: 1310 nm laser on single-mode fiber, 10 km, duplex LC |
+| ELWL | Extended long wave: 1310 nm, single-mode, 25 km |
+| SFP+ / SFP28 | Pluggable cage; Brocade 32G and 64G modules are SFP+ size (Broadcom names the 32G module SFP+, discrepancy list) |
+| SFP-DD / QSFP | Higher-density cages for 128G (4 lanes in the SW4 variant) |
+| OM3 / OM4 / OM5 / OS2 | Fiber grades: see the Ethernet catalog section 4.2. FC uses the same fibers; OS2 is the single-mode grade for LWL and ELWL |
+| FC-PI-n | The Fibre Channel physical interface standard (FC-PI-6 32G, FC-PI-7 64G, FC-PI-8 128G) that defines reach |
+
+FC is always serial LC duplex: no MPO and no breakout on the SAN side of NetStack.
+
+### 4.2 Reach per speed and fiber
+
+| Speed | SWL, OM3 | SWL, OM4 / OM5 | LWL, OS2 | ELWL, OS2 | Mark | Source |
+|---|---|---|---|---|---|---|
+| 16G | 100 m | 125 m | 10 km | 25 km | ⚠️ (reach), ✅ ELWL exists (BC-16-ELWL-SFP-PB) | https://en.wikipedia.org/wiki/Fibre_Channel ; https://docs.broadcom.com/doc/BC-16-ELWL-SFP-PB |
+| 32G | 70 m | 100 m | 10 km | 25 km | ✅ SWL (GA-DS-2048); ✅ ELWL exists | https://docs.broadcom.com/doc/GA-DS-2048 ; https://docs.broadcom.com/doc/32G-SFP-ELWL-25k-PB |
+| 64G | 70 m | 100 m | 10 km | 25 km | ✅ SWL, ELWL (briefs); LWL 10 km ✅ (AFCT-57H5MZ data sheet title) | https://docs.broadcom.com/doc/Brocade-64G-SWL-SFP+-Transceiver-Product-Brief ; https://docs.broadcom.com/doc/64G-SFP-ELWL-25km-PB ; https://docs.broadcom.com/doc/AFCT-57H5MZ-DS |
+| 128G | ❌ not found | 100 m ⚠️ (Wikipedia "0-100 m"; no Broadcom figure) | ❌ SWL/LWL/ELWL listed in the G820 brief, reach not read | ❌ | ❌ | https://docs.broadcom.com/doc/G820-Switch-PB ; https://en.wikipedia.org/wiki/Fibre_Channel |
+
+The Broadcom 32G and 64G briefs read in this guide were only partly machine-readable; the OM3 70 m / OM4 100 m figures are those already recorded in section 3.
+
+### 4.3 The rule NetStack applies
+
+- SWL on OM4 when the distance is at most the `FC_OPTICS_CATALOG` reach at that speed (100 m at 32G, 64G and 128G): for example "64G SWL, OM4, LC duplex".
+- Otherwise "64G LWL, OS2, LC duplex", 10 km. ELWL (25 km) is not selected automatically: it is a quotation option for inter-site ISLs beyond 10 km.
+- If the input has no distance, the row shows the reach only.
+- The 128G reach of 100 m is unverified (discrepancy #23).

@@ -59,3 +59,74 @@ Z-series ports are symmetric: the uplink/downlink split is logical (the engine c
 | Fiber | 10,000 m | IEEE 802.3cc 25GBASE-LR and 802.3ba/bj 100GBASE-LR4, 10 km on single-mode, taken from secondary tables (https://standards.ieee.org/ieee/802.3by/6024/ covers 802.3by only; clause text not read) | ⚠️ | ⚠️ |
 
 The 25G DAC value of 3 m is the shorter of the two IEEE objectives, so the catalog is conservative, not wrong. The 5 m figure applies to 100G only.
+
+## 4. Choosing the transceiver per link
+
+Marks as above: ✅ official vendor or IEEE document, ⚠️ secondary source (Wikipedia tables of the IEEE clauses, reseller), ❌ not found. The PDF shows no marks.
+
+### 4.1 Reading the name (glossary)
+
+| Piece | Meaning | Example |
+|---|---|---|
+| Speed number | Line rate of the link | 25G, 100G |
+| S / SR | Short reach: 850 nm laser on multimode fiber (MMF) | 25GBASE-SR |
+| L / LR | Long reach: 1310 nm laser on single-mode fiber (SMF), 10 km | 25GBASE-LR |
+| D | 500 m on SMF, one lane per direction (parallel) | 100GBASE-DR |
+| F | 2 km on SMF | 100GBASE-FR1 |
+| E | Extended: 40 km | ER |
+| R | Reach is coded with a scrambled serial (64B/66B) line code | the R in SR, LR |
+| 4 (SR4, LR4) | Four lanes: four fibers per direction (SR4) or four wavelengths on one fiber pair (LR4) | 100GBASE-SR4 |
+| Serial vs parallel | Serial: one lane, 2 fibers, LC duplex. Parallel: several lanes, one fiber each, MPO | 25G SR serial; 100G SR4 parallel |
+| Breakout | One high-speed port split into several slower ones, with a fan-out cable | 100G QSFP28 to 4×25G SFP28 |
+
+### 4.2 Fiber grades
+
+| Grade | Core | Bandwidth at 850 nm | Typical jacket | Use |
+|---|---|---|---|---|
+| OM3 | 50 µm MMF | 2000 MHz·km | aqua | 25G SR 70 m; 100G SR4 70 m |
+| OM4 | 50 µm MMF | 4700 MHz·km | aqua (or violet) | 25G SR 100 m; 100G SR4 100 m: the NetStack default |
+| OM5 | 50 µm MMF | 4700 MHz·km at 850 nm, plus 953 nm | lime | Same reach as OM4 for SR optics; helps only wavelength-multiplexed (SWDM) optics |
+| OS2 | 9 µm SMF | not applicable (attenuation 0.4 dB/km, 1310 nm) | yellow | LR, LR4, DR, FR: 500 m to 10 km |
+
+Sources: bandwidth values ✅/⚠️ CommScope fact file https://commscope.com/insights/the-enterprise-source/multimode-fiber-the-fact-file and Cisco OM4/OM5 note https://cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/diff-om4-om5-multimode-fiber-wp.html (⚠️ secondary to TIA-568 and IEC 60793). Jacket colours are convention, not mandatory (⚠️; the OM4 violet and OM5 lime split is the common one).
+
+### 4.3 Reach per speed and medium
+
+| Speed | Medium | Fiber | Connector | Reach | Mark | Source |
+|---|---|---|---|---|---|---|
+| 25G | Passive DAC (25GBASE-CR-S / CR) | copper twinax | SFP28 | 3 m (CR-S) / 5 m (CR) | ✅ / ⚠️ | https://www.ieee802.org/3/by/P802_3by_Objectives.pdf ; https://en.wikipedia.org/wiki/25_Gigabit_Ethernet |
+| 25G | AOC | MMF built in | SFP28 | 10 m (Dell lists 7 and 10 m) | ✅ | https://www.dell.com/en-us/shop/dell-networking-cable-sfp28-to-sfp28-25gbe-active-optical-optics-included-10-meter/apd/470-acik/pc-accessories |
+| 25G | SR optic | OM3 / OM4 | LC duplex | 70 m / 100 m | ⚠️ / ✅ (Dell SR optic "up to 100 m") | https://en.wikipedia.org/wiki/25_Gigabit_Ethernet ; https://www.dell.com/en-hk/work/shop/dell-networking-transceiver-25gbe-sfp28-sr-no-fec-mmf-duplex-lc/apd/407-bbxu/networking |
+| 25G | LR optic | OS2 | LC duplex | 10 km | ⚠️ | https://en.wikipedia.org/wiki/25_Gigabit_Ethernet |
+| 100G | Passive DAC (100GBASE-CR4) | copper twinax | QSFP28 | 5 m | ⚠️ | https://en.wikipedia.org/wiki/100_Gigabit_Ethernet |
+| 100G | AOC | MMF built in | QSFP28 | 30 m (Dell 470-ABPJ); NVIDIA lists up to 100 m | ✅ | https://dell.com/en-in/shop/dell-networking-cable-qsfp28-to-qsfp28-100gbe-active-optical-cable-optics-included-30-meter/apd/470-abpj/wifi-and-networking ; connectors-optics-cables.md section 2b |
+| 100G | SR4 optic | OM3 / OM4 | MPO-12 (8 fibers used) | 70 m / 100 m | ⚠️ (one vendor page says 150 m on OM4; see discrepancies #24) | https://en.wikipedia.org/wiki/100_Gigabit_Ethernet |
+| 100G | LR4 optic | OS2 | LC duplex | 10 km | ⚠️ | https://en.wikipedia.org/wiki/100_Gigabit_Ethernet |
+| 100G | DR / FR1 (single wavelength, QSFP28 DR/FR) | OS2 | LC duplex | 500 m / 2 km | ⚠️ | https://en.wikipedia.org/wiki/100_Gigabit_Ethernet |
+| 1G | RJ45 (OOB) | Cat6 copper | RJ45 | 100 m | *(std)* IEEE 802.3ab | |
+| VLT | QSFP28-DD passive DAC | copper | QSFP28-DD | 1 m, adjacent switches | ⚠️ not re-sourced here | |
+
+### 4.4 Connectors and breakout
+
+| Connector | Fibers | Used by | Notes |
+|---|---|---|---|
+| LC duplex | 2 (one transmit, one receive) | 25G SR, 25G LR, 100G LR4, DR, FR1, FC | Serial or wavelength-multiplexed: all lanes share one fiber pair |
+| MPO-12 | 12 positions, 8 used for SR4 (4 transmit, 4 receive) | 100G SR4 | Parallel; polarity must be matched end to end (type B for SR4) |
+| MPO-16 | 16 | 800G SR8/DR8 | HPC only, see connectors-optics-cables.md |
+| Breakout | 1 port to 4 | 100G SR4 to 4×25G SR over an MPO-to-4×LC harness; or 100G DAC/AOC breakout | Reduces switch ports: one 100G cage serves 4 servers |
+
+### 4.5 Copper, AOC or optics
+
+| Choice | Strength | Limit | Pick when |
+|---|---|---|---|
+| Passive DAC | Cheapest, lowest power, no latency penalty | 3 m at 25G, 5 m at 100G | Server and leaf in the same rack (top of rack) |
+| AOC | Cable with optics fixed, no separate transceiver; light | 10 m at 25G, 30 m at 100G; cannot be re-used on another medium | Middle of row, a few metres beyond DAC |
+| Optics + structured fiber | Longest reach, patch panels, reusable fiber plant | Highest cost and power; fiber grade must match | End of row, between rows, any run beyond AOC reach |
+
+### 4.6 The rule NetStack applies (PDF connectivity table)
+
+- `DAC`: "Passive DAC", reach `CABLE_CATALOG.DAC.maxDistanceBySpeed[speed]` (25G 3 m, 100G 5 m). Beyond that, the row says the distance exceeds copper reach.
+- `AOC`: "AOC", reach 30 m. The catalog value is correct for 100G but not for 25G (discrepancy #22).
+- `fiber`: distance up to 100 m on OM4 gives "25G SR, OM4, LC duplex" or "100G SR4, OM4, MPO-12". Longer gives "25G LR, OS2, LC duplex" or "100G LR4, OS2, LC duplex", 10 km.
+- VLT: "QSFP28-DD passive DAC", 1 m. OOB: "1G RJ45, Cat6", 100 m.
+- Engine counts do not change; the rule names the part only.

@@ -7,7 +7,7 @@
 - ⚠️ means it comes from an OEM or reseller page, or vendors disagree.
 - *(std)* means it is standard industry knowledge, not re-sourced here.
 
-Switches and NICs are covered in the companion reference: `hpc-ai-hardware-catalog.md`.
+Switches and NICs are covered in the companion reference: `hpc-ai-hardware-catalog.md`. The cage form factor per model is in `hpc-cage-forms.md`. For 25G/100G Ethernet and Fibre Channel (SR, LR, LWL, ELWL, OM grades, LC vs MPO), see section 4 of `ethernet-hardware-catalog.md` and `fc-hardware-catalog.md`.
 
 ---
 

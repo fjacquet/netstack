@@ -32,3 +32,12 @@ Not counted as discrepancies (recorded in the catalog documents):
 - FC-32G-SW-SFP28: Broadcom names the module SFP+ (naming only, https://docs.broadcom.com/doc/GA-DS-2048).
 - AOC 30 m and 128G SWL 100 m: no official source found, so `verified: false` for lack of a source, not because of a contradiction.
 - DAC 25G = 3 m is within IEEE 802.3by (at least 3 m for CR-S, at least 5 m for CR): conservative, not wrong.
+
+## Transceiver guide additions (Task 1, connectivity justification)
+
+| # | Model | Field | Catalog | Source value | URL |
+|---|---|---|---|---|---|
+| 22 | CABLE_CATALOG AOC | maxDistanceM | 30 (all speeds 25/100) | 25G: Dell lists SFP28 AOC at 7 m and 10 m only (30 m exists only as a third-party Legrand part); 100G: Dell lists QSFP28 AOC at 30 m (470-ABPJ), so 30 m holds for 100G only | https://www.dell.com/en-us/shop/dell-networking-cable-sfp28-to-sfp28-25gbe-active-optical-optics-included-10-meter/apd/470-acik/pc-accessories ; https://dell.com/en-in/shop/dell-networking-cable-qsfp28-to-qsfp28-100gbe-active-optical-cable-optics-included-30-meter/apd/470-abpj/wifi-and-networking |
+| 23 | FC-128G-SW-SFP+ | maxDistanceM | 100 | No Broadcom or FC-PI-8 figure read; Wikipedia lists "0-100 m" (secondary) | https://en.wikipedia.org/wiki/Fibre_Channel |
+| 24 | 100GBASE-SR4 reach | OM4 | 100 m (used in the variant rules) | Secondary sources disagree: Wikipedia 100 m; one vendor page 150 m. 100 m kept (IEEE 802.3bm objective for OM4) | https://en.wikipedia.org/wiki/100_Gigabit_Ethernet |
+| 25 | FC SWL multimode reach | OM3 | not modelled (catalog is OM4 only) | 32G and 64G: 70 m on OM3, 100 m on OM4/OM5 (already in fc-hardware-catalog.md); 16G: 100 m OM3, 125 m OM4 (Wikipedia) | https://en.wikipedia.org/wiki/Fibre_Channel |
