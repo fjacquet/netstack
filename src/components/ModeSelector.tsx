@@ -12,7 +12,7 @@ export function ModeSelector({ mode, onModeChange }: ModeSelectorProps) {
 
   return (
     <div
-      className="flex items-center gap-1 ml-4"
+      className="flex items-center gap-1 ml-4 rounded-full border bg-muted/50 p-1"
       aria-label={t('mode.selectLabel')}
     >
       {AppModeSchema.options.map((m) => (
@@ -20,6 +20,7 @@ export function ModeSelector({ mode, onModeChange }: ModeSelectorProps) {
           key={m}
           variant={mode === m ? 'default' : 'ghost'}
           size="sm"
+          className="rounded-full"
           onClick={() => onModeChange(m)}
         >
           {t(`mode.${m}`)}
