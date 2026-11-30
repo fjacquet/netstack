@@ -69,7 +69,7 @@ models hpc-eth-switches
 - **SN4700**: For 400 Gbit/s links, with breakout to 200 and 100 Gbit/s.
 - **SN5400**: A denser 400 Gbit/s switch for larger fabrics.
 - **SN5600**: For 800 Gbit/s links with breakout to 400 Gbit/s. The reference leaf and spine of NVIDIA Spectrum-X AI clusters.
-- **SN5610**: Same ports and speeds as the SN5600, as a separate catalog entry. Check the vendor documents for the differences that matter to your site, such as airflow and power.
+- **SN5610**: Same ports and speeds as the SN5600, a sibling model. Check the vendor documents for the differences that matter to your site, such as airflow and power.
 - **SN6600**: Latest generation, with cages rated at 1.6 Tbit/s. NetStack sizes it at 800 Gbit/s ports and below. For the largest two-level fabrics.
 - **S5232F-ON**: Dell switch for 100 Gbit/s links. The same switch used in the Ethernet mode of NetStack.
 - **Z9264F-ON**: Dell high-density switch for 100 Gbit/s links.

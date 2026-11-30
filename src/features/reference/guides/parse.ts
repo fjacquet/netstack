@@ -13,8 +13,10 @@ function parts(text: string): Part[] {
   for (const m of text.matchAll(FENCE)) {
     const end = m.index + m[0].length
     out.push({ type: 'md', text: text.slice(last, m.index) })
-    out.push({ type: 'block', directive: parseDirective(m[1]), when: whenLines(text, end) })
-    last = end + (WHEN_LIST.exec(text.slice(end))?.[0].length ?? 0)
+    const directive = parseDirective(m[1])
+    const models = directive.kind === 'models' // a list after a specs or reach block is ordinary prose
+    out.push({ type: 'block', directive, when: models ? whenLines(text, end) : {} })
+    last = end + (models ? (WHEN_LIST.exec(text.slice(end))?.[0].length ?? 0) : 0)
   }
   out.push({ type: 'md', text: text.slice(last) })
   return out.filter((p) => p.type === 'block' || p.text.trim())
