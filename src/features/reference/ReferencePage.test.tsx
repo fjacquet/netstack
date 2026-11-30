@@ -70,12 +70,11 @@ describe('ReferencePage', () => {
     expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Ethernet guide')
   })
 
-  it('re-renders in the new language, falling back to English until that locale has content', async () => {
+  it('re-renders in the new language', async () => {
     render(<ReferencePage mode="ethernet" />)
     await i18n.changeLanguage('fr')
     try {
-      // Task 4 switches this to the French heading; until then the en content is the fallback
-      expect(screen.getByRole('heading', { level: 2, name: 'In brief' })).toBeTruthy()
+      expect(screen.getByRole('heading', { level: 2, name: 'En bref' })).toBeTruthy()
       expect(tabs()[0]).not.toBe('Ethernet guide')
     } finally {
       await i18n.changeLanguage('en')
