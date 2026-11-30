@@ -345,14 +345,16 @@ For the hardware values and sizing rules, see [HPC/AI hardware catalog](referenc
 
 ### Reference Page
 
-The **Reference** entry in the top navigation (`#/reference`) shows the reference documents of the active mode, with the same content as `docs/reference/`. Switching mode changes the tabs and selects the first one. It works offline.
+The **Reference** entry in the top navigation (`#/reference`) shows presales guides for the active mode, in the interface language (FR, EN, DE, IT). Each guide explains which model or optic to pick and when, with specs and reach values read from the same catalogs as the sizing engine, so they never drift from the BOM. Switching mode changes the tabs and selects the first one. It works offline.
 
-| Mode | Documents |
-|------|-----------|
-| Ethernet | Ethernet hardware |
-| FC SAN | FC hardware |
-| Converged | Ethernet hardware, FC hardware |
-| HPC Cluster | HPC/AI hardware, Connectors/optics/cables, Reference architectures |
+| Mode | Guides |
+|------|--------|
+| Ethernet | Ethernet guide, Ethernet cables |
+| FC SAN | FC guide, FC optics |
+| Converged | Ethernet guide, FC guide, Ethernet cables, FC optics |
+| HPC Cluster | HPC hardware, HPC cables, HPC reference architectures |
+
+The audit catalogs with their verification marks (✅/⚠️/❌) stay in `docs/reference/` for support and developers; they are no longer shown in the app.
 
 ### Connectivity and sources appendix in the PDF
 
@@ -361,7 +363,7 @@ Every PDF report ends with a **Connectivity and sources** page, so you can justi
 - **Connectivity table**: one row per link type in the quote (for example server to leaf, leaf to spine, VLT, out-of-band; node to leaf and leaf to upper tier per HPC fabric; FC hosts and ISL). Each row gives the count, the port form factor (SFP28, QSFP28, OSFP...), the speed, the medium with its fiber grade and connector (for example "100G SR4, OM4, MPO-12"), the distance against the maximum reach, and a one-line reason. The medium follows the cable type you chose and switches from short-reach on OM4 to long-reach on OS2 when the distance exceeds the short reach. A link beyond the reach of its medium says so and matches the reach alert in the BOM, except for AOC, whose length the engine does not check (25G AOC is rated 10 m). Known limit: 400G three-tier uplinks use the generic DAC limit (5 m), which is optimistic.
 - **Hardware sources**: one row per distinct model, optic or cable class, with vendor, role and source link. A model used in two roles gets one row (for example "Leaf, Spine"). Generic cables appear as "DAC (generic)".
 
-The PDF carries no verification marks; its footer notes that some figures need confirmation before a binding quote. The reference documents (see [Reference Page](#reference-page)) keep their marks for that check, and the **Transceiver guide** sections of the Ethernet and FC hardware documents explain each port and optic choice.
+The PDF carries no verification marks; its footer notes that some figures need confirmation before a binding quote. The audit catalogs in `docs/reference/` keep their marks for that check, and the guides in the Reference page (see [Reference Page](#reference-page)) explain each port and optic choice.
 
 ## Topology Diagram
 

@@ -27,7 +27,6 @@ export type ConnectivityRow = {
 
 /** Reach figures in metres, from docs/reference/ethernet-hardware-catalog.md and fc-hardware-catalog.md (transceiver guide). */
 const REACH_M = {
-  aoc: { 25: 10, 100: 30 } as Record<number, number>,
   /** [short reach on OM4, long reach on OS2] per speed; 400G has one optic (DR4 on OS2) */
   fiber: { 25: [100, 10000], 100: [100, 10000], 400: [500, 500] } as Record<number, [number, number]>,
   lwl: 10000,
@@ -57,7 +56,7 @@ function ethLink(link: string, count: number, speed: number, input: EthInput, di
       : { key: 'beyondReach', values: { distance: distanceM, reach: copperM, medium: 'Passive DAC' } } }
   }
   if (input.cableType === 'AOC') {
-    const reachM = REACH_M.aoc[speed] ?? CABLE_CATALOG.AOC.maxDistanceM
+    const reachM = (CABLE_CATALOG.AOC.maxDistanceBySpeed as Record<number, number>)[speed] ?? CABLE_CATALOG.AOC.maxDistanceM
     return { ...base, medium: 'AOC', reachM, reason: distanceM <= reachM
       ? { key: 'aocChosen', values: { reach: reachM } }
       : { key: 'beyondReach', values: { distance: distanceM, reach: reachM, medium: 'AOC' } } }

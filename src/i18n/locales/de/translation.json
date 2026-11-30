@@ -489,13 +489,45 @@
     }
   },
   "reference": {
-    "ethernet": "Ethernet-Hardware",
-    "fc": "FC-Hardware",
-    "architectures": "Referenzarchitekturen",
-    "hardware": "Hardwarekatalog",
-    "connectors": "Steckverbinder, Optiken, Kabel",
     "tabs": "Referenzdokumente",
-    "tableName": "{{doc}} – Tabelle {{n}}"
+    "tableName": "{{doc}} – Tabelle {{n}}",
+    "pages": {
+      "ethernet-guide": "Ethernet-Leitfaden",
+      "ethernet-cables": "Ethernet-Kabel und Optiken",
+      "fc-guide": "FC-Leitfaden",
+      "fc-optics": "FC-Optiken",
+      "hpc-hardware": "HPC-Hardware",
+      "hpc-cables": "HPC-Kabel und Optiken",
+      "hpc-architectures": "HPC-Architekturen"
+    },
+    "guide": {
+      "showAllModels": "Alle Modelle anzeigen",
+      "model": "Modell",
+      "medium": "Medium",
+      "downlink": "Downlink",
+      "uplink": "Uplink",
+      "ports": "Ports",
+      "height": "Höhe",
+      "power": "Maximale Leistung",
+      "typicalPower": "Typische Leistung",
+      "capacity": "Kapazität",
+      "tier": "Ebenen",
+      "basePorts": "Basis-Ports",
+      "podUnit": "Port-Erweiterungsschritt",
+      "islPorts": "Max. ISL-Ports",
+      "speeds": "Geschwindigkeiten",
+      "cages": "Käfige",
+      "vendor": "Hersteller",
+      "modes": "Modi",
+      "speed": "Geschwindigkeit",
+      "formFactor": "Bauform",
+      "wavelength": "Wellenlänge",
+      "reach": "Max. Reichweite",
+      "planes": "Ebenen",
+      "switchModels": "Switches",
+      "nicsPerNode": "Adapter pro Knoten",
+      "nodeLeafMedium": "Medium Knoten-Leaf"
+    }
   },
   "sources": {
     "title": "Konnektivität und Quellen",

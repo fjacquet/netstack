@@ -1,34 +1,19 @@
 /**
- * In-app reference catalogs: renders the repo docs (docs/reference/*.md, the single source) as two tabs.
- * Both panels stay mounted so browser find-in-page can hit the inactive one (hidden="until-found"
- * plus a `beforematch` listener that switches the tab). Markdown is trusted build-time content;
- * raw HTML is not rendered. Chrome is i18n, content stays English.
+ * In-app reference: presales guides per mode (src/features/reference/guides), one tab per page.
+ * Each `##` section is a glass card; `netstack` fences render catalog blocks. All panels stay mounted
+ * so browser find-in-page can hit the inactive one (hidden="until-found" plus a `beforematch`
+ * listener that switches the tab). Markdown is trusted build-time content; raw HTML is not rendered.
  */
 import { useEffect, useMemo, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { AppMode } from '@/domain/schemas/mode'
-import catalogMd from '../../../docs/reference/hpc-ai-hardware-catalog.md?raw'
-import connectorsMd from '../../../docs/reference/connectors-optics-cables.md?raw'
-import architecturesMd from '../../../docs/reference/rail-optimized-reference-architectures.md?raw'
-import ethernetMd from '../../../docs/reference/ethernet-hardware-catalog.md?raw'
-import fcMd from '../../../docs/reference/fc-hardware-catalog.md?raw'
-
-const ETHERNET = { id: 'ethernet', labelKey: 'reference.ethernet', md: ethernetMd } as const
-const FC = { id: 'fc', labelKey: 'reference.fc', md: fcMd } as const
-
-const DOCS_BY_MODE: Record<AppMode, readonly { id: string; labelKey: string; md: string }[]> = {
-  ethernet: [ETHERNET],
-  fc: [FC],
-  converged: [ETHERNET, FC],
-  hpc: [
-    { id: 'hardware', labelKey: 'reference.hardware', md: catalogMd },
-    { id: 'connectors', labelKey: 'reference.connectors', md: connectorsMd },
-    { id: 'architectures', labelKey: 'reference.architectures', md: architecturesMd },
-  ],
-}
+import { GuideBlock } from './guides/blocks'
+import { GUIDES_BY_MODE, guideMarkdown } from './guides'
+import { parseGuide } from './guides/parse'
 
 type DocId = string
 
@@ -96,22 +81,43 @@ function Panel({ id, active, onFound, children }: { id: DocId; active: boolean; 
 
 export default function ReferencePage({ mode }: { mode: AppMode }) {
   // Keyed on mode: the tab state restarts on the first document, no stale tab id
-  return <ModeDocs key={mode} docs={DOCS_BY_MODE[mode]} />
+  return <ModeDocs key={mode} docs={GUIDES_BY_MODE[mode]} />
 }
 
-function ModeDocs({ docs: DOCS }: { docs: (typeof DOCS_BY_MODE)[AppMode] }) {
+function GuideArticle({ id, label }: { id: string; label: string }) {
+  const { t, i18n } = useTranslation()
+  const sections = useMemo(() => parseGuide(guideMarkdown(i18n.resolvedLanguage ?? i18n.language, id)), [i18n.resolvedLanguage, i18n.language, id])
+  let tables = 0 // keeps table region names unique across the page
+  const md = (text: string, key: number) => {
+    const offset = tables
+    const names = regionNames(text, (n) => t('reference.tableName', { doc: label, n: n + offset }))
+    tables += names.size
+    return (
+      <Markdown key={key} remarkPlugins={[remarkGfm]} components={markdownComponents(names)}>
+        {text}
+      </Markdown>
+    )
+  }
+  return (
+    <article className="ref-md space-y-4">
+      {sections.map((s, i) => {
+        const body = s.parts.map((p, j) => (p.type === 'md' ? md(p.text, j) : <GuideBlock key={j} directive={p.directive} when={p.when} />))
+        return s.title ? (
+          <Card key={i} className="p-4">
+            <h2>{s.title}</h2>
+            {body}
+          </Card>
+        ) : (
+          <div key={i}>{body}</div>
+        )
+      })}
+    </article>
+  )
+}
+
+function ModeDocs({ docs: DOCS }: { docs: (typeof GUIDES_BY_MODE)[AppMode] }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<DocId>(DOCS[0].id)
-  const components = useMemo(
-    () =>
-      Object.fromEntries(
-        DOCS.map((d) => [
-          d.id,
-          markdownComponents(regionNames(d.md, (n) => t('reference.tableName', { doc: t(d.labelKey), n }))),
-        ]),
-      ) as Record<DocId, Components>,
-    [t, DOCS],
-  )
   return (
     <Tabs value={tab} onValueChange={(v) => setTab(v as DocId)} className="p-4">
       <TabsList aria-label={t('reference.tabs')} className="h-auto w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0">
@@ -121,9 +127,7 @@ function ModeDocs({ docs: DOCS }: { docs: (typeof DOCS_BY_MODE)[AppMode] }) {
       </TabsList>
       {DOCS.map((d) => (
         <Panel key={d.id} id={d.id} active={tab === d.id} onFound={setTab}>
-          <article className="ref-md">
-            <Markdown remarkPlugins={[remarkGfm]} components={components[d.id]}>{d.md}</Markdown>
-          </article>
+          <GuideArticle id={d.id} label={t(d.labelKey)} />
         </Panel>
       ))}
     </Tabs>

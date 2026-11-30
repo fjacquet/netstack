@@ -489,13 +489,45 @@
     }
   },
   "reference": {
-    "ethernet": "Hardware Ethernet",
-    "fc": "Hardware FC",
-    "architectures": "Architetture di riferimento",
-    "hardware": "Catalogo hardware",
-    "connectors": "Connettori, ottiche, cavi",
     "tabs": "Documenti di riferimento",
-    "tableName": "{{doc}} – tabella {{n}}"
+    "tableName": "{{doc}} – tabella {{n}}",
+    "pages": {
+      "ethernet-guide": "Guida Ethernet",
+      "ethernet-cables": "Cavi e ottiche Ethernet",
+      "fc-guide": "Guida FC",
+      "fc-optics": "Ottiche FC",
+      "hpc-hardware": "Hardware HPC",
+      "hpc-cables": "Cavi e ottiche HPC",
+      "hpc-architectures": "Architetture HPC"
+    },
+    "guide": {
+      "showAllModels": "Mostra tutti i modelli",
+      "model": "Modello",
+      "medium": "Mezzo",
+      "downlink": "Downlink",
+      "uplink": "Uplink",
+      "ports": "Porte",
+      "height": "Altezza",
+      "power": "Potenza massima",
+      "typicalPower": "Potenza tipica",
+      "capacity": "Capacità",
+      "tier": "Livelli",
+      "basePorts": "Porte di base",
+      "podUnit": "Passo di espansione porte",
+      "islPorts": "Porte ISL max",
+      "speeds": "Velocità",
+      "cages": "Gabbie",
+      "vendor": "Produttore",
+      "modes": "Modalità",
+      "speed": "Velocità",
+      "formFactor": "Formato",
+      "wavelength": "Lunghezza d’onda",
+      "reach": "Portata max",
+      "planes": "Piani",
+      "switchModels": "Switch",
+      "nicsPerNode": "Schede per nodo",
+      "nodeLeafMedium": "Mezzo nodo-leaf"
+    }
   },
   "sources": {
     "title": "Connettività e fonti",

@@ -22,7 +22,7 @@ import type { FCSizingInput } from '../schemas/fc-input';
 import type { FCConstraintViolation, FCNetworkBOM } from '../schemas/fc-bom';
 
 /** Broadcom recommended maximum host-to-storage fan-in ratio (SAN Design Guide, Nov 2025) */
-const FC_FAN_IN_MAX = 7;
+export const FC_FAN_IN_MAX = 7;
 
 // ─── Helper: POD License Calculation ──────────────────────────────────────────
 

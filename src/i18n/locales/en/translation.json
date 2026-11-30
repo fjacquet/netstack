@@ -489,13 +489,45 @@
     }
   },
   "reference": {
-    "ethernet": "Ethernet hardware",
-    "fc": "FC hardware",
-    "architectures": "Reference architectures",
-    "hardware": "Hardware catalog",
-    "connectors": "Connectors, optics, cables",
     "tabs": "Reference documents",
-    "tableName": "{{doc}} – table {{n}}"
+    "tableName": "{{doc}} – table {{n}}",
+    "pages": {
+      "ethernet-guide": "Ethernet guide",
+      "ethernet-cables": "Ethernet cables and optics",
+      "fc-guide": "FC guide",
+      "fc-optics": "FC optics",
+      "hpc-hardware": "HPC hardware",
+      "hpc-cables": "HPC cables and optics",
+      "hpc-architectures": "HPC architectures"
+    },
+    "guide": {
+      "showAllModels": "Show all models",
+      "model": "Model",
+      "medium": "Medium",
+      "downlink": "Downlink",
+      "uplink": "Uplink",
+      "ports": "Ports",
+      "height": "Height",
+      "power": "Max power",
+      "typicalPower": "Typical power",
+      "capacity": "Capacity",
+      "tier": "Tiers",
+      "basePorts": "Base ports",
+      "podUnit": "Port upgrade step",
+      "islPorts": "Max ISL ports",
+      "speeds": "Speeds",
+      "cages": "Cages",
+      "vendor": "Vendor",
+      "modes": "Modes",
+      "speed": "Speed",
+      "formFactor": "Form factor",
+      "wavelength": "Wavelength",
+      "reach": "Max reach",
+      "planes": "Planes",
+      "switchModels": "Switches",
+      "nicsPerNode": "Adapters per node",
+      "nodeLeafMedium": "Node-to-leaf medium"
+    }
   },
   "sources": {
     "title": "Connectivity and sources",

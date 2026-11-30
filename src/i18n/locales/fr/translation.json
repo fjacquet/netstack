@@ -489,13 +489,45 @@
     }
   },
   "reference": {
-    "ethernet": "Matériel Ethernet",
-    "fc": "Matériel FC",
-    "architectures": "Architectures de référence",
-    "hardware": "Catalogue matériel",
-    "connectors": "Connecteurs, optiques, câbles",
     "tabs": "Documents de référence",
-    "tableName": "{{doc}} – tableau {{n}}"
+    "tableName": "{{doc}} – tableau {{n}}",
+    "pages": {
+      "ethernet-guide": "Guide Ethernet",
+      "ethernet-cables": "Câbles et optiques Ethernet",
+      "fc-guide": "Guide FC",
+      "fc-optics": "Optiques FC",
+      "hpc-hardware": "Matériel HPC",
+      "hpc-cables": "Câbles et optiques HPC",
+      "hpc-architectures": "Architectures HPC"
+    },
+    "guide": {
+      "showAllModels": "Afficher tous les modèles",
+      "model": "Modèle",
+      "medium": "Support",
+      "downlink": "Descendant",
+      "uplink": "Remontant",
+      "ports": "Ports",
+      "height": "Hauteur",
+      "power": "Puissance max",
+      "typicalPower": "Puissance typique",
+      "capacity": "Capacité",
+      "tier": "Niveaux",
+      "basePorts": "Ports de base",
+      "podUnit": "Pas d’extension de ports",
+      "islPorts": "Ports ISL max",
+      "speeds": "Débits",
+      "cages": "Cages",
+      "vendor": "Constructeur",
+      "modes": "Modes",
+      "speed": "Débit",
+      "formFactor": "Format",
+      "wavelength": "Longueur d’onde",
+      "reach": "Portée max",
+      "planes": "Plans",
+      "switchModels": "Commutateurs",
+      "nicsPerNode": "Cartes par nœud",
+      "nodeLeafMedium": "Média nœud-leaf"
+    }
   },
   "sources": {
     "title": "Connectivité et sources",
