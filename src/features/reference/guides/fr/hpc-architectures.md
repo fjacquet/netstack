@@ -71,7 +71,7 @@ specs hpc-rail-presets
 Lorsqu'un plane rail-optimized compte plus de leafs qu'un radix de spine, ou lorsque le design fixe une taille de pod, NetStack construit trois niveaux. Les leafs sont regroupés en pods, chaque pod possède ses propres switchs spine, et un niveau core relie les pods.
 
 - **Pods :** avec une taille de pod prédéfinie, un pod suit un groupe de rails. Sans elle, un pod mélange les rails et contient un demi-radix de spine de leafs.
-- **Spines de pod et core :** les spines de pod répartissent également les liens montants des leafs, et les switchs core sont comptés à partir des liens montants de tous les pods, par groupes.
+- **Spines de pod et core :** les spines de pod répartissent uniformément les liens montants des leafs, et les switchs core sont comptés à partir des liens montants de tous les pods, par groupes.
 - **Limite :** un design ne peut pas avoir plus de pods que le radix du spine. Au-delà, NetStack signale la limite de pods et ne dimensionne pas la fabric. Utilisez un switch à radix plus élevé.
 
 **Quand l'utiliser :** pour un grand cluster de type SuperPOD comptant de nombreuses scalable units, où un jeu plat de spines ne convient plus.

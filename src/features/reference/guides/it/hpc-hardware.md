@@ -55,7 +55,7 @@ models hpc-ib-switches
 - **QM9700**: Generazione NDR, per collegamenti a 400 Gbit/s. Il leaf e lo spine abituali dei cluster InfiniBand attuali. Può funzionare anche a 200 Gbit/s.
 - **QM9790**: Come il QM9700 ma gestito dall'esterno. Da scegliere quando UFM governa comunque la fabric.
 - **Q3400-RA**: Generazione XDR, per collegamenti a 800 Gbit/s. L'elevatissimo numero di porte mantiene a due livelli le fabric grandi.
-- **Q3400-RD**: La variante citata nel progetto DGX GB300 SuperPOD. Non confermata nei documenti hardware del costruttore, verificatela prima di quotarla.
+- **Q3400-RD**: La variante citata nel progetto DGX GB300 SuperPOD. Non confermata nei documenti hardware del costruttore, va verificata prima di quotarla.
 
 ### Switch Ethernet
 
@@ -69,7 +69,7 @@ models hpc-eth-switches
 - **SN4700**: Per collegamenti a 400 Gbit/s, con breakout a 200 e 100 Gbit/s.
 - **SN5400**: Uno switch a 400 Gbit/s più denso per fabric più grandi.
 - **SN5600**: Per collegamenti a 800 Gbit/s con breakout a 400 Gbit/s. Il leaf e lo spine di riferimento dei cluster AI NVIDIA Spectrum-X.
-- **SN5610**: Stesse porte e stesse velocità dello SN5600, un modello affine. Consultate i documenti del costruttore per le differenze rilevanti per la vostra sede, come flusso d'aria e consumo.
+- **SN5610**: Stesse porte e stesse velocità dello SN5600, un modello affine. Le differenze rilevanti per la sede, come flusso d'aria e consumo, vanno verificate nei documenti del costruttore.
 - **SN6600**: Ultima generazione, con cage previste per 1,6 Tbit/s. NetStack lo dimensiona con porte a 800 Gbit/s e inferiori. Per le fabric a due livelli più grandi.
 - **S5232F-ON**: Switch Dell per collegamenti a 100 Gbit/s. Lo stesso switch usato nella modalità Ethernet di NetStack.
 - **Z9264F-ON**: Switch Dell ad alta densità per collegamenti a 100 Gbit/s.
@@ -80,7 +80,7 @@ models hpc-eth-switches
 
 ## Quale scheda scegliere?
 
-La scheda determina la velocità del collegamento del nodo e la tecnologia che può eseguire. Controllate le modalità della scheda nelle specifiche complete, perché una scheda può offrire una sola velocità per cage o più velocità tramite breakout. Una scheda Broadcom funziona solo in Ethernet. Una scheda con due cage può alimentare due porte di switch. La scheda deve supportare la velocità della fabric, altrimenti NetStack lo segnala.
+La scheda determina la velocità del collegamento del nodo e la tecnologia che può eseguire. Si controllano le modalità della scheda nelle specifiche complete, perché una scheda può offrire una sola velocità per cage o più velocità tramite breakout. Una scheda Broadcom funziona solo in Ethernet. Una scheda con due cage può alimentare due porte di switch. La scheda deve supportare la velocità della fabric, altrimenti NetStack lo segnala.
 
 ## Specifiche complete
 

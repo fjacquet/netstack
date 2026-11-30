@@ -16,7 +16,7 @@ Ogni collegamento di una fabric HPC è un cavo o una coppia di ottiche. I suppor
 | FR | Fibra monomodale con più lunghezze d'onda su una coppia. Tra sale. |
 | MPO | Connettore multifibra. Trasporta tutte le lane di un'ottica parallela. |
 | LC | Piccolo connettore a due fibre, usato dalle ottiche FR. |
-| QSFP28, QSFP56 | Cage a quattro lane. Usate per porte a 100 e 200 Gbit/s. |
+| QSFP28, QSFP56 | Cage a quattro lane. Utilizzate per porte a 100 e 200 Gbit/s. |
 | QSFP-DD, QSFP112 | Cage per porte a 400 Gbit/s. |
 | OSFP | Cage più grande per porte a 400 e 800 Gbit/s. Gli switch hanno spesso una cage twin-port che ospita due porte. |
 | OSFP224 | Cage OSFP con lane da 200 Gbit/s, per porte a 800 Gbit/s e per gli switch da 1,6 Tbit/s. |
@@ -56,5 +56,5 @@ Si sceglie il supporto per i collegamenti server-leaf e per quelli switch-switch
 - **DAC e rame attivo:** nessun transceiver. Una cage twin-port accoglie un cavo splitter, quindi i cavi in rame sono contati per cage sul lato switch.
 - **Verifica della portata:** se la distanza inserita supera la portata del supporto a quella velocità di lane, il risultato mostra un avviso con la portata massima. I collegamenti da un server al suo leaf, e da un leaf verso l'alto, usano la velocità di lane del leaf. I collegamenti sopra quel livello, e quelli Dragonfly+ tra gruppi, usano la velocità di lane dello spine.
 - **Valori non confermati:** alcune celle di portata non sono supportate da un documento del costruttore. Un risultato che ne dipende lo segnala.
-- **Potenza:** cavi e ottiche attivi aumentano sensibilmente il consumo di uno switch rispetto al rame passivo. Questo non compare nella distinta base (BOM), quindi pianificate voi il budget di potenza.
+- **Potenza:** cavi e ottiche attivi aumentano sensibilmente il consumo di uno switch rispetto al rame passivo. Questo non compare nella distinta base (BOM), quindi il budget di potenza va pianificato a parte.
 - **Collegamenti globali Dragonfly+:** i collegamenti tra gruppi sono sempre ottiche.

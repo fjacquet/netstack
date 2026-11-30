@@ -5,7 +5,7 @@
 NetStack dimensiona una rete leaf-spine. Ogni rack riceve due switch leaf, così il guasto di un singolo switch non isola mai un server. Gli switch spine collegano i leaf tra loro.
 
 - **Leaf:** 2 leaf per rack.
-- **Spine:** almeno 2 spine. Oltre a questo, tanti spine quanti ne servono perché ogni leaf abbia una porta su ciascuno. Con lo spine predefinito, uno spine offre porte per {{eth:spinePorts}} leaf.
+- **Spine:** almeno 2 spine. Oltre a questo, più spine non appena i leaf superano le porte di uno spine. Con lo spine predefinito, uno spine offre porte per {{eth:spinePorts}} leaf.
 - **Gestione:** uno switch di gestione (OOB) per rack, di più quando il rack richiede più porte di quante ne offra uno switch.
 - **Cavi:** conteggiati dai collegamenti e non dalle porte, così la distinta base (BOM) non conta mai due volte.
 
@@ -61,7 +61,7 @@ La posizione del leaf nella fila determina il cavo. NetStack chiede la posizione
 - **Middle of row (MoR):** il leaf serve i rack su entrambi i lati. Le tratte sono più lunghe, quindi il progetto richiede spesso cavi ottici attivi (AOC), validi fino a {{reach:AOC:25}} m.
 - **Bottom o end of row (BoR):** i server sono a diversi rack di distanza. Si usano ottiche su fibra strutturata, che arriva fino a {{reach:fiber:25}} m.
 
-Quando la distanza supera la portata del rame, NetStack mostra un avviso sul risultato. Cambiate il tipo di cavo o la posizione dello switch per eliminarlo.
+Quando la distanza supera la portata del rame, NetStack mostra un avviso sul risultato. Per eliminarlo, si cambia il tipo di cavo o la posizione dello switch.
 
 Si veda la scheda Cavi e ottiche Ethernet per il glossario e la regola esatta.
 

@@ -5,7 +5,7 @@
 NetStack plant ein Leaf-Spine-Netzwerk. Jedes Rack erhält zwei Leaf-Switches, sodass der Ausfall eines einzelnen Switches nie einen Server vom Netz trennt. Die Spine-Switches verbinden die Leafs miteinander.
 
 - **Leafs:** 2 Leafs pro Rack.
-- **Spines:** mindestens 2 Spines. Darüber hinaus so viele Spines, dass jeder Leaf an jedem einen Port hat. Mit dem Standard-Spine bietet ein Spine Ports für {{eth:spinePorts}} Leafs.
+- **Spines:** mindestens 2 Spines. Darüber hinaus mehr Spines, sobald die Leafs zahlreicher sind als die Ports eines Spines. Mit dem Standard-Spine bietet ein Spine Ports für {{eth:spinePorts}} Leafs.
 - **Management:** ein Management-Switch (OOB) pro Rack, mehr, wenn das Rack mehr Ports braucht, als ein Switch bietet.
 - **Kabel:** aus Links gezählt, nicht aus Ports, damit die Stückliste (BOM) nie doppelt zählt.
 

@@ -20,7 +20,7 @@ Ogni collegamento Fibre Channel usa una coppia di ottiche e fibra duplex con con
 
 - **Breve distanza:** ottiche short-wave su fibra multimodale OM4, quando la distanza rientra nella portata dell'ottica a quella velocità. Esempio: un'ottica short-wave su OM4 con LC duplex.
 - **Distanza maggiore:** ottiche long-wave su fibra monomodale OS2.
-- **Distanza molto lunga:** le ottiche extended long-wave non vengono mai scelte automaticamente. Quotatele voi per i collegamenti tra sedi.
+- **Distanza molto lunga:** le ottiche extended long-wave non vengono mai scelte automaticamente. Vanno quotate a parte per i collegamenti tra sedi.
 - **Nessuna distanza indicata:** la riga mostra solo la portata.
 
 ## Portate nel catalogo
