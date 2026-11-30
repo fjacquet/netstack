@@ -11,6 +11,7 @@ describe('rack device role colours', () => {
   it.each([
     ['leaf', 'bg-role-leaf'],
     ['fc-switch', 'bg-role-fc'],
+    ['fc-switch-b', 'bg-role-fcb'],
     ['core', 'bg-role-spine'],
     ['ufm', 'bg-role-server'],
   ] as const)('%s uses %s', (role, cls) => {

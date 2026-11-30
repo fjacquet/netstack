@@ -18,11 +18,11 @@ export function FCTopologyLegend({ show }: FCTopologyLegendProps) {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="h-3 w-3 rounded-sm bg-role-fc flex-shrink-0" />
-            <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">Fabric A</span>
+            <span className="text-xs text-role-fc font-medium">Fabric A</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-sm bg-role-fc flex-shrink-0" />
-            <span className="text-xs text-orange-500 dark:text-orange-400 font-medium">Fabric B</span>
+            <div className="h-3 w-3 rounded-sm bg-role-fcb flex-shrink-0" />
+            <span className="text-xs text-role-fcb font-medium">Fabric B</span>
           </div>
         </div>
 

@@ -23,7 +23,7 @@ const FABRIC_COLORS = {
     labelClass: 'text-blue-600 dark:text-blue-400',
   },
   B: {
-    nodeBg: 'role-gradient-fc',
+    nodeBg: 'role-gradient-fcb',
     edge: '#64748b',
     label: 'Fabric B',
     labelClass: 'text-orange-500 dark:text-orange-400',

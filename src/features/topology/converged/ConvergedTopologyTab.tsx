@@ -269,7 +269,7 @@ export function ConvergedTopologyTab() {
 
             {/* Fabric B -- orange */}
             <div className="flex-1 min-w-0 flex flex-col">
-              <div className="h-7 flex items-center justify-center text-xs font-semibold text-role-fc bg-card/5 border-b border-border shrink-0">
+              <div className="h-7 flex items-center justify-center text-xs font-semibold text-role-fcb bg-card/5 border-b border-border shrink-0">
                 Fabric B
               </div>
               <div className="flex-1 min-h-0">

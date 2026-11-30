@@ -59,7 +59,7 @@ export function buildFCNetworkRackDevices(
     rawDevices.push({
       id: `fc-net-b-${i}`,
       model,
-      role: 'fc-switch',
+      role: 'fc-switch-b',
       label: `Fabric B - ${model} #${i + 1}`,
       uHeight,
       usedPorts: usedPortsFabricB,

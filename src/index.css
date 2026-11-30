@@ -26,6 +26,7 @@
   --color-role-spine: hsl(var(--role-spine));
   --color-role-oob: hsl(var(--role-oob));
   --color-role-fc: hsl(var(--role-fc));
+  --color-role-fcb: hsl(var(--role-fcb));
   --color-role-server: hsl(var(--role-server));
   --color-role-cable: hsl(var(--role-cable));
   --color-role-power: hsl(var(--role-power));
@@ -43,6 +44,11 @@
 
 @utility role-gradient-oob {
   background-image: linear-gradient(135deg, hsl(var(--role-oob)), hsl(var(--role-oob-to)));
+  color: white;
+}
+
+@utility role-gradient-fcb {
+  background-image: linear-gradient(135deg, hsl(var(--role-fcb)), hsl(var(--role-fcb-to)));
   color: white;
 }
 
@@ -103,6 +109,8 @@
     --role-oob-to: 163.1 88.1% 19.8%;
     --role-fc: 26 90.5% 37.1%;
     --role-fc-to: 22.7 82.5% 31.4%;
+    --role-fcb: 343 84% 40%;
+    --role-fcb-to: 340 79% 35%;
     --role-server: 215.3 19.3% 34.5%;
     --role-server-to: 215.3 25% 26.7%;
     --role-cable: 215.3 19.3% 34.5%;
@@ -142,6 +150,8 @@
     --role-oob-to: 163.1 88.1% 19.8%;
     --role-fc: 26 90.5% 37.1%;
     --role-fc-to: 22.7 82.5% 31.4%;
+    --role-fcb: 343 84% 40%;
+    --role-fcb-to: 340 79% 35%;
     --role-server: 215.3 19.3% 34.5%;
     --role-server-to: 215.3 25% 26.7%;
     --role-cable: 215.3 19.3% 34.5%;

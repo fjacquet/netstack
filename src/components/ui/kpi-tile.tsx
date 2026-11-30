@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 
-export type Role = 'leaf' | 'spine' | 'oob' | 'fc' | 'server' | 'cable' | 'power'
+export type Role = 'leaf' | 'spine' | 'oob' | 'fc' | 'fcb' | 'server' | 'cable' | 'power'
 
 // Literal class names so Tailwind can see them.
 const GRADIENT: Record<Role, string> = {
@@ -8,6 +8,7 @@ const GRADIENT: Record<Role, string> = {
   spine: 'role-gradient-spine',
   oob: 'role-gradient-oob',
   fc: 'role-gradient-fc',
+  fcb: 'role-gradient-fcb',
   server: 'role-gradient-server',
   cable: 'role-gradient-cable',
   power: 'role-gradient-power',
@@ -17,6 +18,7 @@ const DOT: Record<Role, string> = {
   spine: 'bg-role-spine',
   oob: 'bg-role-oob',
   fc: 'bg-role-fc',
+  fcb: 'bg-role-fcb',
   server: 'bg-role-server',
   cable: 'bg-role-cable',
   power: 'bg-role-power',

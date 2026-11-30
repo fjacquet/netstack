@@ -9,7 +9,7 @@ const block = (sel: string) => {
 const root = block(':root')
 const dark = block('.dark')
 const val = (b: string, name: string) => b.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim()
-const ROLES = ['leaf', 'spine', 'oob', 'fc', 'server', 'cable', 'power']
+const ROLES = ['leaf', 'spine', 'oob', 'fc', 'fcb', 'server', 'cable', 'power']
 
 describe('theme tokens', () => {
   for (const [label, b] of [[':root', root], ['.dark', dark]] as const) {
