@@ -74,7 +74,7 @@ Marks as above: ✅ official vendor or IEEE document, ⚠️ secondary source (W
 | D | 500 m on SMF, one lane per direction (parallel) | 100GBASE-DR |
 | F | 2 km on SMF | 100GBASE-FR1 |
 | E | Extended: 40 km | ER |
-| R | Reach is coded with a scrambled serial (64B/66B) line code | the R in SR, LR |
+| R | IEEE naming: 64B/66B block encoding (not "reach"; S and L give the reach) | the R in SR, LR |
 | 4 (SR4, LR4) | Four lanes: four fibers per direction (SR4) or four wavelengths on one fiber pair (LR4) | 100GBASE-SR4 |
 | Serial vs parallel | Serial: one lane, 2 fibers, LC duplex. Parallel: several lanes, one fiber each, MPO | 25G SR serial; 100G SR4 parallel |
 | Breakout | One high-speed port split into several slower ones, with a fan-out cable | 100G QSFP28 to 4×25G SFP28 |
