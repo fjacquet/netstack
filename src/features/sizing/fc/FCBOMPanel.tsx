@@ -201,7 +201,7 @@ export function FCBOMPanel() {
                   <TableCell>{bom.fabricASwitches}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell><RoleDot tone="fc" />{t('fcbom.roleFabricB')}</TableCell>
+                  <TableCell><RoleDot tone="fcb" />{t('fcbom.roleFabricB')}</TableCell>
                   <TableCell>{bom.fabricBSwitches}</TableCell>
                 </TableRow>
                 <TableRow>

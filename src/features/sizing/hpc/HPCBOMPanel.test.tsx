@@ -224,6 +224,6 @@ describe('HPCBOMPanel Dragonfly+', () => {
     expect(tile('Leaf to order')).toBe(sum((x) => x.toOrder.leafs))
     expect(tile('Upper tier to order')).toBe(sum((x) => x.toOrder.aggregations + x.toOrder.spines))
     expect(tile('NIC optics to order')).toBe(sum((x) => x.toOrder.cabling.reduce((a, c) => a + c.nicTransceivers, 0)))
-    expect(tile('Fabric links')).toBe(sum((x) => x.toOrder.cabling.reduce((a, c) => a + c.links, 0)))
+    expect(tile('Links to order')).toBe(sum((x) => x.toOrder.cabling.reduce((a, c) => a + c.links, 0)))
   })
 })

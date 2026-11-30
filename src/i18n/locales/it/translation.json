@@ -551,6 +551,7 @@
     "racks": "Rack",
     "networkRacks": "Rack di rete",
     "cables": "Cavi",
+    "ethCables": "Cavi Ethernet",
     "switches": "Switch",
     "fcPorts": "Porte per fabric",
     "optics": "Ottiche",
@@ -562,6 +563,6 @@
     "leafSwitches": "Leaf da ordinare",
     "upperSwitches": "Livello superiore da ordinare",
     "nicOptics": "Ottiche NIC da ordinare",
-    "links": "Link del fabric"
+    "links": "Link da ordinare"
   }
 }

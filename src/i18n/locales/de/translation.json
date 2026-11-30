@@ -551,6 +551,7 @@
     "racks": "Racks",
     "networkRacks": "Netzwerk-Racks",
     "cables": "Kabel",
+    "ethCables": "Ethernet-Kabel",
     "switches": "Switches",
     "fcPorts": "Ports pro Fabric",
     "optics": "Optiken",
@@ -562,6 +563,6 @@
     "leafSwitches": "Leaf zu bestellen",
     "upperSwitches": "Obere Ebene zu bestellen",
     "nicOptics": "NIC-Optiken zu bestellen",
-    "links": "Fabric-Links"
+    "links": "Zu bestellende Links"
   }
 }

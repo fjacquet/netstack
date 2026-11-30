@@ -158,7 +158,7 @@ export function buildTopologyGraph(bom: NetworkBOM): TopologyGraphResult {
         type: 'default',
         style: {
           stroke: '#64748b',
-          strokeOpacity: 0.5,
+          strokeOpacity: 0.85,
           strokeWidth: 2,
           strokeDasharray: '8 4',
         },
@@ -176,7 +176,7 @@ export function buildTopologyGraph(bom: NetworkBOM): TopologyGraphResult {
         type: 'default',
         style: {
           stroke: '#64748b',
-          strokeOpacity: 0.3,
+          strokeOpacity: 0.85,
           strokeWidth: 1,
         },
       })
@@ -215,7 +215,7 @@ export function buildTopologyGraph(bom: NetworkBOM): TopologyGraphResult {
         source: `rack-${ri}`,
         target: `oob-${ri}`,
         type: 'straight',
-        style: { strokeWidth: 1, stroke: '#64748b', strokeOpacity: 0.5 },
+        style: { strokeWidth: 1, stroke: '#64748b', strokeOpacity: 0.85 },
       })
     }
 

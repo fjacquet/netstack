@@ -317,7 +317,7 @@ export function ConvergedBOMPanel() {
       <KpiRow>
         <KpiTile tone="leaf" icon={Network} value={ethSwitchCount} label={t('kpi.ethSwitches')} />
         <KpiTile tone="fc" icon={Server} value={fcSwitchCount} label={t('kpi.fcSwitches')} />
-        <KpiTile tone="cable" icon={Cable} value={ethCables + (bom.fcBom?.islCables ?? 0)} label={t('kpi.cables')} />
+        <KpiTile tone="cable" icon={Cable} value={ethCables} label={t('kpi.ethCables')} />
         <KpiTile tone="server" icon={Boxes} value={bom.networkRacks} label={t('kpi.networkRacks')} />
       </KpiRow>
       {/* ══════════════════════════════════════════════════════════════════════ */}
@@ -827,7 +827,7 @@ export function ConvergedBOMPanel() {
                     <TableCell>{bom.fcBom.fabricASwitches}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell><RoleDot tone="fc" />{t('fcbom.roleFabricB')}</TableCell>
+                    <TableCell><RoleDot tone="fcb" />{t('fcbom.roleFabricB')}</TableCell>
                     <TableCell>{bom.fcBom.fabricBSwitches}</TableCell>
                   </TableRow>
                   <TableRow>

@@ -1,28 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
+import { ROLE_GRADIENT as GRADIENT, ROLE_SOLID as DOT } from '@/features/topology/utils/roleStyle'
 
 export type Role = 'leaf' | 'spine' | 'oob' | 'fc' | 'fcb' | 'server' | 'cable' | 'power'
-
-// Literal class names so Tailwind can see them.
-const GRADIENT: Record<Role, string> = {
-  leaf: 'role-gradient-leaf',
-  spine: 'role-gradient-spine',
-  oob: 'role-gradient-oob',
-  fc: 'role-gradient-fc',
-  fcb: 'role-gradient-fcb',
-  server: 'role-gradient-server',
-  cable: 'role-gradient-cable',
-  power: 'role-gradient-power',
-}
-const DOT: Record<Role, string> = {
-  leaf: 'bg-role-leaf',
-  spine: 'bg-role-spine',
-  oob: 'bg-role-oob',
-  fc: 'bg-role-fc',
-  fcb: 'bg-role-fcb',
-  server: 'bg-role-server',
-  cable: 'bg-role-cable',
-  power: 'bg-role-power',
-}
 
 export function KpiTile({ tone, icon: Icon, value, label }: { tone: Role; icon: LucideIcon; value: string | number; label: string }) {
   return (
@@ -32,14 +11,14 @@ export function KpiTile({ tone, icon: Icon, value, label }: { tone: Role; icon: 
       </span>
       <div className="min-w-0">
         <div className="text-xl font-semibold leading-tight">{value}</div>
-        <div className="truncate text-xs text-muted-foreground">{label}</div>
+        <div className="text-xs leading-tight text-muted-foreground">{label}</div>
       </div>
     </div>
   )
 }
 
 export function KpiRow({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{children}</div>
+  return <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">{children}</div>
 }
 
 export function RoleDot({ tone }: { tone: Role }) {

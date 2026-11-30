@@ -121,7 +121,7 @@ function meshEdges(lower: Node<SwitchNodeData>[], upper: Node<SwitchNodeData>[])
       type: 'default',
       style: {
         stroke: '#64748b',
-        strokeOpacity: 0.3,
+        strokeOpacity: 0.85,
         strokeWidth: 1,
         ...(isFuture(l) || isFuture(u) ? { strokeDasharray: '6 4' } : {}),
       },

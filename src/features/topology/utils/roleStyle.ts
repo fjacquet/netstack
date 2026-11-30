@@ -30,7 +30,7 @@ export const ROLE_OF: Record<string, Role> = {
   spine: 'spine',
   aggregation: 'spine',
   core: 'spine',
-  border: 'spine',
+  border: 'leaf',
   oob: 'oob',
   'fc-switch': 'fc',
   'fc-switch-b': 'fcb',
