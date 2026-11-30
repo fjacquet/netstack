@@ -5,7 +5,7 @@
 NetStack designs a leaf-spine network. Each rack gets two leaf switches, so a single switch failure never cuts a server off. The spine switches join the leafs together.
 
 - **Leafs:** 2 leafs per rack.
-- **Spines:** at least 2 spines. Beyond that, more spines whenever the leafs outnumber the ports of one spine. With the default spine, one spine has ports for {{eth:spinePorts}} leafs.
+- **Spines:** one spine per {{eth:spinePorts}} leafs, rounded up, and never fewer than 2.
 - **Management:** one management (OOB) switch per rack, more when the rack needs more ports than one switch offers.
 - **Cables:** counted from links, not from ports, so the bill of materials never double counts.
 

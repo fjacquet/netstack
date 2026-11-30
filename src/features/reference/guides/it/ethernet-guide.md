@@ -5,7 +5,7 @@
 NetStack dimensiona una rete leaf-spine. Ogni rack riceve due switch leaf, così il guasto di un singolo switch non isola mai un server. Gli switch spine collegano i leaf tra loro.
 
 - **Leaf:** 2 leaf per rack.
-- **Spine:** almeno 2 spine. Oltre a questo, più spine non appena i leaf superano le porte di uno spine. Con lo spine predefinito, uno spine offre porte per {{eth:spinePorts}} leaf.
+- **Spine:** uno spine ogni {{eth:spinePorts}} leaf, arrotondato per eccesso, e mai meno di 2.
 - **Gestione:** uno switch di gestione (OOB) per rack, di più quando il rack richiede più porte di quante ne offra uno switch.
 - **Cavi:** conteggiati dai collegamenti e non dalle porte, così la distinta base (BOM) non conta mai due volte.
 
