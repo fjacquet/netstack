@@ -10,6 +10,9 @@ import { FABRIC_TECHS, LANE_SPEEDS, LINK_SPEEDS, NIC_VENDORS, SWITCH_VENDORS } f
 export const SwitchSpecSchema = z.object({
   /** Switch model identifier */
   modelId: z.string().min(1),
+  /** Overrides may omit both: they count as unverified with no source (ADR-0012) */
+  sourceUrl: z.url().or(z.literal('')).default(''),
+  verified: z.boolean().default(false),
   /** Role in the Leaf-Spine topology */
   role: z.enum(['leaf', 'spine', 'oob']),
   /** Number of server-facing (downlink) ports */

@@ -7,6 +7,10 @@
 export interface SwitchSpec {
   /** Switch model identifier (e.g., 'S5248F-ON') */
   modelId: string;
+  /** Source URL (vendor datasheet); empty on JSON overrides */
+  sourceUrl: string;
+  /** True only when the reference document marks every used figure official */
+  verified: boolean;
   /** Role in the Leaf-Spine topology */
   role: 'leaf' | 'spine' | 'oob';
   /** Number of server-facing (downlink) ports */
@@ -35,6 +39,10 @@ export interface SwitchSpec {
 export interface CableSpec {
   /** Cable technology */
   type: 'DAC' | 'AOC' | 'fiber';
+  /** Source URL (standard or vendor page) */
+  sourceUrl: string;
+  /** True only when the reference document marks every used figure official */
+  verified: boolean;
   /** Supported link speeds in GbE */
   speedGbE: number[];
   /** Maximum supported distance in meters (conservative / backwards-compat value) */

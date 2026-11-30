@@ -19,6 +19,8 @@ export const SWITCH_CATALOG = {
    */
   'S5248F-ON': {
     modelId: 'S5248F-ON',
+    sourceUrl: 'https://www.delltechnologies.com/asset/en-in/products/networking/technical-support/dell_emc_networking-s5200_on_spec_sheet.pdf',
+    verified: false,
     role: 'leaf',
     tier: ['access'],
     downlinkPorts: 48,
@@ -38,6 +40,8 @@ export const SWITCH_CATALOG = {
    */
   'S5232F-ON': {
     modelId: 'S5232F-ON',
+    sourceUrl: 'https://www.delltechnologies.com/asset/en-in/products/networking/technical-support/dell_emc_networking-s5200_on_spec_sheet.pdf',
+    verified: false,
     role: 'spine',
     tier: ['aggregation'],
     downlinkPorts: 32,          // 32 × 100GbE QSFP28 — one connection per leaf
@@ -54,6 +58,8 @@ export const SWITCH_CATALOG = {
    */
   'S5224F-ON': {
     modelId: 'S5224F-ON',
+    sourceUrl: 'https://www.delltechnologies.com/asset/en-in/products/networking/technical-support/dell_emc_networking-s5200_on_spec_sheet.pdf',
+    verified: true,
     role: 'leaf',
     tier: ['access'],
     downlinkPorts: 24,
@@ -70,6 +76,8 @@ export const SWITCH_CATALOG = {
    */
   'S5212F-ON': {
     modelId: 'S5212F-ON',
+    sourceUrl: 'https://www.delltechnologies.com/asset/en-in/products/networking/technical-support/dell_emc_networking-s5200_on_spec_sheet.pdf',
+    verified: true,
     role: 'leaf',
     tier: ['access'],
     downlinkPorts: 12,
@@ -87,6 +95,8 @@ export const SWITCH_CATALOG = {
    */
   'S5296F-ON': {
     modelId: 'S5296F-ON',
+    sourceUrl: 'https://www.delltechnologies.com/asset/en-in/products/networking/technical-support/dell_emc_networking-s5200_on_spec_sheet.pdf',
+    verified: false,
     role: 'leaf',
     tier: ['access'],
     downlinkPorts: 96,
@@ -104,6 +114,8 @@ export const SWITCH_CATALOG = {
    */
   'S3248T-ON': {
     modelId: 'S3248T-ON',
+    sourceUrl: 'https://www.dell.com/en-us/shop/ipovw/networking-s3248t-on',
+    verified: false,
     role: 'oob',
     downlinkPorts: 48,          // 48 × 1GbE RJ45 — OOB management ports
     downlinkSpeedGbE: 1,
@@ -119,6 +131,8 @@ export const SWITCH_CATALOG = {
    */
   'Z9264F-ON': {
     modelId: 'Z9264F-ON',
+    sourceUrl: 'https://www.delltechnologies.com/asset/en-vn/products/networking/technical-support/dell-emc-networking-z9264-on-spec-sheet.pdf',
+    verified: true,
     role: 'leaf',
     tier: ['access', 'aggregation'],
     downlinkPorts: 64,
@@ -138,6 +152,8 @@ export const SWITCH_CATALOG = {
    */
   'Z9332F-ON': {
     modelId: 'Z9332F-ON',
+    sourceUrl: 'https://dl.dell.com/content/manual52104333-dell-emc-powerswitch-z9332f-on-installation-guide-march-2022.pdf',
+    verified: false,
     role: 'spine',
     tier: ['aggregation', 'core'],
     downlinkPorts: 32,
@@ -157,6 +173,8 @@ export const SWITCH_CATALOG = {
    */
   'Z9432F-ON': {
     modelId: 'Z9432F-ON',
+    sourceUrl: 'https://dl.dell.com/topicspdf/networking-z9432f-on_Setup-Guide_en-us.pdf',
+    verified: false,
     role: 'spine',
     tier: ['aggregation', 'core'],
     downlinkPorts: 32,
