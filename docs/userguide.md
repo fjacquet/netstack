@@ -345,7 +345,18 @@ For the hardware values and sizing rules, see [HPC/AI hardware catalog](referenc
 
 ### Reference Page
 
-The **Reference** entry in the top navigation (`#/reference`) shows the two reference documents inside the app, with the same content as `docs/reference/`: the HPC/AI hardware catalog and the connectors, optics and cables tables. It works offline.
+The **Reference** entry in the top navigation (`#/reference`) shows the reference documents of the active mode, with the same content as `docs/reference/`. Switching mode changes the tabs and selects the first one. It works offline.
+
+| Mode | Documents |
+|------|-----------|
+| Ethernet | Ethernet hardware |
+| FC SAN | FC hardware |
+| Converged | Ethernet hardware, FC hardware |
+| HPC Cluster | HPC/AI hardware, Connectors/optics/cables, Reference architectures |
+
+### Sources appendix in the PDF
+
+Every PDF report ends with a **Sources** page, so you can justify the BOM to a customer. It has one row per distinct model, optic or cable class in the quoted BOM, with its vendor, role, mark and source link. A model used in two roles gets one row (for example "Leaf, Spine"). Generic cables appear as "DAC (generic)". The mark is **verified** when every figure NetStack uses matches an official source, and **check** for reseller, third-party or unpublished figures, and for entries without a source (JSON overrides). Check the "check" rows before a binding quote.
 
 ## Topology Diagram
 

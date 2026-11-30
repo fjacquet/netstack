@@ -23,3 +23,8 @@ Every figure carries a verification mark (official ✅ / reseller ⚠️ / unpub
 
 ## Follow-up
 JSON overrides for the HPC catalog are not wired: `HPCSwitchModelId` is a closed union, so wiring them needs dynamic model ids first. The unused `mergeHPCSwitchCatalog` was removed.
+
+## Amendment 2026-11-30: every mode, catalog fields, PDF appendix
+- The reference now covers every mode: `ethernet-hardware-catalog.md` (9 Dell switches, DAC/AOC/fiber) and `fc-hardware-catalog.md` (9 Brocade switches, 3 FC optics) join the HPC documents. The in-app Reference tab shows the documents of the active mode.
+- Built-in Ethernet switches, cable classes, FC switches and FC optics carry `sourceUrl` and `verified`, with the same rule as HPC: `verified: true` only when the document row is official on the figures used. A catalog value contradicted by an official source keeps its number, gets `verified: false`, and the discrepancy is recorded in the document. JSON overrides may omit both fields (they count as unverified, no source).
+- Every PDF ends with a Sources appendix: one row per model, optic or cable class present in the BOM (Model, Vendor, Role, Mark, Source). `verified` affects only this mark; no result, advisory or violation changes.

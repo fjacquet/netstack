@@ -496,5 +496,17 @@
     "connectors": "Connectors, optics, cables",
     "tabs": "Reference documents",
     "tableName": "{{doc}} – table {{n}}"
+  },
+  "sources": {
+    "title": "Sources",
+    "model": "Model",
+    "vendor": "Vendor",
+    "role": "Role",
+    "mark": "Mark",
+    "source": "Source",
+    "verified": "verified",
+    "check": "check",
+    "footer": "Figures come from vendor datasheets and standards as of {{date}}. Check rows marked \"check\" before a binding quote.",
+    "legend": "verified = every figure used matches an official source; check = reseller, third-party or unpublished figure, or no source."
   }
 }

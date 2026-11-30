@@ -1,7 +1,7 @@
 # Reference Tab per Mode, with Sources in the PDF — Design
 
 **Date:** 2026-11-30
-**Status:** Approved 2026-11-30
+**Status:** Implemented 2026-11-30
 **Builds on:** ADR-0026 (reference catalogs as documents, source of the app catalog). Branch `feat/reference-per-mode`, from `main`.
 
 ## 1. Intent

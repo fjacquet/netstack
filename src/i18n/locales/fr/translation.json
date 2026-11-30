@@ -496,5 +496,17 @@
     "connectors": "Connecteurs, optiques, câbles",
     "tabs": "Documents de référence",
     "tableName": "{{doc}} – tableau {{n}}"
+  },
+  "sources": {
+    "title": "Sources",
+    "model": "Modèle",
+    "vendor": "Constructeur",
+    "role": "Rôle",
+    "mark": "Statut",
+    "source": "Source",
+    "verified": "vérifié",
+    "check": "à vérifier",
+    "footer": "Les valeurs proviennent des fiches techniques constructeur et des normes au {{date}}. Vérifiez les lignes « à vérifier » avant une offre ferme.",
+    "legend": "vérifié = toutes les valeurs utilisées correspondent à une source officielle ; à vérifier = valeur revendeur, tierce ou non publiée, ou source absente."
   }
 }

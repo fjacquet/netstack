@@ -5,6 +5,8 @@ import { FCInputsPage } from './FCInputsPage'
 import { FCBOMPage } from './FCBOMPage'
 import { FCTopologyPage } from './FCTopologyPage'
 import { FCViolationsPage } from './FCViolationsPage'
+import { SourcesPage } from './SourcesPage'
+import { fcSourceRows } from '../sources'
 
 // Uses built-in Helvetica / Helvetica-Bold — no Font.register needed
 
@@ -31,6 +33,7 @@ export function FCNetStackDocument({ bom, pngFabricA, pngFabricB }: FCNetStackDo
       <FCBOMPage bom={bom} />
       <FCTopologyPage pngFabricA={pngFabricA} pngFabricB={pngFabricB} />
       {bom.violations.length > 0 && <FCViolationsPage violations={bom.violations} />}
+      <SourcesPage rows={fcSourceRows(bom)} date={generatedDate} />
     </Document>
   )
 }

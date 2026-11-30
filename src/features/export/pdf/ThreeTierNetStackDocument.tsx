@@ -5,6 +5,8 @@ import { ThreeTierInputsPage } from './ThreeTierInputsPage'
 import { ThreeTierBOMPage } from './ThreeTierBOMPage'
 import { TopologyPage } from './TopologyPage'
 import { ThreeTierViolationsPage } from './ThreeTierViolationsPage'
+import { SourcesPage } from './SourcesPage'
+import { threeTierSourceRows } from '../sources'
 
 // Uses built-in Helvetica / Helvetica-Bold -- no Font.register needed
 
@@ -34,6 +36,7 @@ export function ThreeTierNetStackDocument({ bom, topoDiagramPng }: ThreeTierNetS
       <ThreeTierBOMPage bom={bom} />
       <TopologyPage topoDiagramPng={topoDiagramPng} />
       {bom.violations.length > 0 && <ThreeTierViolationsPage violations={bom.violations} />}
+      <SourcesPage rows={threeTierSourceRows(bom)} date={generatedDate} />
     </Document>
   )
 }

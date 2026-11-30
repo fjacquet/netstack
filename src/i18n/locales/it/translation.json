@@ -496,5 +496,17 @@
     "connectors": "Connettori, ottiche, cavi",
     "tabs": "Documenti di riferimento",
     "tableName": "{{doc}} – tabella {{n}}"
+  },
+  "sources": {
+    "title": "Fonti",
+    "model": "Modello",
+    "vendor": "Produttore",
+    "role": "Ruolo",
+    "mark": "Stato",
+    "source": "Fonte",
+    "verified": "verificato",
+    "check": "da verificare",
+    "footer": "I valori provengono da schede tecniche dei produttori e da standard, aggiornati al {{date}}. Controllare le righe «da verificare» prima di un'offerta vincolante.",
+    "legend": "verificato = tutti i valori usati corrispondono a una fonte ufficiale; da verificare = valore di rivenditore, di terzi o non pubblicato, oppure fonte assente."
   }
 }
