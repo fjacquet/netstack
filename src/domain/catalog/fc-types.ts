@@ -21,6 +21,10 @@
 export interface FCSwitchSpec {
   /** Switch model identifier (e.g., 'G720') */
   modelId: string;
+  /** Source URL (vendor datasheet); empty on JSON overrides */
+  sourceUrl: string;
+  /** True only when the reference document marks every used figure official */
+  verified: boolean;
   /** Hardware generation (7 = Gen 7 / Fibre Channel 64G, 8 = Gen 8 / Fibre Channel 128G) */
   generation: 7 | 8;
   /** Maximum native FC port speed in Gbps */
@@ -64,6 +68,10 @@ export interface FCSwitchSpec {
 export interface FCOpticsSpec {
   /** Structural discriminant — never 'ethernet' */
   protocol: 'fibre-channel';
+  /** Source URL (vendor datasheet); empty on JSON overrides */
+  sourceUrl: string;
+  /** True only when the reference document marks every used figure official */
+  verified: boolean;
   /** FC line rate in Gbps */
   speedGbps: 32 | 64 | 128;
   /** Physical transceiver form factor */

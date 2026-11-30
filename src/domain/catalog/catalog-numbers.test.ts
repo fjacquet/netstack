@@ -1,0 +1,341 @@
+import { describe, it, expect } from 'vitest';
+import { SWITCH_CATALOG } from './hardware';
+import { CABLE_CATALOG } from './cables';
+import { FC_SWITCH_CATALOG, FC_OPTICS_CATALOG } from './brocade';
+
+/** Review Focus 5: source metadata never changes a numeric catalog value. */
+const strip = (c: Record<string, object>) =>
+  Object.fromEntries(
+    Object.entries(c).map(([k, v]) => {
+      const { sourceUrl: _s, verified: _v, ...rest } = v as Record<string, unknown>;
+      return [k, rest];
+    }),
+  );
+
+describe('catalog numeric values are frozen', () => {
+  it('Ethernet switches', () => { expect(strip(SWITCH_CATALOG)).toMatchInlineSnapshot(`
+    {
+      "S3248T-ON": {
+        "downlinkPorts": 48,
+        "downlinkSpeedGbE": 1,
+        "maxPowerW": 550,
+        "modelId": "S3248T-ON",
+        "role": "oob",
+        "uplinkPorts": 4,
+        "uplinkSpeedGbE": 10,
+      },
+      "S5212F-ON": {
+        "downlinkPorts": 12,
+        "downlinkSpeedGbE": 25,
+        "maxPowerW": 304,
+        "modelId": "S5212F-ON",
+        "role": "leaf",
+        "switchingCapacityTbps": 1.08,
+        "tier": [
+          "access",
+        ],
+        "uplinkPorts": 3,
+        "uplinkSpeedGbE": 100,
+      },
+      "S5224F-ON": {
+        "downlinkPorts": 24,
+        "downlinkSpeedGbE": 25,
+        "maxPowerW": 455,
+        "modelId": "S5224F-ON",
+        "role": "leaf",
+        "switchingCapacityTbps": 1.08,
+        "tier": [
+          "access",
+        ],
+        "uplinkPorts": 4,
+        "uplinkSpeedGbE": 100,
+      },
+      "S5232F-ON": {
+        "downlinkPorts": 32,
+        "downlinkSpeedGbE": 100,
+        "maxPowerW": 635,
+        "modelId": "S5232F-ON",
+        "role": "spine",
+        "switchingCapacityTbps": 3.2,
+        "tier": [
+          "aggregation",
+        ],
+        "typicalPowerW": 360,
+        "uplinkPorts": 0,
+      },
+      "S5248F-ON": {
+        "additionalUplinkPorts": 2,
+        "downlinkPorts": 48,
+        "downlinkSpeedGbE": 25,
+        "maxPowerW": 647,
+        "modelId": "S5248F-ON",
+        "role": "leaf",
+        "switchingCapacityTbps": 2,
+        "tier": [
+          "access",
+        ],
+        "typicalPowerW": 310,
+        "uplinkPorts": 4,
+        "uplinkSpeedGbE": 100,
+      },
+      "S5296F-ON": {
+        "downlinkPorts": 96,
+        "downlinkSpeedGbE": 25,
+        "maxPowerW": 893,
+        "modelId": "S5296F-ON",
+        "role": "leaf",
+        "switchingCapacityTbps": 6.4,
+        "tier": [
+          "access",
+        ],
+        "uplinkPorts": 8,
+        "uplinkSpeedGbE": 100,
+      },
+      "Z9264F-ON": {
+        "downlinkPorts": 64,
+        "downlinkSpeedGbE": 100,
+        "maxPowerW": 750,
+        "modelId": "Z9264F-ON",
+        "role": "leaf",
+        "switchingCapacityTbps": 12.8,
+        "tier": [
+          "access",
+          "aggregation",
+        ],
+        "typicalPowerW": 340,
+        "uHeight": 2,
+        "uplinkPorts": 0,
+        "uplinkSpeedGbE": 100,
+      },
+      "Z9332F-ON": {
+        "downlinkPorts": 32,
+        "downlinkSpeedGbE": 400,
+        "maxPowerW": 1500,
+        "modelId": "Z9332F-ON",
+        "role": "spine",
+        "switchingCapacityTbps": 25.6,
+        "tier": [
+          "aggregation",
+          "core",
+        ],
+        "typicalPowerW": 900,
+        "uHeight": 1,
+        "uplinkPorts": 0,
+        "uplinkSpeedGbE": 400,
+      },
+      "Z9432F-ON": {
+        "downlinkPorts": 32,
+        "downlinkSpeedGbE": 400,
+        "maxPowerW": 1404,
+        "modelId": "Z9432F-ON",
+        "role": "spine",
+        "switchingCapacityTbps": 25.6,
+        "tier": [
+          "aggregation",
+          "core",
+        ],
+        "typicalPowerW": 900,
+        "uHeight": 1,
+        "uplinkPorts": 0,
+        "uplinkSpeedGbE": 400,
+      },
+    }
+  `); });
+  it('cables', () => { expect(strip(CABLE_CATALOG)).toMatchInlineSnapshot(`
+    {
+      "AOC": {
+        "maxDistanceM": 30,
+        "speedGbE": [
+          25,
+          100,
+        ],
+        "type": "AOC",
+      },
+      "DAC": {
+        "maxDistanceBySpeed": {
+          "100": 5,
+          "25": 3,
+        },
+        "maxDistanceM": 3,
+        "speedGbE": [
+          25,
+          100,
+        ],
+        "type": "DAC",
+      },
+      "fiber": {
+        "maxDistanceM": 10000,
+        "speedGbE": [
+          25,
+          100,
+        ],
+        "type": "fiber",
+      },
+    }
+  `); });
+  it('FC switches', () => { expect(strip(FC_SWITCH_CATALOG)).toMatchInlineSnapshot(`
+    {
+      "7850": {
+        "basePorts": 24,
+        "formFactor": "fixed",
+        "generation": 7,
+        "maxIslPorts": 18,
+        "maxPowerW": 200,
+        "modelId": "7850",
+        "podLicenseUnit": 0,
+        "role": "extension",
+        "speedGbps": 64,
+        "totalPorts": 24,
+        "uHeight": 1,
+      },
+      "G710": {
+        "basePorts": 8,
+        "formFactor": "fixed",
+        "generation": 7,
+        "maxIslPorts": 6,
+        "maxPowerW": 150,
+        "modelId": "G710",
+        "podLicenseUnit": 8,
+        "role": "edge",
+        "speedGbps": 64,
+        "totalPorts": 24,
+        "uHeight": 1,
+      },
+      "G720": {
+        "basePorts": 24,
+        "formFactor": "fixed",
+        "generation": 7,
+        "maxIslPorts": 16,
+        "maxPowerW": 700,
+        "modelId": "G720",
+        "podLicenseUnit": 8,
+        "role": "edge",
+        "sfpDDPorts": 8,
+        "speedGbps": 64,
+        "totalPorts": 64,
+        "typicalPowerW": 349,
+        "uHeight": 1,
+      },
+      "G730": {
+        "basePorts": 48,
+        "formFactor": "fixed",
+        "generation": 7,
+        "maxIslPorts": 32,
+        "maxPowerW": 1100,
+        "modelId": "G730",
+        "podLicenseUnit": 8,
+        "role": "edge",
+        "sfpDDPorts": 16,
+        "speedGbps": 64,
+        "totalPorts": 128,
+        "typicalPowerW": 969,
+        "uHeight": 2,
+      },
+      "G820": {
+        "basePorts": 24,
+        "formFactor": "fixed",
+        "generation": 8,
+        "maxIslPorts": 16,
+        "maxPowerW": 650,
+        "modelId": "G820",
+        "podLicenseUnit": 8,
+        "role": "edge",
+        "speedGbps": 128,
+        "totalPorts": 56,
+        "typicalPowerW": 336,
+        "uHeight": 1,
+      },
+      "X7-4": {
+        "basePorts": 256,
+        "bladeSlotsCount": 4,
+        "formFactor": "director",
+        "generation": 7,
+        "maxIslPorts": 16,
+        "maxPowerW": 2000,
+        "modelId": "X7-4",
+        "podLicenseUnit": 0,
+        "portsPerBlade": 64,
+        "role": "director",
+        "speedGbps": 64,
+        "totalPorts": 256,
+        "uHeight": 8,
+      },
+      "X7-8": {
+        "basePorts": 512,
+        "bladeSlotsCount": 8,
+        "formFactor": "director",
+        "generation": 7,
+        "maxIslPorts": 32,
+        "maxPowerW": 4000,
+        "modelId": "X7-8",
+        "podLicenseUnit": 0,
+        "portsPerBlade": 64,
+        "role": "director",
+        "speedGbps": 64,
+        "totalPorts": 512,
+        "uHeight": 14,
+      },
+      "X8-4": {
+        "basePorts": 192,
+        "bladeSlotsCount": 4,
+        "formFactor": "director",
+        "generation": 8,
+        "maxIslPorts": 16,
+        "maxPowerW": 2000,
+        "modelId": "X8-4",
+        "podLicenseUnit": 0,
+        "portsPerBlade": 48,
+        "role": "director",
+        "speedGbps": 128,
+        "totalPorts": 192,
+        "uHeight": 9,
+      },
+      "X8-8": {
+        "basePorts": 384,
+        "bladeSlotsCount": 8,
+        "formFactor": "director",
+        "generation": 8,
+        "maxIslPorts": 32,
+        "maxPowerW": 4000,
+        "modelId": "X8-8",
+        "podLicenseUnit": 0,
+        "portsPerBlade": 48,
+        "role": "director",
+        "speedGbps": 128,
+        "totalPorts": 384,
+        "uHeight": 14,
+      },
+    }
+  `); });
+  it('FC optics', () => { expect(strip(FC_OPTICS_CATALOG)).toMatchInlineSnapshot(`
+    {
+      "FC-128G-SW-SFP+": {
+        "connectorType": "LC-duplex",
+        "formFactor": "SFP+",
+        "maxDistanceM": 100,
+        "protocol": "fibre-channel",
+        "speedGbps": 128,
+        "useCase": "128G short-wavelength, OM4 multimode, G820",
+        "wavelengthNm": 850,
+      },
+      "FC-32G-SW-SFP28": {
+        "connectorType": "LC-duplex",
+        "formFactor": "SFP28",
+        "maxDistanceM": 100,
+        "protocol": "fibre-channel",
+        "speedGbps": 32,
+        "useCase": "32G short-wavelength, OM4 multimode, intra-rack",
+        "wavelengthNm": 850,
+      },
+      "FC-64G-SW-SFP+": {
+        "connectorType": "LC-duplex",
+        "formFactor": "SFP+",
+        "maxDistanceM": 100,
+        "protocol": "fibre-channel",
+        "speedGbps": 64,
+        "useCase": "64G short-wavelength, OM4 multimode, G720/G730",
+        "wavelengthNm": 850,
+      },
+    }
+  `); });
+});

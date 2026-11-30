@@ -12,7 +12,7 @@ import {
   switchModelsFor,
 } from './hpc';
 import { calculateHPCBOM } from '../engine/hpc-sizing';
-import { LANE_SPEEDS, LINK_SPEEDS } from './hpc-types';
+import { CAGE_FORMS, LANE_SPEEDS, LINK_SPEEDS } from './hpc-types';
 
 describe('switchModelsFor', () => {
   it('ethernet lists SN5600 but not QM9700', () => {
@@ -149,5 +149,17 @@ describe('normalizeFabric', () => {
     expect(f.linkSpeedGbps).toBe(100);
     const g = normalizeFabric({ ...f, leafModel: 'SN4700', spineModel: 'SN4700', linkSpeedGbps: 800 });
     expect(g.linkSpeedGbps).toBe(400);
+  });
+});
+
+describe('HPC cage form factor', () => {
+  it('every switch and NIC has a cage from the enum', () => {
+    for (const spec of [...Object.values(HPC_SWITCH_CATALOG), ...Object.values(HPC_NIC_CATALOG)]) {
+      expect(CAGE_FORMS, spec.modelId).toContain(spec.cage);
+    }
+  });
+  it('maps the anchor models', () => {
+    expect(HPC_SWITCH_CATALOG['QM9700'].cage).toBe('OSFP');
+    expect(HPC_NIC_CATALOG['CX7-QSFP112'].cage).toBe('QSFP112');
   });
 });

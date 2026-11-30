@@ -19,6 +19,8 @@ export const FC_SWITCH_CATALOG = {
    */
   'G710': {
     modelId: 'G710',
+    sourceUrl: 'https://docs.broadcom.com/doc/G710-Switch-PB',
+    verified: false,
     generation: 7,
     speedGbps: 64,
     totalPorts: 24,
@@ -38,6 +40,8 @@ export const FC_SWITCH_CATALOG = {
    */
   'G720': {
     modelId: 'G720',
+    sourceUrl: 'https://docs.broadcom.com/doc/G720-Switch-PB',
+    verified: false,
     generation: 7,
     speedGbps: 64,
     totalPorts: 64,
@@ -58,6 +62,8 @@ export const FC_SWITCH_CATALOG = {
    */
   'G730': {
     modelId: 'G730',
+    sourceUrl: 'https://docs.broadcom.com/doc/G730-Switch-PB',
+    verified: false,
     generation: 7,
     speedGbps: 64,
     totalPorts: 128,
@@ -79,6 +85,8 @@ export const FC_SWITCH_CATALOG = {
    */
   'X7-4': {
     modelId: 'X7-4',
+    sourceUrl: 'https://docs.broadcom.com/doc/X7-Director-PB',
+    verified: false,
     generation: 7,
     speedGbps: 64,
     totalPorts: 256,
@@ -100,6 +108,8 @@ export const FC_SWITCH_CATALOG = {
    */
   'X7-8': {
     modelId: 'X7-8',
+    sourceUrl: 'https://docs.broadcom.com/doc/X7-Director-PB',
+    verified: false,
     generation: 7,
     speedGbps: 64,
     totalPorts: 512,
@@ -122,6 +132,8 @@ export const FC_SWITCH_CATALOG = {
    */
   '7850': {
     modelId: '7850',
+    sourceUrl: 'https://docs.broadcom.com/doc/7850-Extension-PB',
+    verified: false,
     generation: 7,
     speedGbps: 64,
     totalPorts: 24,
@@ -140,6 +152,8 @@ export const FC_SWITCH_CATALOG = {
    */
   'G820': {
     modelId: 'G820',
+    sourceUrl: 'https://docs.broadcom.com/doc/G820-Switch-PB',
+    verified: false,
     generation: 8,
     speedGbps: 128,
     totalPorts: 56,
@@ -161,6 +175,8 @@ export const FC_SWITCH_CATALOG = {
    */
   'X8-4': {
     modelId: 'X8-4',
+    sourceUrl: 'https://docs.broadcom.com/doc/X8-Director-PB',
+    verified: false,
     generation: 8,
     speedGbps: 128,
     totalPorts: 192,
@@ -183,6 +199,8 @@ export const FC_SWITCH_CATALOG = {
    */
   'X8-8': {
     modelId: 'X8-8',
+    sourceUrl: 'https://docs.broadcom.com/doc/X8-Director-PB',
+    verified: false,
     generation: 8,
     speedGbps: 128,
     totalPorts: 384,
@@ -217,6 +235,8 @@ export const FC_OPTICS_CATALOG = {
    */
   'FC-32G-SW-SFP28': {
     protocol: 'fibre-channel' as const,
+    sourceUrl: 'https://docs.broadcom.com/doc/GA-DS-2048',
+    verified: false,
     speedGbps: 32,
     formFactor: 'SFP28',
     wavelengthNm: 850,
@@ -230,6 +250,8 @@ export const FC_OPTICS_CATALOG = {
    */
   'FC-64G-SW-SFP+': {
     protocol: 'fibre-channel' as const,
+    sourceUrl: 'https://docs.broadcom.com/doc/Brocade-64G-SWL-SFP+-Transceiver-Product-Brief',
+    verified: true,
     speedGbps: 64,
     formFactor: 'SFP+',
     wavelengthNm: 850,
@@ -243,6 +265,8 @@ export const FC_OPTICS_CATALOG = {
    */
   'FC-128G-SW-SFP+': {
     protocol: 'fibre-channel' as const,
+    sourceUrl: 'https://docs.broadcom.com/doc/G820-Switch-PB',
+    verified: false,
     speedGbps: 128,
     formFactor: 'SFP+',
     wavelengthNm: 850,

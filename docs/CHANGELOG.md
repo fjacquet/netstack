@@ -6,7 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-11-30
+
 ### Added
+- **Reference per mode** — the Reference tab shows the documents of the active mode (Ethernet hardware, FC hardware, or both in converged); new `ethernet-hardware-catalog.md` and `fc-hardware-catalog.md`; `sourceUrl` and `verified` on every built-in Ethernet switch, cable class, FC switch and FC optic (catalog numbers unchanged).
+- **PDF Sources appendix** — last page of every PDF (Ethernet, three-tier, FC, converged, HPC): one row per model, optic or cable class in the BOM with vendor, role and source link. `sources.*` keys in FR, EN, DE, IT.
+- **PDF connectivity justification** — the last PDF page is now "Connectivity and sources": a table per link type (count, ports, speed, medium with fiber grade and connector, distance vs reach, reason) before the hardware sources; the Mark column and the "verified"/"check" text are removed from the PDF (the reference documents keep their marks) and replaced by a footer note. `connectivity.*` keys in FR, EN, DE, IT.
 - **HPC Cluster mode** — fourth mode sizing InfiniBand or Ethernet fat-tree compute (and optional storage) fabrics for HPC/AI clusters, with a frontend/OOB network, phased growth (to order / existing / target), day-one or pro-rata spine policy, UFM appliances, cabling per tier and medium, topology, rack elevation, CSV and PDF export.
 - HPC catalogs: NVIDIA QM9700, QM9790, Q3400-RA, SN5600, SN5610, Dell Z9864F-ON and Z9432F-ON (unverified), ConnectX-7 and ConnectX-8 NICs, and cable reach by medium.
 - Alerts: `HPC_NODE_COUNT_EXCEEDS_TARGET`, `HPC_SWITCH_TECH_MISMATCH`, `HPC_SPEED_UNSUPPORTED`, `HPC_FABRIC_CAPACITY_EXCEEDED` (violations); `HPC_RECABLING_REQUIRED`, `HPC_REACH_EXCEEDED`, `HPC_UNVERIFIED_CATALOG`, `HPC_SPINE_ROUNDING` (advisories).

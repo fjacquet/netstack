@@ -26,6 +26,10 @@ export const SWITCH_VENDORS = ['nvidia', 'dell'] as const;
 /** Broadcom NICs are Ethernet only (ADR-0028); switches stay Dell + NVIDIA. */
 export const NIC_VENDORS = ['nvidia', 'broadcom'] as const;
 
+/** Physical cage (connector) form factor of a switch port or NIC port. */
+export const CAGE_FORMS = ['OSFP', 'OSFP224', 'QSFP112', 'QSFP56', 'QSFP28', 'QSFP-DD', 'SFP28'] as const;
+export type CageForm = (typeof CAGE_FORMS)[number];
+
 export const CABLE_MEDIA = ['dac', 'active-copper', 'aoc', 'optics'] as const;
 export type CableMedium = (typeof CABLE_MEDIA)[number];
 

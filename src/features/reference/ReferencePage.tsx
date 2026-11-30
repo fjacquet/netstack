@@ -9,15 +9,28 @@ import { useTranslation } from 'react-i18next'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import type { AppMode } from '@/domain/schemas/mode'
 import catalogMd from '../../../docs/reference/hpc-ai-hardware-catalog.md?raw'
 import connectorsMd from '../../../docs/reference/connectors-optics-cables.md?raw'
+import architecturesMd from '../../../docs/reference/rail-optimized-reference-architectures.md?raw'
+import ethernetMd from '../../../docs/reference/ethernet-hardware-catalog.md?raw'
+import fcMd from '../../../docs/reference/fc-hardware-catalog.md?raw'
 
-const DOCS = [
-  { id: 'hardware', labelKey: 'reference.hardware', md: catalogMd },
-  { id: 'connectors', labelKey: 'reference.connectors', md: connectorsMd },
-] as const
+const ETHERNET = { id: 'ethernet', labelKey: 'reference.ethernet', md: ethernetMd } as const
+const FC = { id: 'fc', labelKey: 'reference.fc', md: fcMd } as const
 
-type DocId = (typeof DOCS)[number]['id']
+const DOCS_BY_MODE: Record<AppMode, readonly { id: string; labelKey: string; md: string }[]> = {
+  ethernet: [ETHERNET],
+  fc: [FC],
+  converged: [ETHERNET, FC],
+  hpc: [
+    { id: 'hardware', labelKey: 'reference.hardware', md: catalogMd },
+    { id: 'connectors', labelKey: 'reference.connectors', md: connectorsMd },
+    { id: 'architectures', labelKey: 'reference.architectures', md: architecturesMd },
+  ],
+}
+
+type DocId = string
 
 const TAB_CLASS =
   'flex-none rounded-none bg-transparent relative data-[state=active]:bg-transparent data-[state=active]:shadow-none ' +
@@ -81,9 +94,14 @@ function Panel({ id, active, onFound, children }: { id: DocId; active: boolean; 
   )
 }
 
-export default function ReferencePage() {
+export default function ReferencePage({ mode }: { mode: AppMode }) {
+  // Keyed on mode: the tab state restarts on the first document, no stale tab id
+  return <ModeDocs key={mode} docs={DOCS_BY_MODE[mode]} />
+}
+
+function ModeDocs({ docs: DOCS }: { docs: (typeof DOCS_BY_MODE)[AppMode] }) {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<DocId>('hardware')
+  const [tab, setTab] = useState<DocId>(DOCS[0].id)
   const components = useMemo(
     () =>
       Object.fromEntries(
@@ -92,7 +110,7 @@ export default function ReferencePage() {
           markdownComponents(regionNames(d.md, (n) => t('reference.tableName', { doc: t(d.labelKey), n }))),
         ]),
       ) as Record<DocId, Components>,
-    [t],
+    [t, DOCS],
   )
   return (
     <Tabs value={tab} onValueChange={(v) => setTab(v as DocId)} className="p-4">

@@ -11,6 +11,8 @@ import type { SwitchSpec } from './types';
 const BASE_CATALOG: Record<string, SwitchSpec> = {
   'S5248F-ON': {
     modelId: 'S5248F-ON',
+    sourceUrl: '',
+    verified: false,
     role: 'leaf',
     downlinkPorts: 48,
     downlinkSpeedGbE: 25,
@@ -23,6 +25,8 @@ const BASE_CATALOG: Record<string, SwitchSpec> = {
   },
   'S5232F-ON': {
     modelId: 'S5232F-ON',
+    sourceUrl: '',
+    verified: false,
     role: 'spine',
     downlinkPorts: 32,
     downlinkSpeedGbE: 100,
@@ -33,6 +37,8 @@ const BASE_CATALOG: Record<string, SwitchSpec> = {
   },
   'S3248T-ON': {
     modelId: 'S3248T-ON',
+    sourceUrl: '',
+    verified: false,
     role: 'oob',
     downlinkPorts: 48,
     downlinkSpeedGbE: 1,

@@ -7,6 +7,9 @@ import { CoverPage } from './CoverPage'
 import { BOMPage } from './BOMPage'
 import { HPCFabricPage } from './HPCFabricPage'
 import { ViolationsPage } from './ViolationsPage'
+import { SourcesPage } from './SourcesPage'
+import { hpcSourceRows } from '../sources'
+import { hpcConnectivityRows } from '../connectivity'
 
 const styles = StyleSheet.create({
   page: { padding: 40, fontFamily: 'Helvetica', fontSize: 11, backgroundColor: '#ffffff', color: '#111111' },
@@ -50,6 +53,7 @@ export function HPCNetStackDocument({ bom }: HPCNetStackDocumentProps) {
           ))}
         </Page>
       )}
+      <SourcesPage rows={hpcSourceRows(bom)} connectivity={hpcConnectivityRows(bom)} />
     </Document>
   )
 }

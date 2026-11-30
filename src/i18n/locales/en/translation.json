@@ -489,9 +489,59 @@
     }
   },
   "reference": {
+    "ethernet": "Ethernet hardware",
+    "fc": "FC hardware",
+    "architectures": "Reference architectures",
     "hardware": "Hardware catalog",
     "connectors": "Connectors, optics, cables",
     "tabs": "Reference documents",
     "tableName": "{{doc}} – table {{n}}"
+  },
+  "sources": {
+    "title": "Connectivity and sources",
+    "model": "Model",
+    "vendor": "Vendor",
+    "role": "Role",
+    "source": "Source",
+    "footer": "Some figures need confirmation before a binding quote; see the reference documents."
+  },
+  "connectivity": {
+    "link": "Link",
+    "count": "Count",
+    "ports": "Ports",
+    "speed": "Speed",
+    "medium": "Medium",
+    "distance": "Distance / max reach",
+    "why": "Why",
+    "hardware": "Hardware sources",
+    "fabric": {
+      "compute": "Compute",
+      "storage": "Storage",
+      "frontend": "Frontend"
+    },
+    "links": {
+      "serverLeaf": "Server to leaf",
+      "leafSpine": "Leaf to spine",
+      "vlt": "VLT",
+      "oob": "Out-of-band",
+      "accessAgg": "Access to aggregation",
+      "aggCore": "Aggregation to core",
+      "fcHost": "FC host and storage",
+      "fcIsl": "FC ISL",
+      "nodeLeaf": "Node to leaf",
+      "leafUpper": "Leaf to upper tier",
+      "aggSpine": "Aggregation to spine",
+      "global": "Global"
+    },
+    "reason": {
+      "withinCopper": "{{distance}} m is within the {{reach}} m reach of copper at {{speed}}G: lowest cost and power.",
+      "aocChosen": "AOC selected: up to {{reach}} m without separate optics.",
+      "opticsBeyondCopper": "{{distance}} m exceeds copper reach ({{reach}} m): optics required.",
+      "opticsChosen": "Optics selected: {{variant}} reaches {{reach}} m.",
+      "beyondReach": "{{distance}} m exceeds the {{reach}} m reach of {{medium}}: see the reach advisory.",
+      "rj45": "Management at 1G over RJ45 copper.",
+      "vlt": "Leaf pair interconnect, adjacent switches.",
+      "fcOptic": "Fibre Channel uses {{variant}}, up to {{reach}} m."
+    }
   }
 }
