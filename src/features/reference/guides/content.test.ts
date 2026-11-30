@@ -22,8 +22,8 @@ const inProse = (md: string) => {
 }
 
 describe('English guide pages', () => {
-  it('exist for ethernet and fc', () => {
-    expect(EN.map(([p]) => p.slice(5, -3)).sort()).toEqual(expect.arrayContaining(['ethernet-cables', 'ethernet-guide', 'fc-guide', 'fc-optics']))
+  it('exist for ethernet, fc and hpc', () => {
+    expect(EN.map(([p]) => p.slice(5, -3)).sort()).toEqual(expect.arrayContaining(['ethernet-cables', 'ethernet-guide', 'fc-guide', 'fc-optics', 'hpc-architectures', 'hpc-cables', 'hpc-hardware']))
   })
   describe.each(EN)('%s', (path, md) => {
     it('has valid directives, resolvable tokens and one "when" line per model', () => {
