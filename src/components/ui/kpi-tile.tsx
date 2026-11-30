@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { ROLE_GRADIENT as GRADIENT, ROLE_SOLID as DOT } from '@/features/topology/utils/roleStyle'
+import { ROLE_GRADIENT as GRADIENT, ROLE_SOLID as DOT } from '@/lib/roleStyle'
 
 export type Role = 'leaf' | 'spine' | 'oob' | 'fc' | 'fcb' | 'server' | 'cable' | 'power'
 

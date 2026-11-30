@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { getSaturationBorderClass } from '@/features/topology/utils/saturation'
-import { ROLE_OF, ROLE_SOLID } from '@/features/topology/utils/roleStyle'
+import { ROLE_OF, ROLE_SOLID } from '@/lib/roleStyle'
 import type { RackDevice as RackDeviceType } from './types'
 
 interface RackDeviceProps {

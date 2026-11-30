@@ -4,7 +4,7 @@ import { Network, Share2, Monitor, Globe } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { SwitchNodeData } from '../types'
 import { getSaturationBorderClass } from '../utils/saturation'
-import { ROLE_GRADIENT, ROLE_OF } from '../utils/roleStyle'
+import { ROLE_GRADIENT, ROLE_OF } from '@/lib/roleStyle'
 
 type SwitchNodeType = Node<SwitchNodeData, 'switchNode'>
 

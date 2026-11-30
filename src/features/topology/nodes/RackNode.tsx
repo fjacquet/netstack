@@ -2,7 +2,7 @@ import { Handle, Position } from '@xyflow/react'
 import type { NodeProps, Node } from '@xyflow/react'
 import { Server } from 'lucide-react'
 import type { RackNodeData } from '../types'
-import { ROLE_GRADIENT } from '../utils/roleStyle'
+import { ROLE_GRADIENT } from '@/lib/roleStyle'
 
 type RackNodeType = Node<RackNodeData, 'rackNode'>
 
