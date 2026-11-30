@@ -149,10 +149,11 @@ describe('BOMPanel', () => {
       expect(screen.getByText('S5232F-ON')).toBeInTheDocument()
       // OOB model name
       expect(screen.getByText('S3248T-ON')).toBeInTheDocument()
-      // Quantities (3 appears in both OOB switches and VLT cables)
-      expect(screen.getByText('6')).toBeInTheDocument()
-      expect(screen.getByText('4')).toBeInTheDocument()
-      expect(screen.getAllByText('3').length).toBeGreaterThanOrEqual(1)
+      // Quantities, read from each switch row (tiles repeat the same numbers)
+      const qty = (model: string) => (screen.getByText(model).closest('tr') as HTMLElement).querySelectorAll('td')[2].textContent
+      expect(qty('S5248F-ON')).toBe('6')
+      expect(qty('S5232F-ON')).toBe('4')
+      expect(qty('S3248T-ON')).toBe('3')
     })
 
     it('renders empty state when bom is null', () => {
@@ -358,6 +359,33 @@ describe('BOMPanel', () => {
 
       expect(screen.getByTestId('existing-spines-label')).toBeInTheDocument()
       expect(screen.getByTestId('existing-spines-label').textContent).toContain('infra.existingLabel')
+    })
+  })
+  // ── KPI tiles and role dots ─────────────────────────────────────────────
+
+  describe('KPI tiles', () => {
+    const tileValue = (label: string) =>
+      (screen.getByText(label).closest('[data-testid="kpi-tile"]') as HTMLElement).querySelector('.text-xl')?.textContent
+
+    it('renders leafs, spines, oob, cables and power tiles from the BOM', () => {
+      const bom = makeBom({ leafSwitches: 6, spineSwitches: 4, oobSwitches: 3 })
+      mockStore({ bom, threeTierBom: null, violations: [] })
+      render(<BOMPanel />, { wrapper: Wrapper })
+
+      expect(tileValue('kpi.leafs')).toBe(String(bom.leafSwitches))
+      expect(tileValue('kpi.spines')).toBe(String(bom.spineSwitches))
+      expect(tileValue('kpi.oob')).toBe(String(bom.oobSwitches))
+      expect(tileValue('kpi.cables')).toBe(String(bom.leafSpineCables + bom.serverLeafCables + bom.serverOobCables + bom.vltCables))
+      expect(tileValue('kpi.power')).toMatch(/^\d+\.\d kW$/)
+    })
+
+    it('puts a role dot before each switch row', () => {
+      mockStore({ bom: makeBom(), threeTierBom: null, violations: [] })
+      render(<BOMPanel />, { wrapper: Wrapper })
+      for (const [model, role] of [['S5248F-ON', 'leaf'], ['S5232F-ON', 'spine'], ['S3248T-ON', 'oob']]) {
+        const row = screen.getByText(model).closest('tr') as HTMLElement
+        expect(row.querySelector(`[data-testid="role-dot-${role}"]`)?.className).toContain(`bg-role-${role}`)
+      }
     })
   })
 })

@@ -213,4 +213,17 @@ describe('HPCBOMPanel Dragonfly+', () => {
     const card = screen.getByTestId('hpc-fabric-compute')
     expect(within(card).getByText(/global —:1/)).toBeTruthy()
   })
+
+  it('KPI tiles come from the BOM', () => {
+    renderPanel()
+    const { bom } = useHPCResultStore.getState()
+    const fabrics = [bom!.compute, bom!.storage].filter((f) => f !== null)
+    const sum = (f: (x: NonNullable<typeof fabrics[number]>) => number) => String(fabrics.reduce((a, x) => a + f(x), 0))
+    const tile = (label: string) =>
+      (screen.getByText(label).closest('[data-testid="kpi-tile"]') as HTMLElement).querySelector('.text-xl')?.textContent
+    expect(tile('Leaf to order')).toBe(sum((x) => x.toOrder.leafs))
+    expect(tile('Upper tier to order')).toBe(sum((x) => x.toOrder.aggregations + x.toOrder.spines))
+    expect(tile('NIC transceivers')).toBe(sum((x) => x.toOrder.cabling.reduce((a, c) => a + c.nicTransceivers, 0)))
+    expect(tile('Fabric links')).toBe(sum((x) => x.toOrder.cabling.reduce((a, c) => a + c.links, 0)))
+  })
 })

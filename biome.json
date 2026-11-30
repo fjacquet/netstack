@@ -47,7 +47,8 @@
 				"useAriaPropsSupportedByRole": "warn",
 				"noStaticElementInteractions": "warn",
 				"useFocusableInteractive": "warn",
-				"useKeyWithClickEvents": "warn"
+				"useKeyWithClickEvents": "warn",
+				"useValidAriaRole": { "level": "error", "options": { "ignoreNonDom": true } }
 			}
 		}
 	},

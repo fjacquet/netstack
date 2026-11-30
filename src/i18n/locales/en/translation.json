@@ -543,5 +543,24 @@
       "vlt": "Leaf pair interconnect, adjacent switches.",
       "fcOptic": "Fibre Channel uses {{variant}}, up to {{reach}} m."
     }
+  },
+  "kpi": {
+    "leafs": "Leaf switches",
+    "spines": "Spine switches",
+    "oob": "OOB switches",
+    "cables": "Cables",
+    "power": "Max power",
+    "switches": "Switches",
+    "fcPorts": "Ports per fabric",
+    "optics": "Optics",
+    "access": "Access switches",
+    "aggregation": "Aggregation switches",
+    "core": "Core switches",
+    "ethSwitches": "Ethernet switches",
+    "fcSwitches": "FC switches",
+    "leafSwitches": "Leaf to order",
+    "upperSwitches": "Upper tier to order",
+    "nicOptics": "NIC transceivers",
+    "links": "Fabric links"
   }
 }

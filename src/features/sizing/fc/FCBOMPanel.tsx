@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { cva } from 'class-variance-authority'
-import { AlertCircle, AlertTriangle } from 'lucide-react'
+import { AlertCircle, AlertTriangle, Server, Network, Cable, Zap } from 'lucide-react'
 import { useFCResultStore } from '@/store/fcResultStore'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import {
@@ -14,6 +14,8 @@ import {
 } from '@/components/ui/table'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Separator } from '@/components/ui/separator'
+import { KpiRow, KpiTile, RoleDot, formatKw } from '@/components/ui/kpi-tile'
+import { FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import type { FCConstraintViolation } from '@/domain/schemas/fc-bom'
 // NO imports from BOMPanel.tsx, resultStore.ts, bom.ts — FC domain isolation is mandatory
 
@@ -114,6 +116,8 @@ export function FCBOMPanel() {
   }
 
   const severity = getFCSeverity(bom.fanInRatio)
+  const switches = bom.fabricASwitches + bom.fabricBSwitches
+  const powerW = switches * FC_SWITCH_CATALOG[bom.input.fcSwitchModel].maxPowerW
 
   return (
     <div className="space-y-4">
@@ -122,6 +126,13 @@ export function FCBOMPanel() {
           <CardTitle>{t('fcbom.heading')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <KpiRow>
+            <KpiTile role="fc" icon={Server} value={switches} label={t('kpi.switches')} />
+            <KpiTile role="fc" icon={Network} value={bom.hostPortsPerFabric + bom.storagePortsPerFabric + bom.islPortsPerFabric} label={t('kpi.fcPorts')} />
+            <KpiTile role="cable" icon={Cable} value={bom.fcOpticsCount} label={t('kpi.optics')} />
+            <KpiTile role="power" icon={Zap} value={formatKw(powerW)} label={t('kpi.power')} />
+          </KpiRow>
+
           {/* Fan-in ratio with severity badge */}
           <section aria-labelledby="fc-fanin-heading">
             <h3 id="fc-fanin-heading" className="text-sm font-medium mb-2">
@@ -189,11 +200,11 @@ export function FCBOMPanel() {
               </TableHeader>
               <TableBody>
                 <TableRow>
-                  <TableCell>{t('fcbom.roleFabricA')}</TableCell>
+                  <TableCell><RoleDot role="fc" />{t('fcbom.roleFabricA')}</TableCell>
                   <TableCell>{bom.fabricASwitches}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>{t('fcbom.roleFabricB')}</TableCell>
+                  <TableCell><RoleDot role="fc" />{t('fcbom.roleFabricB')}</TableCell>
                   <TableCell>{bom.fabricBSwitches}</TableCell>
                 </TableRow>
                 <TableRow>

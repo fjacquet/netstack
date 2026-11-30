@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { cva } from 'class-variance-authority'
-import { BarChart3, AlertCircle, AlertTriangle } from 'lucide-react'
+import { BarChart3, AlertCircle, AlertTriangle, Network, Server, Cable, Zap } from 'lucide-react'
 import { useConvergedResultStore } from '@/store/convergedResultStore'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
+import { FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
+import { KpiRow, KpiTile, RoleDot, formatKw } from '@/components/ui/kpi-tile'
+import { closTotals, threeTierTotals } from '../kpiTotals'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import {
   Table,
@@ -301,8 +304,24 @@ export function ConvergedBOMPanel() {
 
   const formatOversub = (ratio: number): string => `${ratio.toFixed(1)}:1`
 
+  // Condensed KPI row: Ethernet and FC figures the converged BOM already exposes
+  const ethTotals = ttBom ? threeTierTotals(ttBom) : ethBom ? closTotals(ethBom) : { cables: 0, powerW: 0 }
+  const ethSwitchCount = ttBom
+    ? ttBom.accessSwitches + ttBom.aggregationSwitches + ttBom.coreSwitches + ttBom.oobSwitches + ttBom.borderLeafSwitches
+    : ethBom
+      ? ethBom.leafSwitches + ethBom.spineSwitches + ethBom.oobSwitches + ethBom.borderLeafSwitches
+      : 0
+  const fcSwitchCount = bom.fcBom ? bom.fcBom.fabricASwitches + bom.fcBom.fabricBSwitches : 0
+  const fcPowerW = bom.fcBom ? fcSwitchCount * FC_SWITCH_CATALOG[bom.fcBom.input.fcSwitchModel].maxPowerW : 0
+
   return (
     <div className="space-y-4">
+      <KpiRow>
+        <KpiTile role="leaf" icon={Network} value={ethSwitchCount} label={t('kpi.ethSwitches')} />
+        <KpiTile role="fc" icon={Server} value={fcSwitchCount} label={t('kpi.fcSwitches')} />
+        <KpiTile role="cable" icon={Cable} value={ethTotals.cables + (bom.fcBom?.islCables ?? 0)} label={t('kpi.cables')} />
+        <KpiTile role="power" icon={Zap} value={formatKw(ethTotals.powerW + fcPowerW)} label={t('kpi.power')} />
+      </KpiRow>
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {/* ETHERNET SECTION — branches on topology                              */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
@@ -354,28 +373,28 @@ export function ConvergedBOMPanel() {
                   </TableHeader>
                   <TableBody>
                     <TableRow>
-                      <TableCell>{t('threeTier.accessSwitches')}</TableCell>
+                      <TableCell><RoleDot role="leaf" />{t('threeTier.accessSwitches')}</TableCell>
                       <TableCell className="font-mono">{ttBom.input.accessModel}</TableCell>
                       <TableCell>{ttBom.accessSwitches}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>{t('threeTier.aggregationSwitches')}</TableCell>
+                      <TableCell><RoleDot role="spine" />{t('threeTier.aggregationSwitches')}</TableCell>
                       <TableCell className="font-mono">{ttBom.input.aggregationModel}</TableCell>
                       <TableCell>{ttBom.aggregationSwitches}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>{t('threeTier.coreSwitches')}</TableCell>
+                      <TableCell><RoleDot role="spine" />{t('threeTier.coreSwitches')}</TableCell>
                       <TableCell className="font-mono">{ttBom.input.coreModel}</TableCell>
                       <TableCell>{ttBom.coreSwitches}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>{t('threeTier.oobSwitches')}</TableCell>
+                      <TableCell><RoleDot role="oob" />{t('threeTier.oobSwitches')}</TableCell>
                       <TableCell className="font-mono">S3248T-ON</TableCell>
                       <TableCell>{ttBom.oobSwitches}</TableCell>
                     </TableRow>
                     {ttBom.borderLeafSwitches > 0 && (
                       <TableRow>
-                        <TableCell>{t('threeTier.borderLeafSwitches')}</TableCell>
+                        <TableCell><RoleDot role="leaf" />{t('threeTier.borderLeafSwitches')}</TableCell>
                         <TableCell className="font-mono">{ttBom.input.borderLeafModel}</TableCell>
                         <TableCell>{ttBom.borderLeafSwitches}</TableCell>
                       </TableRow>
@@ -559,7 +578,7 @@ export function ConvergedBOMPanel() {
                   <TableBody>
                     {/* Leaf row */}
                     <TableRow>
-                      <TableCell className="font-mono">{ethBom.input.leafModel}</TableCell>
+                      <TableCell className="font-mono"><RoleDot role="leaf" />{ethBom.input.leafModel}</TableCell>
                       <TableCell>{t('bom.roleLeaf')}</TableCell>
                       <TableCell>{ethBom.leafSwitches}</TableCell>
                       <TableCell>
@@ -590,7 +609,7 @@ export function ConvergedBOMPanel() {
                     </TableRow>
                     {/* Spine row */}
                     <TableRow>
-                      <TableCell className="font-mono">S5232F-ON</TableCell>
+                      <TableCell className="font-mono"><RoleDot role="spine" />S5232F-ON</TableCell>
                       <TableCell>{t('bom.roleSpine')}</TableCell>
                       <TableCell>{ethBom.spineSwitches}</TableCell>
                       <TableCell>
@@ -621,7 +640,7 @@ export function ConvergedBOMPanel() {
                     </TableRow>
                     {/* OOB row */}
                     <TableRow>
-                      <TableCell className="font-mono">S3248T-ON</TableCell>
+                      <TableCell className="font-mono"><RoleDot role="oob" />S3248T-ON</TableCell>
                       <TableCell>{t('bom.roleOob')}</TableCell>
                       <TableCell>{ethBom.oobSwitches}</TableCell>
                       <TableCell>
@@ -806,11 +825,11 @@ export function ConvergedBOMPanel() {
                 </TableHeader>
                 <TableBody>
                   <TableRow>
-                    <TableCell>{t('fcbom.roleFabricA')}</TableCell>
+                    <TableCell><RoleDot role="fc" />{t('fcbom.roleFabricA')}</TableCell>
                     <TableCell>{bom.fcBom.fabricASwitches}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell>{t('fcbom.roleFabricB')}</TableCell>
+                    <TableCell><RoleDot role="fc" />{t('fcbom.roleFabricB')}</TableCell>
                     <TableCell>{bom.fcBom.fabricBSwitches}</TableCell>
                   </TableRow>
                   <TableRow>

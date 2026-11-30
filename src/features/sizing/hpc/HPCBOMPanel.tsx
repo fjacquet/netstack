@@ -4,13 +4,14 @@
  */
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
-import { AlertCircle, AlertTriangle, BarChart3 } from 'lucide-react'
+import { AlertCircle, AlertTriangle, BarChart3, Network, Layers, Cable, Share2 } from 'lucide-react'
 import { useHPCResultStore } from '@/store/hpcResultStore'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { railCore } from '@/domain/engine/hpc/rail-groups'
 import { ClosBOMContent } from '../BOMPanel'
+import { KpiRow, KpiTile, RoleDot } from '@/components/ui/kpi-tile'
 import { TECH_KEYS, advisoryBody, isHPCAdvisory, isHPCViolation, violationBody } from './hpcMessages'
 import type { ConstraintViolation } from '@/domain/schemas/bom'
 import type { FabricBOM, HPCAdvisory, HPCConstraintViolation } from '@/domain/schemas/hpc-bom'
@@ -117,6 +118,7 @@ function FabricSection({ fabric }: { fabric: FabricBOM }) {
               {rows.filter((r) => r.show).map(({ key }) => (
                 <TableRow key={key}>
                   <TableCell>
+                    <RoleDot role={key === 'leafs' ? 'leaf' : key === 'ufmAppliances' ? 'oob' : 'spine'} />
                     {roleLabel(key)}
                     {key !== 'ufmAppliances' && (
                       <span className="ml-2 font-mono text-xs text-muted-foreground">{key === 'leafs' ? fabric.leafModel : fabric.spineModel}</span>
@@ -185,9 +187,19 @@ export function HPCBOMPanel() {
   const hpcViolations = violations.filter(isHPCViolation)
   const ethViolations = violations.filter((v): v is ConstraintViolation => !isHPCViolation(v))
   const hpcAdvisories = advisories.filter(isHPCAdvisory)
+  // To-order figures summed over the compute and storage fabrics
+  const fabrics = [bom.compute, bom.storage].filter((f): f is FabricBOM => f !== null)
+  const sum = (f: (x: FabricBOM) => number) => fabrics.reduce((a, x) => a + f(x), 0)
+  const cabling = (k: 'links' | 'nicTransceivers') => sum((x) => x.toOrder.cabling.reduce((a, c) => a + c[k], 0))
 
   return (
     <div className="space-y-6">
+      <KpiRow>
+        <KpiTile role="leaf" icon={Network} value={sum((x) => x.toOrder.leafs)} label={t('kpi.leafSwitches')} />
+        <KpiTile role="spine" icon={Layers} value={sum((x) => x.toOrder.aggregations + x.toOrder.spines)} label={t('kpi.upperSwitches')} />
+        <KpiTile role="server" icon={Share2} value={cabling('nicTransceivers')} label={t('kpi.nicOptics')} />
+        <KpiTile role="cable" icon={Cable} value={cabling('links')} label={t('kpi.links')} />
+      </KpiRow>
       {bom.compute && <FabricSection fabric={bom.compute} />}
       {bom.storage && <FabricSection fabric={bom.storage} />}
       {bom.frontendBom && (

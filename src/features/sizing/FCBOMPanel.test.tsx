@@ -121,7 +121,7 @@ describe('FCBOMPanel', () => {
     render(<FCBOMPanel />, { wrapper: Wrapper })
 
     expect(screen.getByText('fcbom.fcOpticsCount')).toBeInTheDocument()
-    expect(screen.getByText('120')).toBeInTheDocument()
+    expect(screen.getAllByText('120')).toHaveLength(2) // table row + KPI tile
   })
 
   // ── POD licenses: visible row, not hidden ────────────────────────────────
@@ -199,5 +199,17 @@ describe('FCBOMPanel', () => {
     render(<FCBOMPanel />, { wrapper: Wrapper })
 
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('renders switches, ports, optics and power tiles', () => {
+    const bom = makeBom({ fabricASwitches: 3, fabricBSwitches: 3, fcOpticsCount: 96 })
+    mockStore(bom)
+    render(<FCBOMPanel />, { wrapper: Wrapper })
+    const tile = (label: string) =>
+      (screen.getByText(label).closest('[data-testid="kpi-tile"]') as HTMLElement).querySelector('.text-xl')?.textContent
+    expect(tile('kpi.switches')).toBe('6')
+    expect(tile('kpi.fcPorts')).toBe(String(48 + 2 + 4))
+    expect(tile('kpi.optics')).toBe('96')
+    expect(tile('kpi.power')).toMatch(/^\d+\.\d kW$/)
   })
 })
