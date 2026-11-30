@@ -14,19 +14,13 @@ import { captureTopologyPng, TOPOLOGY_CAPTURE_BG } from '../utils/captureTopolog
 import type { FCSwitchNodeData } from '../types'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
 
-// Fabric color constants — single source of truth for both canvas and legend
+// Fabric node gradients
 const FABRIC_COLORS = {
   A: {
     nodeBg: 'role-gradient-fc',
-    edge: '#64748b',
-    label: 'Fabric A',
-    labelClass: 'text-blue-600 dark:text-blue-400',
   },
   B: {
     nodeBg: 'role-gradient-fcb',
-    edge: '#64748b',
-    label: 'Fabric B',
-    labelClass: 'text-orange-500 dark:text-orange-400',
   },
 } as const
 

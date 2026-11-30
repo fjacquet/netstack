@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { RoleDot } from '@/components/ui/kpi-tile'
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -162,7 +163,7 @@ function ConvergedThreeTierCanvas({ threeTierBom }: { threeTierBom: import('@/do
  *
  * Layout:
  * - Ethernet section: 60% height when FC enabled, 100% when FC disabled
- * - FC section: 40% height, two side-by-side fabrics (Fabric A blue, Fabric B orange)
+ * - FC section: 40% height, two side-by-side fabrics (Fabric A fc, Fabric B fcb)
  *
  * Each ReactFlow canvas has its own ReactFlowProvider (siblings, not nested).
  * CONV-08: Combined topology with Ethernet and FC diagrams.
@@ -255,10 +256,10 @@ export function ConvergedTopologyTab() {
       {hasFc && bom.fcBom && (
         <div className="h-[40%] min-h-0 border-t border-border">
           <div className="flex h-full gap-0 relative">
-            {/* Fabric A -- blue */}
+            {/* Fabric A */}
             <div className="flex-1 min-w-0 flex flex-col border-r border-border">
-              <div className="h-7 flex items-center justify-center text-xs font-semibold text-role-fc bg-card/5 border-b border-border shrink-0">
-                Fabric A
+              <div className="h-7 flex items-center justify-center text-xs font-semibold text-foreground bg-card/5 border-b border-border shrink-0">
+                <RoleDot tone="fc" />Fabric A
               </div>
               <div className="flex-1 min-h-0">
                 <ReactFlowProvider>
@@ -267,10 +268,10 @@ export function ConvergedTopologyTab() {
               </div>
             </div>
 
-            {/* Fabric B -- orange */}
+            {/* Fabric B */}
             <div className="flex-1 min-w-0 flex flex-col">
-              <div className="h-7 flex items-center justify-center text-xs font-semibold text-role-fcb bg-card/5 border-b border-border shrink-0">
-                Fabric B
+              <div className="h-7 flex items-center justify-center text-xs font-semibold text-foreground bg-card/5 border-b border-border shrink-0">
+                <RoleDot tone="fcb" />Fabric B
               </div>
               <div className="flex-1 min-h-0">
                 <ReactFlowProvider>

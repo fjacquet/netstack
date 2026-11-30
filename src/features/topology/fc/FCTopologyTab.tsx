@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { RoleDot } from '@/components/ui/kpi-tile'
 import { ReactFlowProvider } from '@xyflow/react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
@@ -53,10 +54,10 @@ export function FCTopologyTab() {
 
       {/* Two fabric canvases side by side */}
       <div className="flex flex-1 gap-0 min-h-0 relative">
-        {/* Fabric A — blue */}
+        {/* Fabric A */}
         <div className="flex-1 min-w-0 flex flex-col border-r border-border">
-          <div className="h-7 flex items-center justify-center text-xs font-semibold text-role-fc bg-card/5 border-b border-border">
-            Fabric A
+          <div className="h-7 flex items-center justify-center text-xs font-semibold text-foreground bg-card/5 border-b border-border">
+            <RoleDot tone="fc" />Fabric A
           </div>
           <div className="flex-1 min-h-0">
             <ReactFlowProvider>
@@ -65,10 +66,10 @@ export function FCTopologyTab() {
           </div>
         </div>
 
-        {/* Fabric B — orange */}
+        {/* Fabric B */}
         <div className="flex-1 min-w-0 flex flex-col">
-          <div className="h-7 flex items-center justify-center text-xs font-semibold text-role-fcb bg-card/5 border-b border-border">
-            Fabric B
+          <div className="h-7 flex items-center justify-center text-xs font-semibold text-foreground bg-card/5 border-b border-border">
+            <RoleDot tone="fcb" />Fabric B
           </div>
           <div className="flex-1 min-h-0">
             <ReactFlowProvider>
