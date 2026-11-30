@@ -257,7 +257,7 @@ export function ConvergedTopologyTab() {
           <div className="flex h-full gap-0 relative">
             {/* Fabric A -- blue */}
             <div className="flex-1 min-w-0 flex flex-col border-r border-border">
-              <div className="h-7 flex items-center justify-center text-xs font-semibold text-blue-600 dark:text-blue-400 bg-[hsl(213_94%_97%)] dark:bg-[hsl(213_94%_12%)] border-b border-border shrink-0">
+              <div className="h-7 flex items-center justify-center text-xs font-semibold text-role-fc bg-card/5 border-b border-border shrink-0">
                 Fabric A
               </div>
               <div className="flex-1 min-h-0">
@@ -269,7 +269,7 @@ export function ConvergedTopologyTab() {
 
             {/* Fabric B -- orange */}
             <div className="flex-1 min-w-0 flex flex-col">
-              <div className="h-7 flex items-center justify-center text-xs font-semibold text-orange-500 dark:text-orange-400 bg-[hsl(32_95%_97%)] dark:bg-[hsl(32_95%_12%)] border-b border-border shrink-0">
+              <div className="h-7 flex items-center justify-center text-xs font-semibold text-role-fc bg-card/5 border-b border-border shrink-0">
                 Fabric B
               </div>
               <div className="flex-1 min-h-0">

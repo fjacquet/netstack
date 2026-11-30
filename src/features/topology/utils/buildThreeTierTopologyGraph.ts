@@ -180,7 +180,7 @@ export function buildThreeTierTopologyGraph(bom: ThreeTierBOM): TopologyGraphRes
         target: `core-${ci}`,
         type: 'default',
         style: {
-          stroke: 'hsl(var(--foreground))',
+          stroke: '#64748b',
           strokeOpacity: 0.4,
           strokeWidth: 2.5,
         },
@@ -197,7 +197,7 @@ export function buildThreeTierTopologyGraph(bom: ThreeTierBOM): TopologyGraphRes
         target: `aggr-${ai}`,
         type: 'default',
         style: {
-          stroke: 'hsl(var(--foreground))',
+          stroke: '#64748b',
           strokeOpacity: 0.3,
           strokeWidth: 1.5,
         },
@@ -214,7 +214,7 @@ export function buildThreeTierTopologyGraph(bom: ThreeTierBOM): TopologyGraphRes
         target: `core-${ci}`,
         type: 'default',
         style: {
-          stroke: 'hsl(var(--foreground))',
+          stroke: '#64748b',
           strokeOpacity: 0.5,
           strokeWidth: 2,
           strokeDasharray: '8 4',
@@ -234,7 +234,7 @@ export function buildThreeTierTopologyGraph(bom: ThreeTierBOM): TopologyGraphRes
       source: `rack-${ri}`,
       target: `access-${accessA}`,
       type: 'straight',
-      style: { strokeWidth: 1.5, stroke: 'hsl(var(--muted-foreground))' },
+      style: { strokeWidth: 1.5, stroke: '#64748b' },
     })
 
     // Rack -> Access B
@@ -244,7 +244,7 @@ export function buildThreeTierTopologyGraph(bom: ThreeTierBOM): TopologyGraphRes
         source: `rack-${ri}`,
         target: `access-${accessB}`,
         type: 'straight',
-        style: { strokeWidth: 1.5, stroke: 'hsl(var(--muted-foreground))' },
+        style: { strokeWidth: 1.5, stroke: '#64748b' },
       })
     }
 
@@ -255,7 +255,7 @@ export function buildThreeTierTopologyGraph(bom: ThreeTierBOM): TopologyGraphRes
         source: `rack-${ri}`,
         target: `oob-${ri}`,
         type: 'straight',
-        style: { strokeWidth: 1, stroke: 'hsl(var(--muted-foreground))', strokeOpacity: 0.5 },
+        style: { strokeWidth: 1, stroke: '#64748b', strokeOpacity: 0.5 },
       })
     }
 
@@ -267,7 +267,7 @@ export function buildThreeTierTopologyGraph(bom: ThreeTierBOM): TopologyGraphRes
         target: `access-${accessB}`,
         type: 'straight',
         style: {
-          stroke: 'hsl(213, 94%, 68%)',
+          stroke: '#64748b',
           strokeWidth: 2,
           strokeDasharray: '5 5',
         },

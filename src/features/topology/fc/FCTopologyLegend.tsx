@@ -17,11 +17,11 @@ export function FCTopologyLegend({ show }: FCTopologyLegendProps) {
         {/* Fabric color swatches */}
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-sm bg-[hsl(213_94%_92%)] dark:bg-[hsl(213_94%_20%)] border border-border flex-shrink-0" />
+            <div className="h-3 w-3 rounded-sm bg-role-fc flex-shrink-0" />
             <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">Fabric A</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-sm bg-[hsl(32_95%_92%)] dark:bg-[hsl(32_95%_28%)] border border-border flex-shrink-0" />
+            <div className="h-3 w-3 rounded-sm bg-role-fc flex-shrink-0" />
             <span className="text-xs text-orange-500 dark:text-orange-400 font-medium">Fabric B</span>
           </div>
         </div>
@@ -32,7 +32,7 @@ export function FCTopologyLegend({ show }: FCTopologyLegendProps) {
             <div
               className="h-0 w-8 flex-shrink-0"
               style={{
-                borderTop: '2px dashed hsl(213, 94%, 55%)',
+                borderTop: '2px dashed #64748b',
               }}
             />
             <span className="text-xs">ISL</span>
