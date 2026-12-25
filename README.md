@@ -12,10 +12,10 @@
 
 <p align="center">
   <a href="https://github.com/fjacquet/netstack/actions/workflows/ci.yml">
-    <img src="https://github.com/fjacquet/netstack/actions/workflows/ci.yml/badge.svg?branch=maincd" alt="CI">
+    <img src="https://github.com/fjacquet/netstack/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
   </a>
   <a href="https://github.com/fjacquet/netstack/actions/workflows/deploy.yml">
-    <img src="https://github.com/fjacquet/netstack/actions/workflows/deploy.yml/badge.svg?branch=maincd" alt="Deploy">
+    <img src="https://github.com/fjacquet/netstack/actions/workflows/deploy.yml/badge.svg?branch=main" alt="Deploy">
   </a>
   <img src="https://img.shields.io/badge/TypeScript-strict-blue?logo=typescript" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/PWA-offline--ready-5a0fc8?logo=pwa" alt="PWA">

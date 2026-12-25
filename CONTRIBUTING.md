@@ -16,9 +16,9 @@ npm run dev        # Start Vite dev server
 
 ## Development Workflow
 
-1. Create a feature branch from `maincd`:
+1. Create a feature branch from `main`:
    ```bash
-   git checkout maincd && git pull
+   git checkout main && git pull
    git checkout -b feat/my-feature
    ```
 2. Make your changes.
@@ -106,11 +106,11 @@ Number sequentially (the next available number is one above the highest existing
 
 ## Pull Request Process
 
-1. Branch from `maincd`. Use a descriptive branch name (`feat/`, `fix/`, `docs/`, `refactor/`).
+1. Branch from `main`. Use a descriptive branch name (`feat/`, `fix/`, `docs/`, `refactor/`).
 2. Ensure **all checks pass** before opening a PR:
    - `npm run typecheck` -- zero TypeScript errors.
    - `npm test` -- all tests green.
    - `npm run build` -- production build succeeds.
 3. Write a clear PR description: what changed and why.
 4. Request review. The CI pipeline (GitHub Actions) will run type-check, tests, and build automatically.
-5. After approval, squash-merge into `maincd`.
+5. After approval, squash-merge into `main`.
