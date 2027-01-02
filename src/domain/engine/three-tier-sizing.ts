@@ -189,6 +189,17 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
     });
   }
 
+  // UPLINK_PORT_SATURATION: the 2 VLT links take 100G ports too
+  const uplinkPortsRequired = effectiveUplinksPerAccess + 2;
+  const uplinkPortsAvailable = ACCESS.uplinkPorts + (ACCESS.additionalUplinkPorts ?? 0);
+  if (ACCESS.uplinkPorts > 0 && uplinkPortsRequired > uplinkPortsAvailable) {
+    violations.push({
+      code: 'UPLINK_PORT_SATURATION',
+      required: uplinkPortsRequired,
+      available: uplinkPortsAvailable,
+    });
+  }
+
   // OOB_PORT_SATURATION
   if (oobPortsRequired > OOB.downlinkPorts) {
     violations.push({

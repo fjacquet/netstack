@@ -35,6 +35,11 @@ export function buildFCCsvRows(bom: FCNetworkBOM): string[][] {
     '',
   ])
 
+  // Director port blades
+  if (bom.portBladesRequired > 0) {
+    rows.push(['Blade', 'Port Blade', 'FC Director', String(bom.portBladesRequired), 'each', 'FC', 'Both fabrics'])
+  }
+
   // Optics
   rows.push([
     'Optics',

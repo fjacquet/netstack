@@ -65,10 +65,20 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   // ─── Spine Switches (SIZE-04) — scales with leaf count ───────────────────
   // min 2 for redundancy; every leaf and border leaf takes one port on each spine
   const spineFacingLeafs = leafSwitches + borderLeafSwitches;
-  const spineSwitches = Math.max(
-    2,
-    Math.ceil(spineFacingLeafs / SPINE.downlinkPorts),
-  );
+  // Every requested uplink is cabled: a leaf takes effectiveUplinks / spineSwitches ports on each
+  // spine, so spines are added until that divides evenly and fits their ports (ADR-0011).
+  // Runtime clamp: user cannot activate more uplinks than the model physically has (UPLN-02)
+  const effectiveUplinks = Math.min(input.activeUplinksPerLeaf, LEAF.uplinkPorts);
+  let spineSwitches = Math.max(2, Math.ceil(spineFacingLeafs / SPINE.downlinkPorts));
+  // Beyond one spine's port count no spine count helps: SPINE_CAPACITY_EXCEEDED reports it.
+  while (
+    spineFacingLeafs <= SPINE.downlinkPorts &&
+    spineSwitches < effectiveUplinks &&
+    (effectiveUplinks % spineSwitches !== 0 ||
+      leafSwitches * (effectiveUplinks / spineSwitches) + borderLeafSwitches > SPINE.downlinkPorts)
+  ) {
+    spineSwitches++;
+  }
 
   // ─── OOB Switches (SIZE-05) ───────────────────────────────────────────────
   // Each rack needs: maxServersPerRack * portsPerServerBackend + 2 management ports (2 ToR leaf switches)
@@ -82,11 +92,9 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const networkRacks = packRacks(closNetworkUnits({ spineSwitches, borderLeafSwitches, input }), rackSizeU).length;
 
   // ─── Cable Quantities (link model, not port sum) ──────────────────────────
-  // leafSpineCables: each leaf connects to each spine once (1 link per leaf-spine pair)
-  // limited by active uplinks or leaf model's physical uplink port count
-  // Runtime clamp: user cannot activate more uplinks than the model physically has (UPLN-02)
-  const effectiveUplinks = Math.min(input.activeUplinksPerLeaf, LEAF.uplinkPorts);
-  const linksPerLeaf = Math.min(spineSwitches, effectiveUplinks);
+  // Past a single tier's capacity (flagged below) a leaf gets at most one link per spine.
+  const linksPerLeaf =
+    spineFacingLeafs <= SPINE.downlinkPorts ? effectiveUplinks : Math.min(spineSwitches, effectiveUplinks);
   const leafSpineCables = leafSwitches * linksPerLeaf;
   const borderLeafCables = borderLeafSwitches * borderLinksPerSwitch(input.borderLeafModel, spineSwitches);
   // serverLeafCables: frontend port multiplier × totalServers (PORT-03)
@@ -108,7 +116,7 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   // ─── Oversubscription Ratio ───────────────────────────────────────────────
   // (per-leaf frontend ports × server link speed) / (linksPerLeaf × leaf uplink speed)
   // Frontend cables split across the redundant leaf pair, so one leaf carries ceil(servers × ports / 2).
-  // Uses worst-case rack and the uplinks actually cabled per leaf (one per spine, capped by effectiveUplinks).
+  // Uses worst-case rack and the uplinks cabled per leaf.
   const leafDownlinkPortsRequired = Math.ceil((maxServersPerRack * input.portsPerServerFrontend) / 2);
   const uplinkBandwidth = linksPerLeaf * (LEAF.uplinkSpeedGbE ?? 0);
   const oversubscriptionRatio =
@@ -139,6 +147,17 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
       code: 'LEAF_PORT_SATURATION',
       required: leafDownlinkPortsRequired,
       available: LEAF.downlinkPorts,
+    });
+  }
+
+  // UPLINK_PORT_SATURATION: the 2 VLT links take 100G ports too
+  const uplinkPortsRequired = effectiveUplinks + 2;
+  const uplinkPortsAvailable = LEAF.uplinkPorts + ('additionalUplinkPorts' in LEAF ? LEAF.additionalUplinkPorts : 0);
+  if (LEAF.uplinkPorts > 0 && uplinkPortsRequired > uplinkPortsAvailable) {
+    violations.push({
+      code: 'UPLINK_PORT_SATURATION',
+      required: uplinkPortsRequired,
+      available: uplinkPortsAvailable,
     });
   }
 

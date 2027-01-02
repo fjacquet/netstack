@@ -205,6 +205,12 @@ export function FCBOMPanel() {
                   <TableCell><RoleDot tone="fcb" />{t('fcbom.roleFabricB')}</TableCell>
                   <TableCell>{bom.fabricBSwitches}</TableCell>
                 </TableRow>
+                {bom.portBladesRequired > 0 && (
+                  <TableRow>
+                    <TableCell>{t('fcbom.portBlades')}</TableCell>
+                    <TableCell>{bom.portBladesRequired}</TableCell>
+                  </TableRow>
+                )}
                 <TableRow>
                   <TableCell>{t('fcbom.hostStorageCables')}</TableCell>
                   <TableCell>{hostStorageCables(bom)}</TableCell>

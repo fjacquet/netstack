@@ -230,7 +230,12 @@ describe('catalog numeric values are frozen', () => {
         "maxIslPorts": 32,
         "maxPowerW": 1100,
         "modelId": "G730",
-        "podLicenseUnit": 8,
+        "podLicenseUnit": 24,
+        "podSizes": [
+          24,
+          24,
+          32,
+        ],
         "role": "edge",
         "sfpDDPorts": 16,
         "speedGbps": 64,

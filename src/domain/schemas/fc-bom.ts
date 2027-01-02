@@ -82,6 +82,9 @@ export const FCNetworkBOMSchema = z.object({
    */
   podLicensesRequired: z.number().int().min(0),
 
+  /** Director port blades across both fabrics; 0 for fixed switches */
+  portBladesRequired: z.number().int().min(0),
+
   /** Total FC SFP/SFP+ optics required (2 per cable × cable count) */
   fcOpticsCount: z.number().int().min(0),
 

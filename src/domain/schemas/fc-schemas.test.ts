@@ -34,6 +34,7 @@ const validBOM = {
   islPortsPerFabric: 4,
   switchPortsPerFabric: 24,
   podLicensesRequired: 0,
+  portBladesRequired: 0,
   fcOpticsCount: 44,
   islCables: 4,
   fanInRatio: 10,

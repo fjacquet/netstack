@@ -202,6 +202,7 @@
     "genAny": "Qualsiasi generazione"
   },
   "fcbom": {
+    "portBlades": "Blade di porte (director)",
     "heading": "Distinta materiali FC",
     "switchesHeading": "Switch FC",
     "roleFabricA": "Switch Fabric A",
@@ -284,6 +285,8 @@
     "existingLabel": "(esistente)"
   },
   "bom": {
+    "violationUplinkBody": "{{required}} porte 100G necessarie (uplink più 2 link VLT), {{available}} disponibili. Riducete gli uplink attivi o usate uno switch più grande.",
+    "violationUplinkTitle": "Porte di uplink saturate",
     "heading": "Distinta materiali",
     "switchesHeading": "Switch",
     "cablesHeading": "Cavi ({{type}})",

@@ -107,6 +107,18 @@ function EthernetViolationAlert({ v }: { v: ConstraintViolation | ThreeTierConst
     )
   }
 
+  if (v.code === 'UPLINK_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert" key={v.code}>
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationUplinkTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationUplinkBody', { required: v.required, available: v.available })}
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
   if (v.code === 'OOB_PORT_SATURATION') {
     return (
       <Alert variant="destructive" role="alert">
@@ -859,6 +871,12 @@ export function ConvergedBOMPanel() {
                     <TableCell>{t('fcbom.fcOpticsCount')}</TableCell>
                     <TableCell>{bom.fcBom.fcOpticsCount}</TableCell>
                   </TableRow>
+                  {bom.fcBom.portBladesRequired > 0 && (
+                    <TableRow>
+                      <TableCell>{t('fcbom.portBlades')}</TableCell>
+                      <TableCell>{bom.fcBom.portBladesRequired}</TableCell>
+                    </TableRow>
+                  )}
                   {bom.fcBom.podLicensesRequired > 0 && (
                     <TableRow>
                       <TableCell>{t('fcbom.podLicenseLabel')}</TableCell>

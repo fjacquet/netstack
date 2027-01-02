@@ -10,6 +10,7 @@ const mockFCBom: FCNetworkBOM = {
   islPortsPerFabric: 4,
   switchPortsPerFabric: 48,
   podLicensesRequired: 24,
+  portBladesRequired: 0,
   fcOpticsCount: 88,
   islCables: 8,
   fanInRatio: 5,
@@ -32,6 +33,7 @@ const mockFCBom: FCNetworkBOM = {
 const mockFCBomNoPod: FCNetworkBOM = {
   ...mockFCBom,
   podLicensesRequired: 0,
+  portBladesRequired: 0,
 }
 
 const mockFCBomWithViolations: FCNetworkBOM = {

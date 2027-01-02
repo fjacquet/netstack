@@ -202,6 +202,7 @@
     "genAny": "Alle Generationen"
   },
   "fcbom": {
+    "portBlades": "Port-Blades (Director)",
     "heading": "FC-Stückliste",
     "switchesHeading": "FC-Switches",
     "roleFabricA": "Fabric-A-Switch",
@@ -284,6 +285,8 @@
     "existingLabel": "(vorhanden)"
   },
   "bom": {
+    "violationUplinkBody": "{{required}} 100G-Ports benötigt (Uplinks plus 2 VLT-Links), {{available}} verfügbar. Aktive Uplinks reduzieren oder einen größeren Switch wählen.",
+    "violationUplinkTitle": "Uplink-Ports ausgelastet",
     "heading": "Stückliste",
     "switchesHeading": "Switches",
     "cablesHeading": "Kabel ({{type}})",

@@ -202,6 +202,7 @@
     "genAny": "Any generation"
   },
   "fcbom": {
+    "portBlades": "Director port blades",
     "heading": "FC Bill of Materials",
     "switchesHeading": "FC Switches",
     "roleFabricA": "Fabric A Switch",
@@ -284,6 +285,8 @@
     "existingLabel": "(existing)"
   },
   "bom": {
+    "violationUplinkBody": "{{required}} 100G ports needed (uplinks plus 2 VLT links), {{available}} available. Reduce active uplinks or use a larger switch.",
+    "violationUplinkTitle": "Uplink port saturation",
     "heading": "Bill of Materials",
     "switchesHeading": "Switches",
     "cablesHeading": "Cables ({{type}})",
