@@ -29,8 +29,7 @@ export type SceneOptions = {
   onRestored: () => void
 }
 export type RackScene = {
-  /** Draw a design; `directorsFront` mounts FC directors with their ports in front */
-  setRacks: (racks: Rack[], directorsFront: boolean) => void
+  setRacks: (racks: Rack[]) => void
   /** Move the camera to a rack, or back to the whole row with null; from the front or the back */
   focus: (key: string | null, rear: boolean) => void
   dispose: () => void
@@ -92,7 +91,6 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   scene.add(content)
   let owned: { dispose: () => void }[] = []
   let racks: Rack[] = []
-  let directorsFront = false
   let centers: THREE.Vector3[] = []
   /** Instance → rack index, and device when the mesh holds devices */
   const lookup = new Map<THREE.Object3D, { rack: number; device?: RackDevice }[]>()
@@ -170,7 +168,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
     racks.forEach((r, i) => {
       for (const d of r.devices) {
         if (!fitsRack(d, r.rackU)) continue
-        const { front, back } = mountOf(d, directorsFront)
+        const { front, back } = mountOf(d)
         const h = d.uHeight * U
         const matrix = new THREE.Matrix4()
           .makeScale(FACE_W, h - 0.0022, front - back)
@@ -188,7 +186,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
       }))
       const other = own(new THREE.MeshStandardMaterial({ map: texture(drawRear(sample, accent)), metalness: 0.3, roughness: 0.6, clippingPlanes }))
       // The last two sides of the box are its front and its back
-      instanced(box, [metal, metal, metal, metal, ...(mountOf(sample, directorsFront).portsAtBack ? [other, face] : [face, other])], items)
+      instanced(box, [metal, metal, metal, metal, ...(mountOf(sample).portsAtBack ? [other, face] : [face, other])], items)
     }
   }
 
@@ -223,7 +221,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
     const up = new THREE.Vector3(0, 1, 0)
     const pieces = new Map<CableKind, THREE.Matrix4[]>()
     racks.forEach((r, i) => {
-      for (const { cable, points } of cableRoutes(r, rackHeight(r) + TRAY_GAP, directorsFront)) {
+      for (const { cable, points } of cableRoutes(r, rackHeight(r) + TRAY_GAP)) {
         const list = pieces.get(cable.kind) ?? []
         pieces.set(cable.kind, list)
         const path = points.map((p) => new THREE.Vector3(...p).add(centers[i]))
@@ -419,11 +417,9 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   renderer.domElement.addEventListener('pointerleave', onLeave)
 
   return {
-    setRacks(next, portsInFront) {
+    setRacks(next) {
       clear()
-      const sameDesign = next === racks
       racks = next
-      directorsFront = portsInFront
       centers = floorPositions(next.length, PITCH).map((p) => new THREE.Vector3(p.x, 0, p.z))
       bounds.makeEmpty()
       racks.forEach((_, i) => {
@@ -444,8 +440,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
         controls.maxDistance = sphere.radius * 6 + 6
         renderer.shadowMap.needsUpdate = true
       }
-      if (sameDesign) requestRender() // only the directors turned: keep the point of view
-      else moveCamera(false)
+      moveCamera(false)
     },
     focus(rackKey, fromRear) {
       focused = rackKey

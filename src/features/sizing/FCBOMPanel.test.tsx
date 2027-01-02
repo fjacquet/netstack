@@ -44,6 +44,7 @@ function makeBom(overrides: Partial<FCNetworkBOM> = {}): FCNetworkBOM {
       rackSize: '42U',
       serverUHeight: '1U',
       preferredGeneration: 'any',
+      directorPorts: 'rear',
     },
     ...overrides,
   }

@@ -55,6 +55,12 @@ export const FCSizingInputSchema = z.object({
    * 'any'  = no generation filter (default)
    */
   preferredGeneration: z.enum(['gen7', 'gen8', 'any']).default('any'),
+
+  /**
+   * Side of the rack the ports of an FC director (X7-4, X7-8, X8-4, X8-8) face: sites differ.
+   * Only changes the 3D rack view; other switches always have their ports at the back.
+   */
+  directorPorts: z.enum(['rear', 'front']).default('rear'),
 });
 
 /** Inferred TypeScript type — do not declare separately */

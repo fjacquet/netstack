@@ -18,6 +18,7 @@ const DEFAULT_FC_INPUT: FCSizingInput = {
   rackSize: '42U',
   serverUHeight: '1U',
   preferredGeneration: 'any',
+  directorPorts: 'rear',
 }
 
 describe('fcResultStore (derived from fcInputStore)', () => {

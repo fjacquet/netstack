@@ -84,6 +84,8 @@ export const ConvergedSizingInputSchema = z.object({
   islPortsPerSwitch: z.number().int().min(0).max(32).default(4),
   /** Preferred Brocade generation filter */
   preferredGeneration: z.enum(['gen7', 'gen8', 'any']).default('any'),
+  /** Side of the rack the ports of an FC director face (3D rack view only) */
+  directorPorts: z.enum(['rear', 'front']).default('rear'),
 });
 
 /** Inferred TypeScript type -- do not declare separately */

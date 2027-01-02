@@ -33,6 +33,7 @@ const mockFCBOM: FCNetworkBOM = {
     rackSize: '42U',
     serverUHeight: '1U',
     preferredGeneration: 'any',
+    directorPorts: 'rear',
   },
 }
 

@@ -7,4 +7,6 @@ export type RackDevice = {
   uHeight: number
   usedPorts: number
   totalPorts: number
+  /** Mounted with its ports towards the front of the rack (FC directors, if the design says so) */
+  portsInFront?: boolean
 }

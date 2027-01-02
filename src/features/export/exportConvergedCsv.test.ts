@@ -74,6 +74,7 @@ const mockFCBom: FCNetworkBOM = {
     rackSize: '42U',
     serverUHeight: '1U',
     preferredGeneration: 'gen7',
+    directorPorts: 'rear',
   },
 }
 
@@ -107,6 +108,7 @@ const mockConvergedInput = {
   fcSwitchModel: 'G720' as const,
   islPortsPerSwitch: 4,
   preferredGeneration: 'gen7' as const,
+  directorPorts: 'rear' as const,
 }
 
 const convergedBomWithFC: ConvergedBOM = {
