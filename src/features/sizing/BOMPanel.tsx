@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import { coresToOrder, spinesToOrder } from '@/domain/engine/to-order'
 import { MAX_SKU_M } from '@/domain/engine/cable-length'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
@@ -255,7 +256,7 @@ function ThreeTierBOMContent({ bom, violations, existingCoreDeployed }: { bom: T
           <KpiRow>
             <KpiTile tone="leaf" icon={Network} value={bom.accessSwitches} label={t('kpi.access')} />
             <KpiTile tone="spine" icon={Layers} value={bom.aggregationSwitches} label={t('kpi.aggregation')} />
-            <KpiTile tone="spine" icon={Layers} value={bom.coreSwitches} label={t('kpi.core')} />
+            <KpiTile tone="spine" icon={Layers} value={coresToOrder(bom)} label={t('kpi.core')} />
             <KpiTile tone="cable" icon={Cable} value={cables} label={t('kpi.cables')} />
             <KpiTile tone="server" icon={Boxes} value={bom.racks} label={t('kpi.racks')} />
           </KpiRow>
@@ -308,7 +309,7 @@ function ThreeTierBOMContent({ bom, violations, existingCoreDeployed }: { bom: T
                   <TableCell><RoleDot tone="spine" />{t('threeTier.coreSwitches')}</TableCell>
                   <TableCell className="font-mono">{bom.input.coreModel}</TableCell>
                   <TableCell>
-                    {bom.coreSwitches}
+                    {coresToOrder(bom)}
                     {existingCoreDeployed && (
                       <span className="ml-1 text-xs text-muted-foreground" data-testid="existing-core-label">{t('infra.existingLabel')}</span>
                     )}
@@ -524,7 +525,7 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
         <div className="space-y-6">
           <KpiRow>
             <KpiTile tone="leaf" icon={Network} value={bom.leafSwitches} label={t('kpi.leafs')} />
-            <KpiTile tone="spine" icon={Layers} value={bom.spineSwitches} label={t('kpi.spines')} />
+            <KpiTile tone="spine" icon={Layers} value={spinesToOrder(bom)} label={t('kpi.spines')} />
             <KpiTile tone="oob" icon={Server} value={bom.oobSwitches} label={t('kpi.oob')} />
             <KpiTile tone="cable" icon={Cable} value={cables} label={t('kpi.cables')} />
             <KpiTile tone="server" icon={Boxes} value={bom.racks} label={t('kpi.racks')} />
@@ -634,7 +635,7 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
                   <TableCell className="font-mono"><RoleDot tone="spine" />S5232F-ON</TableCell>
                   <TableCell>{t('bom.roleSpine')}</TableCell>
                   <TableCell>
-                    {bom.spineSwitches}
+                    {spinesToOrder(bom)}
                     {existingSpinesDeployed && (
                       <span className="ml-1 text-xs text-muted-foreground" data-testid="existing-spines-label">{t('infra.existingLabel')}</span>
                     )}

@@ -1,9 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import '@/i18n'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ConvergedBOMPanel } from './ConvergedBOMPanel'
 import { useConvergedResultStore } from '@/store/convergedResultStore'
+import { useConvergedInputStore } from '@/store/convergedInputStore'
 import { closCables } from '../kpiTotals'
 
 describe('ConvergedBOMPanel KPI row', () => {
@@ -19,5 +20,15 @@ describe('ConvergedBOMPanel KPI row', () => {
     expect(byLabel('FC switches').getByText(String((bom!.fcBom?.fabricASwitches ?? 0) + (bom!.fcBom?.fabricBSwitches ?? 0)))).toBeInTheDocument()
     expect(byLabel('Ethernet cables').getByText(String(closCables(eth)))).toBeInTheDocument()
     expect(byLabel('Network racks').getByText(String(bom!.networkRacks))).toBeInTheDocument()
+  })
+})
+
+describe('ConvergedBOMPanel with owned switches', () => {
+  it.each(['leaf-spine', 'three-tier'] as const)('%s: owned tier is ordered 0 times and labelled', (topology) => {
+    act(() => useConvergedInputStore.getState().setInput({ topology, existingSpinesDeployed: true, existingCoreDeployed: true }))
+    render(<TooltipProvider><ConvergedBOMPanel /></TooltipProvider>)
+    const label = screen.getByText('(existing)')
+    expect(label.closest('td')).toHaveTextContent(/^0/)
+    act(() => useConvergedInputStore.getState().resetInput())
   })
 })

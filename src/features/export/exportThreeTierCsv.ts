@@ -1,3 +1,4 @@
+import { coresToOrder } from '@/domain/engine/to-order'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 import { cableLengthText } from './cableLengthText'
 import { wrapCsvValue } from './exportCsv'
@@ -19,7 +20,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
   // Switches -- Access, Aggregation, Core, OOB
   rows.push(['Switch', bom.input.accessModel, 'Access', String(bom.accessSwitches), 'each', conn, ''])
   rows.push(['Switch', bom.input.aggregationModel, 'Aggregation', String(bom.aggregationSwitches), 'each', conn, ''])
-  rows.push(['Switch', bom.input.coreModel, 'Core', String(bom.coreSwitches), 'each', conn, ''])
+  rows.push(['Switch', bom.input.coreModel, 'Core', String(coresToOrder(bom)), 'each', conn, ''])
   rows.push(['Switch', 'S3248T-ON', 'OOB', String(bom.oobSwitches), 'each', '1G', ''])
 
   // Border leaf (optional)

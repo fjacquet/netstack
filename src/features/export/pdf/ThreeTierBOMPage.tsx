@@ -1,5 +1,6 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer'
 import { cableLengthText } from '../cableLengthText'
+import { coresToOrder } from '@/domain/engine/to-order'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 
 const styles = StyleSheet.create({
@@ -103,7 +104,7 @@ export function ThreeTierBOMPage({ bom }: ThreeTierBOMPageProps) {
   const switchRows: [string, string, number][] = [
     [bom.input.accessModel, 'Access', bom.accessSwitches],
     [bom.input.aggregationModel, 'Aggregation', bom.aggregationSwitches],
-    [bom.input.coreModel, 'Core', bom.coreSwitches],
+    [bom.input.coreModel, 'Core', coresToOrder(bom)],
     ['S3248T-ON', 'OOB', bom.oobSwitches],
   ]
 

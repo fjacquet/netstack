@@ -50,6 +50,7 @@ export function buildThreeTierTopologyGraph(bom: ThreeTierBOM): TopologyGraphRes
           bom.aggregationSwitches * bom.input.activeUplinksPerAggregation / bom.coreSwitches
         ),
         totalPorts: coreSpec.downlinkPorts,
+        ...(bom.input.existingCoreDeployed ? { status: 'existing' as const } : {}),
       },
     })
   )

@@ -1,4 +1,5 @@
 import { cableLengthText } from './cableLengthText'
+import { spinesToOrder } from '@/domain/engine/to-order'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 
 /**
@@ -24,7 +25,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
 
   // Switches
   rows.push(['Switch', bom.input.leafModel, 'Leaf', String(bom.leafSwitches), 'each', conn, ''])
-  rows.push(['Switch', 'S5232F-ON', 'Spine', String(bom.spineSwitches), 'each', conn, ''])
+  rows.push(['Switch', 'S5232F-ON', 'Spine', String(spinesToOrder(bom)), 'each', conn, ''])
   rows.push(['Switch', 'S3248T-ON', 'OOB', String(bom.oobSwitches), 'each', '1G', ''])
 
   // Cables

@@ -124,7 +124,7 @@ export function networkSwitches(bom: NetworkBOM): RawDevice[] {
       id: `net-spine-${i}`,
       model: bom.input.spineModel,
       role: 'spine',
-      label: `Spine ${i + 1}`,
+      label: `Spine ${i + 1}${bom.input.existingSpinesDeployed ? ' (existing)' : ''}`,
       uHeight: switchU(bom.input.spineModel),
       usedPorts: Math.ceil(bom.leafSwitches / bom.spineSwitches),
       totalPorts: spineSpec.downlinkPorts,

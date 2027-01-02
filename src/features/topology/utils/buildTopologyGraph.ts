@@ -46,6 +46,7 @@ export function buildTopologyGraph(bom: NetworkBOM): TopologyGraphResult {
         role: 'spine' as const,
         usedPorts: Math.ceil(bom.leafSwitches / bom.spineSwitches),
         totalPorts: spineSpec.downlinkPorts,
+        ...(bom.input.existingSpinesDeployed ? { status: 'existing' as const } : {}),
       },
     })
   )

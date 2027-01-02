@@ -1,5 +1,6 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer'
 import { cableLengthText } from '../cableLengthText'
+import { spinesToOrder } from '@/domain/engine/to-order'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 
 const styles = StyleSheet.create({
@@ -93,7 +94,7 @@ export function BOMPage({ bom }: BOMPageProps) {
 
   const switchRows: [string, string, number][] = [
     [bom.input.leafModel, 'Leaf (ToR)', bom.leafSwitches],
-    ['S5232F-ON', 'Spine', bom.spineSwitches],
+    ['S5232F-ON', 'Spine', spinesToOrder(bom)],
     ['S3248T-ON', 'OOB', bom.oobSwitches],
   ]
 

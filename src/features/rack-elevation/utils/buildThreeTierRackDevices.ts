@@ -84,7 +84,7 @@ export function threeTierNetworkSwitches(bom: ThreeTierBOM): RawDevice[] {
       id: `net-core-${i}`,
       model: bom.input.coreModel,
       role: 'core',
-      label: `Core ${i + 1}`,
+      label: `Core ${i + 1}${bom.input.existingCoreDeployed ? ' (existing)' : ''}`,
       uHeight: switchU(bom.input.coreModel),
       usedPorts: Math.ceil(bom.aggregationSwitches * bom.input.activeUplinksPerAggregation / bom.coreSwitches),
       totalPorts: coreSpec.downlinkPorts,

@@ -20,6 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Progress } from '@/components/ui/progress'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Separator } from '@/components/ui/separator'
+import { coresToOrder, spinesToOrder } from '@/domain/engine/to-order'
 import type { ConstraintViolation } from '@/domain/schemas/bom'
 import type { FCConstraintViolation } from '@/domain/schemas/fc-bom'
 import type { ThreeTierConstraintViolation } from '@/domain/schemas/three-tier-bom'
@@ -306,9 +307,9 @@ export function ConvergedBOMPanel() {
   // Condensed KPI row: Ethernet and FC figures the converged BOM already exposes
   const ethCables = ttBom ? threeTierCables(ttBom) : ethBom ? closCables(ethBom) : 0
   const ethSwitchCount = ttBom
-    ? ttBom.accessSwitches + ttBom.aggregationSwitches + ttBom.coreSwitches + ttBom.oobSwitches + ttBom.borderLeafSwitches
+    ? ttBom.accessSwitches + ttBom.aggregationSwitches + coresToOrder(ttBom) + ttBom.oobSwitches + ttBom.borderLeafSwitches
     : ethBom
-      ? ethBom.leafSwitches + ethBom.spineSwitches + ethBom.oobSwitches + ethBom.borderLeafSwitches
+      ? ethBom.leafSwitches + spinesToOrder(ethBom) + ethBom.oobSwitches + ethBom.borderLeafSwitches
       : 0
   const fcSwitchCount = bom.fcBom ? bom.fcBom.fabricASwitches + bom.fcBom.fabricBSwitches : 0
 
@@ -383,7 +384,12 @@ export function ConvergedBOMPanel() {
                     <TableRow>
                       <TableCell><RoleDot tone="spine" />{t('threeTier.coreSwitches')}</TableCell>
                       <TableCell className="font-mono">{ttBom.input.coreModel}</TableCell>
-                      <TableCell>{ttBom.coreSwitches}</TableCell>
+                      <TableCell>
+                        {coresToOrder(ttBom)}
+                        {ttBom.input.existingCoreDeployed && (
+                          <span className="ml-1 text-xs text-muted-foreground">{t('infra.existingLabel')}</span>
+                        )}
+                      </TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell><RoleDot tone="oob" />{t('threeTier.oobSwitches')}</TableCell>
@@ -615,7 +621,12 @@ export function ConvergedBOMPanel() {
                     <TableRow>
                       <TableCell className="font-mono"><RoleDot tone="spine" />S5232F-ON</TableCell>
                       <TableCell>{t('bom.roleSpine')}</TableCell>
-                      <TableCell>{ethBom.spineSwitches}</TableCell>
+                      <TableCell>
+                        {spinesToOrder(ethBom)}
+                        {ethBom.input.existingSpinesDeployed && (
+                          <span className="ml-1 text-xs text-muted-foreground">{t('infra.existingLabel')}</span>
+                        )}
+                      </TableCell>
                       <TableCell>
                         <Tooltip>
                           <TooltipTrigger asChild>
