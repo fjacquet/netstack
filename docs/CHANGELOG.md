@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.5.1] - 2027-01-02
+
+### Fixed
+- **French, German and Italian texts** had lost their accents and umlauts in about 200 places ("Modele de switch FC", "Rack-Groesse", "Modalita"). They are restored.
+- **Wrong words:** French FC port totals said "par baie" (per rack) instead of "par fabric", and BoR was "fond de baie" (back) instead of "bas de baie" (bottom). Italian used "sovrascrizione" (overwriting) for oversubscription.
+
 ## [7.5.0] - 2027-01-02
 
 ### Changed
