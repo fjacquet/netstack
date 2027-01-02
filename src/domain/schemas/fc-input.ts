@@ -25,7 +25,7 @@ export const FCSizingInputSchema = z.object({
   /** Number of HBA ports per server facing the FC fabric (1-8, default 2 for dual-fabric) */
   hbaPortsPerServer: z.number().int().min(1).max(8).default(2),
 
-  /** Total FC target ports on all storage arrays combined (2-128, default 4) */
+  /** FC target ports on each storage array (2-128, default 4) */
   storageTargetPorts: z.number().int().min(2).max(128).default(4),
 
   /** Number of storage arrays in the fabric (1-32, default 1) */

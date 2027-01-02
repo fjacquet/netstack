@@ -55,7 +55,7 @@ export function FCInputsPage({ input }: FCInputsPageProps) {
     ['Rack Count', String(rackCount)],
     ['Total Servers', String(totalServers)],
     ['HBA Ports per Server', String(input.hbaPortsPerServer)],
-    ['Storage Target Ports', String(input.storageTargetPorts)],
+    ['Storage Target Ports per Array', String(input.storageTargetPorts)],
     ['Storage Arrays', String(input.storageArrayCount)],
     ['FC Switch Model', input.fcSwitchModel],
     ['ISL Ports per Switch', String(input.islPortsPerSwitch)],

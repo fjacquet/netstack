@@ -403,3 +403,22 @@ describe('CABLE-04: islCableLengthSkuM', () => {
     expect(result.islCableLengthSkuM).toBe(5);
   });
 });
+
+describe('storage-heavy fabrics', () => {
+  it('have enough ISLs to join every switch in a ring', () => {
+    const result = calculateFCBOM(makeInput({
+      racks: [{ serverCount: 8 }],
+      hbaPortsPerServer: 2,
+      storageTargetPorts: 32,
+      storageArrayCount: 8,
+      fcSwitchModel: 'G710',
+      islPortsPerSwitch: 4,
+    }));
+    expect(result).toMatchObject({ fabricASwitches: 7, islPortsPerFabric: 7, islCables: 14 });
+    expect(result.violations.some((v) => v.code === 'FC_ISL_UNDERPROVISIONED')).toBe(false);
+  });
+
+  it('storage target ports are per array', () => {
+    expect(calculateFCBOM(makeInput({ storageTargetPorts: 16, storageArrayCount: 4 })).storagePortsPerFabric).toBe(32);
+  });
+});

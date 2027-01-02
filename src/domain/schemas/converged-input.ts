@@ -74,7 +74,7 @@ export const ConvergedSizingInputSchema = z.object({
   // --- FC fields (from FCSizingInputSchema, but hbaPortsPerServer min=0) ---
   /** Number of HBA ports per server (0=FC disabled, 1-8=FC enabled). min=0 per CONV-04. */
   hbaPortsPerServer: z.number().int().min(0).max(8).default(0),
-  /** Total FC target ports on all storage arrays combined */
+  /** FC target ports on each storage array */
   storageTargetPorts: z.number().int().min(2).max(128).default(4),
   /** Number of storage arrays in the fabric */
   storageArrayCount: z.number().int().min(1).max(32).default(1),

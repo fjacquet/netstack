@@ -126,7 +126,7 @@ Lists all switch models with their quantities and port utilization:
 
 Lists cables grouped by type (DAC, AOC, or Fiber). For Fiber cable type, SFP28 and QSFP28 transceivers are listed as separate line items.
 
-The BOM also includes a **recommended cable length** based on switch positioning (ToR = 2m, MoR = 1m, BoR = 2m).
+The BOM also lists a **cable length** per link type: the computed run plus 15% slack, rounded up to 1, 3, 5 or 10 m. Longer runs show their real length with "over 10 m: measure on site".
 
 #### Alerts
 
@@ -135,8 +135,8 @@ Constraint violations appear below the cables table:
 | Alert | Meaning | Action |
 |-------|---------|--------|
 | **OOB Port Saturation** | More than 48 devices need OOB management in a rack | Reduce servers per rack or add a second OOB switch |
-| **Spine Capacity Exceeded** | More leaf switches than spine ports can handle | Split into multiple pods |
-| **DAC Distance Advisory** | DAC cables are limited to 3m; verify run lengths | Switch to AOC or Fiber for longer distances |
+| **Spine Capacity Exceeded** | More leaf and border leaf switches than spine ports can handle | Split into multiple pods |
+| **DAC Distance Advisory** | A switch-to-switch DAC cable is longer than copper reaches at its speed (5 m at 100G, 2 m at 400G) | Switch to AOC or Fiber for longer distances |
 | **Rack Capacity Exceeded** | Total U-height of devices in a rack exceeds the rack size. Reports the rack number, used U, and total U. | Reduce servers per rack, choose a smaller server U-height, or select a larger rack size |
 
 ## Fibre Channel Mode
@@ -149,7 +149,7 @@ Switch to **Fibre Channel** mode using the mode selector. The input form and BOM
 |-------|-------------|-----------------|
 | **Racks** | Per-rack server count configuration (same as Ethernet) | 1--200 racks; 0--500 servers per rack |
 | **HBA Ports per Server** | Number of Fibre Channel HBA ports on each server. Typically 2 for dual-fabric redundancy. | 1--8 (default 2) |
-| **Storage Target Ports** | Total FC target ports on all storage arrays combined | 2--128 (default 4) |
+| **Storage Target Ports per Array** | FC target ports on each storage array | 2--128 (default 4) |
 | **Storage Array Count** | Number of storage arrays in the fabric | 1--32 (default 1) |
 | **FC Switch Model** | Brocade FC switch model | G710, G720, G730, X7-4, X7-8, 7850, G820, X8-4, X8-8 |
 | **Preferred Generation** | Filter switch selection by Brocade generation | Gen 7 (64G), Gen 8 (128G), or Any |
@@ -164,8 +164,8 @@ The FC BOM output includes:
 - **Fabric A Switches** -- Number of FC switches in the primary fabric
 - **Fabric B Switches** -- Number of FC switches in the secondary fabric (always matches Fabric A for symmetry)
 - **Host Ports per Fabric** -- Total server-facing ports allocated per fabric
-- **Storage Ports per Fabric** -- Storage-facing ports per fabric (storageTargetPorts / 2)
-- **ISL Ports per Fabric** -- Inter-switch link ports provisioned per fabric
+- **Storage Ports per Fabric** -- Storage-facing ports per fabric (storageTargetPorts × storageArrayCount / 2)
+- **ISL Ports per Fabric** -- Inter-switch links per fabric: one per 7 host ports, and at least one per switch so the switches form a ring
 - **ISL Cables** -- Total ISL cable count between switches across both fabrics
 - **FC Optics Count** -- Total FC SFP/SFP+ optics required (2 per cable)
 - **POD Licenses Required** -- Ports-on-Demand license units needed to unlock additional ports beyond the base port count. 0 if base ports are sufficient. Directors (X7-4, X7-8, X8-4, X8-8) use blade-based licensing and always show 0.
@@ -560,7 +560,7 @@ NetStack calculates Ethernet BOMs for the following Dell PowerSwitch models runn
 | S5212F-ON | Leaf (small) | 12x25G SFP28 | 3x100G QSFP28 | 304W |
 | S3248T-ON | OOB Management | 48x1G RJ45 | 4x10G SFP+ | 550W |
 
-The spine switch (S5232F-ON) is always selected automatically -- the engine scales spine count based on leaf count. Leaf models can also serve as border leaf switches for WAN connectivity.
+The spine switch (S5232F-ON) is always selected automatically -- the engine scales spine count based on leaf and border leaf count. Leaf models can also serve as border leaf switches for WAN connectivity.
 
 ### Brocade FC Switch Models (Fibre Channel)
 

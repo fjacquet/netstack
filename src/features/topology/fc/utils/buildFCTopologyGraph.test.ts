@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { buildFCTopologyGraph } from './buildFCTopologyGraph'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
+import { calculateFCBOM } from '@/domain/engine/fc-sizing'
 
 /**
  * Mock BOM for 2 FC switches per fabric:
@@ -125,5 +126,18 @@ describe('buildFCTopologyGraph', () => {
     fabricB.nodes.forEach(node => {
       expect(node.data.model).toBe(mockFCBOM.input.fcSwitchModel)
     })
+  })
+})
+
+describe('storage-heavy fabric from the engine', () => {
+  it('draws a closed ring joining every switch', () => {
+    const bom = calculateFCBOM({
+      ...mockFCBOM.input, racks: [{ serverCount: 8 }], hbaPortsPerServer: 2,
+      storageTargetPorts: 32, storageArrayCount: 8, fcSwitchModel: 'G710', islPortsPerSwitch: 4,
+    })
+    const { fabricA } = buildFCTopologyGraph(bom)
+    expect(fabricA.nodes).toHaveLength(7)
+    expect(new Set(fabricA.edges.flatMap((e) => [e.source, e.target])).size).toBe(7)
+    expect(fabricA.edges).toHaveLength(7)
   })
 })

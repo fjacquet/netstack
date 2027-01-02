@@ -60,37 +60,15 @@ function computeEffectivePorts(
   return { effectivePorts, podLicensesRequired: podCount };
 }
 
-// ─── Helper: ISL Count via Bandwidth Fan-In Formula ───────────────────────────
+// ─── Helper: ISL Count ────────────────────────────────────────────────────────
 
 /**
- * Calculate ISL count using the bandwidth-based fan-in formula.
- *
- * The ISL bandwidth must support the traffic from hosts to storage without exceeding
- * the target fan-in ratio. Each ISL carries one full-speed link.
- * Minimum 2 ISLs is always enforced (Broadcom minimum for redundancy).
- *
- * Source: Broadcom SAN Design and Best Practices, Nov 2025
- *
- * @param hostPortsPerFabric - Total host-facing ports in one fabric
- * @param storagePortsPerFabric - Total storage-facing ports in one fabric
- * @param switchSpeedGbps - Port speed of the selected FC switch model
- * @param targetFanIn - Maximum host:storage ratio (default: FC_FAN_IN_MAX = 7)
- * @returns ISL count (integer, minimum 2)
+ * ISLs of one multi-switch fabric: enough bandwidth for the hosts at the fan-in ratio, and never
+ * fewer than one per switch, so the switches form a ring that survives one link failure (ADR-0010).
+ * Every ISL runs at the port speed, so bandwidth reduces to a ratio of port counts.
  */
-function calculateIslCount(
-  hostPortsPerFabric: number,
-  _storagePortsPerFabric: number,
-  switchSpeedGbps: number,
-  targetFanIn: number = FC_FAN_IN_MAX,
-): number {
-  // ISLs must carry host-originated traffic up to the fan-in ratio limit.
-  // Formula: requiredIslBandwidth = hostBandwidth / targetFanIn
-  // This scales correctly with host count — more hosts require more ISL bandwidth.
-  const hostBandwidth = hostPortsPerFabric * switchSpeedGbps;
-  const requiredIslBandwidth = hostBandwidth / targetFanIn;
-  // Each ISL carries one full-speed link; enforce minimum 2 for redundancy
-  return Math.max(2, Math.ceil(requiredIslBandwidth / switchSpeedGbps));
-}
+const calculateIslCount = (hostPortsPerFabric: number, switchCount: number): number =>
+  Math.max(switchCount, Math.ceil(hostPortsPerFabric / FC_FAN_IN_MAX));
 
 // ─── Main Engine ───────────────────────────────────────────────────────────────
 
@@ -162,13 +140,13 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
   // ─── Step 4: ISL count via bandwidth fan-in formula ────────────────────────
   //
   // ISLs only exist in multi-switch fabrics. Single-switch fabric = 0 ISLs.
-  // ISL count is derived from the bandwidth-based fan-in ratio (Broadcom 7:1 default).
+  // ISL count follows the fan-in ratio (Broadcom 7:1 default), with at least a ring.
   // This is NOT the Ethernet uplink formula (switchCount × islPortsPerSwitch).
   const effectiveIslPerSwitch = fabricSwitchCount > 1
     ? Math.min(input.islPortsPerSwitch, SW.maxIslPorts)
     : 0;
   const islCount = fabricSwitchCount > 1
-    ? calculateIslCount(hostPortsPerFabric, storagePortsPerFabric, SW.speedGbps)
+    ? calculateIslCount(hostPortsPerFabric, fabricSwitchCount)
     : 0;
 
   // ISL cables span both fabrics (one cable connects fabric A switch to fabric B switch)
