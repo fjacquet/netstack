@@ -1,4 +1,5 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer'
+import { cableLengthText } from '../cableLengthText'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 
 const styles = StyleSheet.create({
@@ -216,17 +217,17 @@ export function ThreeTierBOMPage({ bom }: ThreeTierBOMPageProps) {
             <View style={styles.row}>
               <Text style={styles.colModel}>Server-Access</Text>
               <Text style={styles.colRole}>{bom.serverAccessCables}</Text>
-              <Text style={styles.colQty}>{bom.cableSchedule.serverAccessSkuM}m</Text>
+              <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.serverAccessSkuM)}</Text>
             </View>
             <View style={styles.row}>
               <Text style={styles.colModel}>Access-Aggr</Text>
               <Text style={styles.colRole}>{bom.accessAggrCables}</Text>
-              <Text style={styles.colQty}>{bom.cableSchedule.accessAggregationSkuM}m</Text>
+              <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.accessAggregationSkuM)}</Text>
             </View>
             <View style={styles.row}>
               <Text style={styles.colModel}>Aggr-Core</Text>
               <Text style={styles.colRole}>{bom.aggrCoreCables}</Text>
-              <Text style={styles.colQty}>{bom.cableSchedule.aggregationCoreSkuM}m</Text>
+              <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.aggregationCoreSkuM)}</Text>
             </View>
           </View>
         </>

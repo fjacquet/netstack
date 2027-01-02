@@ -289,6 +289,7 @@
     "colCableType": "Type",
     "colCableCategory": "Category",
     "colCableLength": "Length",
+    "lengthCustom": "{{m}}m (over {{max}} m: measure on site)",
     "roleLeaf": "Leaf (ToR)",
     "roleSpine": "Spine",
     "roleOob": "OOB",

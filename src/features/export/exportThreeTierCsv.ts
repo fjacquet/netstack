@@ -1,4 +1,5 @@
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
+import { cableLengthText } from './cableLengthText'
 import { wrapCsvValue } from './exportCsv'
 
 /**
@@ -118,7 +119,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
       String(bom.serverAccessCables),
       'each',
       conn,
-      'SKU: ' + bom.cableSchedule.serverAccessSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.serverAccessSkuM),
     ])
     rows.push([
       'Cable Schedule',
@@ -127,7 +128,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
       String(bom.accessAggrCables),
       'each',
       conn,
-      'SKU: ' + bom.cableSchedule.accessAggregationSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.accessAggregationSkuM),
     ])
     rows.push([
       'Cable Schedule',
@@ -136,7 +137,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
       String(bom.aggrCoreCables),
       'each',
       conn,
-      'SKU: ' + bom.cableSchedule.aggregationCoreSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.aggregationCoreSkuM),
     ])
   }
 

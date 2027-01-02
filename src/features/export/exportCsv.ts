@@ -1,3 +1,4 @@
+import { cableLengthText } from './cableLengthText'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 
 /**
@@ -98,7 +99,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
       String(bom.serverLeafCables),
       'each',
       conn,
-      'SKU: ' + bom.cableSchedule.serverLeafSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.serverLeafSkuM),
     ])
     rows.push([
       'Cable Schedule',
@@ -107,7 +108,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
       String(bom.leafSpineCables),
       'each',
       conn,
-      'SKU: ' + bom.cableSchedule.leafSpineSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.leafSpineSkuM),
     ])
     rows.push([
       'Cable Schedule',
@@ -116,7 +117,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
       String(bom.vltCables),
       'each',
       '100G',
-      'SKU: ' + bom.cableSchedule.vltSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.vltSkuM),
     ])
   }
 

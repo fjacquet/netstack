@@ -16,12 +16,14 @@
 
 /** Standard SKU lengths in metres (ascending order, CABLE-05) */
 export const CABLE_SKU_LADDER = [1, 3, 5, 10] as const;
-export type CableSkuM = (typeof CABLE_SKU_LADDER)[number];
+
+/** Longest standard length; anything above is a measured run, not a stock cable. */
+export const MAX_SKU_M = 10;
 
 /**
- * Apply 15% slack buffer and round up to nearest standard cable SKU.
- * If computed distance exceeds max SKU (10m), return 10m — caller should note
- * this as a long run likely requiring fiber-capable cabling.
+ * Apply 15% slack buffer and round up to the nearest standard cable SKU.
+ * Above the longest SKU (10m), return the run plus slack rounded up to a whole metre:
+ * the outputs flag such lengths as "measure on site".
  *
  * CABLE-05 test vectors:
  *   rawM=0.5  → 0.575  → SKU 1m
@@ -30,11 +32,11 @@ export type CableSkuM = (typeof CABLE_SKU_LADDER)[number];
  *   rawM=2.7  → 3.105  → SKU 5m
  *   rawM=4.3  → 4.945  → SKU 5m
  *   rawM=4.4  → 5.06   → SKU 10m
- *   rawM=8.7  → 10.005 → SKU 10m (capped)
+ *   rawM=8.7  → 10.005 → 11m (over the ladder)
  */
-export function applySlackAndRoundToSku(rawM: number): CableSkuM {
+export function applySlackAndRoundToSku(rawM: number): number {
   const withSlack = rawM * 1.15;
-  return (CABLE_SKU_LADDER.find((sku) => sku >= withSlack) ?? 10) as CableSkuM;
+  return CABLE_SKU_LADDER.find((sku) => sku >= withSlack) ?? Math.ceil(withSlack);
 }
 
 /**
@@ -103,7 +105,7 @@ export function interRackCableLengthM(
 export function computeServerLeafLengthM(input: {
   rackHeightM: number;
   switchPositioning: 'ToR' | 'MoR' | 'BoR';
-}): CableSkuM {
+}): number {
   const rawM = withinRackCableLengthM(input.rackHeightM, input.switchPositioning);
   return applySlackAndRoundToSku(rawM);
 }
@@ -111,7 +113,7 @@ export function computeServerLeafLengthM(input: {
 /**
  * Compute leaf→spine cable length SKU for Clos mode.
  * Worst case: furthest server rack to network rack = rackCount hops of rack pitch.
- * Returns 0 for single-rack deployments (no inter-rack leaf→spine cables).
+ * A single rack still has one hop: the spines sit in a network rack.
  * CABLE-02
  */
 export function computeLeafSpineLengthM(input: {
@@ -120,10 +122,7 @@ export function computeLeafSpineLengthM(input: {
   rackHeightM: number;
   racksAdjacent: boolean;
   patchPanelDistanceM: number;
-}): CableSkuM | 0 {
-  if (input.rackCount <= 1) {
-    return 0;
-  }
+}): number {
   const rawM = input.racksAdjacent
     ? (input.rackPitchMm / 1000) * input.rackCount + input.rackHeightM * 2
     : input.patchPanelDistanceM * 2 + input.rackHeightM * 2;
@@ -139,7 +138,7 @@ export function computeLeafSpineLengthM(input: {
 export function computeVltLengthM(
   // rackHeightM is unused for VLT (within-rack short link), but accepted for API consistency
   _rackHeightM: number,
-): CableSkuM {
+): number {
   const rawM = 0.3; // within-rack short link: only patch panel slack
   return applySlackAndRoundToSku(rawM);
 }
@@ -157,9 +156,9 @@ export function computeThreeTierLengthsM(input: {
   racksAdjacent: boolean;
   patchPanelDistanceM: number;
 }): {
-  serverAccessSkuM: CableSkuM;
-  accessAggregationSkuM: CableSkuM;
-  aggregationCoreSkuM: CableSkuM;
+  serverAccessSkuM: number;
+  accessAggregationSkuM: number;
+  aggregationCoreSkuM: number;
 } {
   // server→access: within same rack (access switches are ToR/MoR/BoR in server rack)
   const serverAccessSkuM = computeServerLeafLengthM({
@@ -168,16 +167,13 @@ export function computeThreeTierLengthsM(input: {
   });
 
   // access→aggregation: inter-rack (aggregation in dedicated network rack)
-  const accessAggrRaw = interRackCableLengthM(
-    input.rackPitchMm,
-    input.rackHeightM,
-    input.racksAdjacent,
-    input.patchPanelDistanceM,
-  );
-  const accessAggregationSkuM = applySlackAndRoundToSku(accessAggrRaw);
+  // worst case = furthest server rack, same formula as leaf→spine
+  const accessAggregationSkuM = computeLeafSpineLengthM(input);
 
-  // aggregation→core: same inter-rack distance (both in or near the network rack row)
-  const aggregationCoreSkuM = accessAggregationSkuM;
+  // aggregation→core: both sit in network racks, one hop apart
+  const aggregationCoreSkuM = applySlackAndRoundToSku(
+    interRackCableLengthM(input.rackPitchMm, input.rackHeightM, input.racksAdjacent, input.patchPanelDistanceM),
+  );
 
   return { serverAccessSkuM, accessAggregationSkuM, aggregationCoreSkuM };
 }
@@ -193,7 +189,7 @@ export function computeThreeTierLengthsM(input: {
  *   a simpler conservative: 3m raw (typical adjacent switch-to-switch) → 3.45m → SKU 5m.
  * CABLE-04
  */
-export function computeFCIslLengthM(): CableSkuM {
+export function computeFCIslLengthM(): number {
   // Fixed conservative: 1 rack hop + verticals ≈ 3.5m raw, 15% slack → 4.025m → SKU 5m
   return 5;
 }
