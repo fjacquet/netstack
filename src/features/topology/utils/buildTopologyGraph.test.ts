@@ -26,6 +26,7 @@ const mockBOM: NetworkBOM = {
   serverOobCables: 54,    // 48 servers + 6 leafs
   sfp28Count: 0,
   qsfp28Count: 0,
+  borderLeafCables: 0,
   vltCables: 3,           // 3 leaf pairs
   oversubscriptionRatio: 4,
   switchPositioning: 'ToR',

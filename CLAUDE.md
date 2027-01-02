@@ -131,9 +131,11 @@ NICs: NVIDIA ConnectX-6 (3 variants incl. Dx), ConnectX-7 (3), ConnectX-8 (3), C
 
 - **Racks**: `ceil(totalServers / serversPerRack)`
 - **Leafs**: `2 × racks` (redundant ToR pair)
-- **Spines**: `max(2, ceil(leafSwitches / 32))` — scales with leaf count (see ADR-0011)
+- **Spines**: `max(2, ceil((leafSwitches + borderLeafSwitches) / 32))` (see ADR-0011); each border leaf has `min(spines, its uplink ports)` cables
 - **OOB**: `racks × ceil((serversPerRack + 2) / 48)` — alert when ports > 48
-- **Cables**: computed from link counts, not port sums (avoids off-by-2 error)
+- **Cables**: computed from link counts, not port sums (avoids off-by-2 error); lengths are the run + 15%, rounded up to 1/3/5/10 m, or to a whole metre above 10 m
+- **Network racks**: `packRacks()` in `engine/rack-packing.ts`, used by the engines (count) and the rack drawings (contents)
+- **FC ISLs**: `max(switchesPerFabric, ceil(hostPortsPerFabric / 7))` for multi-switch fabrics (see ADR-0010)
 - **Oversubscription**: required field on every BOM output
 
 ### HPC fat tree (ADR-0027)

@@ -54,11 +54,11 @@ Z-series ports are symmetric: the uplink/downlink split is logical (the engine c
 
 | Class | Catalog figure | Source | Mark | Verdict |
 |---|---|---|---|---|
-| DAC | 25G: 3 m; 100G: 5 m (`maxDistanceM` 3) | IEEE 802.3by objectives: 25G twin-ax "at least 3 m" (CR-S) and "at least 5 m" (CR): https://www.ieee802.org/3/by/P802_3by_Objectives.pdf. 100G 5 m: IEEE 802.3bj 100GBASE-CR4 "at least 5 m", read only in a secondary glossary, https://standards.ieee.org/ieee/802.3bj/ | 25G ✅, 100G ⚠️ | ⚠️ |
+| DAC | 25G: 3 m; 100G: 5 m; 400G: 2 m (`maxDistanceM` 3) | IEEE 802.3by objectives: 25G twin-ax "at least 3 m" (CR-S) and "at least 5 m" (CR): https://www.ieee802.org/3/by/P802_3by_Objectives.pdf. 100G 5 m: IEEE 802.3bj 100GBASE-CR4 "at least 5 m", read only in a secondary glossary, https://standards.ieee.org/ieee/802.3bj/ | 25G ✅, 100G ⚠️ | ⚠️ |
 | AOC | 30 m | No IEEE clause defines AOC reach; it is set by the vendor. Dell 25G SFP28 AOC listings seen go up to 10 m (https://www.dell.com/en-us/shop/dell-networking-cable-sfp28-to-sfp28-25gbe-active-optical-optics-included-10-meter/apd/470-acik/pc-accessories). No Dell 30 m figure found. | ❌ | ❌ |
 | Fiber | 10,000 m | IEEE 802.3cc 25GBASE-LR and 802.3ba/bj 100GBASE-LR4, 10 km on single-mode, taken from secondary tables (https://standards.ieee.org/ieee/802.3by/6024/ covers 802.3by only; clause text not read) | ⚠️ | ⚠️ |
 
-The 25G DAC value of 3 m is the shorter of the two IEEE objectives, so the catalog is conservative, not wrong. The 5 m figure applies to 100G only.
+The 25G DAC value of 3 m is the shorter of the two IEEE objectives, so the catalog is conservative, not wrong. The 5 m figure applies to 100G only. The 400G figure (⚠️) is the 2 m listed for 50G lanes in `connectors-optics-cables.md`, already used by HPC mode.
 
 ## 4. Choosing the transceiver per link
 
@@ -125,7 +125,7 @@ Sources: bandwidth values ✅/⚠️ CommScope fact file https://commscope.com/i
 
 ### 4.6 The rule NetStack applies (PDF connectivity table)
 
-- `DAC`: "Passive DAC", reach `CABLE_CATALOG.DAC.maxDistanceBySpeed[speed]` (25G 3 m, 100G 5 m). Beyond that, the row says the distance exceeds copper reach.
+- `DAC`: "Passive DAC", reach `CABLE_CATALOG.DAC.maxDistanceBySpeed[speed]` (25G 3 m, 100G 5 m, 400G 2 m). Beyond that, the row says the distance exceeds copper reach.
 - `AOC`: "AOC", reach 30 m. The catalog value is correct for 100G but not for 25G (discrepancy #22).
 - `fiber`: distance up to 100 m on OM4 gives "25G SR, OM4, LC duplex" or "100G SR4, OM4, MPO-12". Longer gives "25G LR, OS2, LC duplex" or "100G LR4, OS2, LC duplex", 10 km.
 - VLT: "QSFP28-DD passive DAC", 1 m. OOB: "1G RJ45, Cat6", 100 m.

@@ -1,71 +1,54 @@
 import { FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
+import type { ConvergedBOM } from '@/domain/schemas/converged-bom'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
 import type { RackDevice } from '../types'
-import { positionDeviceGroup } from './buildRackDevices'
+import { layoutNetworkRacks, layoutServerRack, networkSwitches, serverRackSwitches } from './buildRackDevices'
+import { accessRackSwitches, threeTierNetworkSwitches } from './buildThreeTierRackDevices'
 
-/**
- * Build rack devices for FC network racks (dedicated Brocade switch racks).
- *
- * FC directors are 8-14U; they go in dedicated racks per data center standard practice.
- * Fabric A switches placed first, Fabric B switches after (vertical separation).
- *
- * Placement follows the same ToR/MoR/BoR positioning as server and network racks.
- *
- * U-heights come from FC_SWITCH_CATALOG -- never hardcoded:
- *   G710: 1U, G720: 1U, G730: 2U, X7-4: 8U, X7-8: 14U,
- *   7850: 1U, G820: 1U, X8-4: 9U, X8-8: 14U
- *
- * Port usage per switch is computed by dividing total fabric demand by switch count,
- * avoiding inflated numbers for multi-switch fabrics.
- */
-export function buildFCNetworkRackDevices(
-  fcBom: FCNetworkBOM,
-  positioning: 'ToR' | 'MoR' | 'BoR' = 'ToR',
-  rackSizeU = 42,
-): RackDevice[] {
+type RawDevice = Omit<RackDevice, 'uSlot'>
+
+/** Fabric A switches, then Fabric B; port usage is the fabric's demand spread over its switches. */
+function fcSwitches(fcBom: FCNetworkBOM): RawDevice[] {
   const model = fcBom.input.fcSwitchModel
   const spec = FC_SWITCH_CATALOG[model]
-  const uHeight = spec.uHeight
-
-  // Per-switch port usage
-  const totalDemandPerFabric = fcBom.hostPortsPerFabric + fcBom.storagePortsPerFabric + fcBom.islPortsPerFabric
-
-  const usedPortsFabricA = fcBom.fabricASwitches > 0
-    ? Math.ceil(totalDemandPerFabric / fcBom.fabricASwitches)
-    : 0
-
-  const usedPortsFabricB = fcBom.fabricBSwitches > 0
-    ? Math.ceil(totalDemandPerFabric / fcBom.fabricBSwitches)
-    : 0
-
-  // Collect all devices first
-  const rawDevices: Omit<RackDevice, 'uSlot'>[] = []
-
-  // Fabric A switches
-  for (let i = 0; i < fcBom.fabricASwitches; i++) {
-    rawDevices.push({
-      id: `fc-net-a-${i}`,
+  const demand = fcBom.hostPortsPerFabric + fcBom.storagePortsPerFabric + fcBom.islPortsPerFabric
+  const fabric = (name: 'A' | 'B', count: number): RawDevice[] =>
+    Array.from({ length: count }, (_, i) => ({
+      id: `fc-net-${name.toLowerCase()}-${i}`,
       model,
-      role: 'fc-switch',
-      label: `Fabric A - ${model} #${i + 1}`,
-      uHeight,
-      usedPorts: usedPortsFabricA,
+      role: name === 'A' ? 'fc-switch' : 'fc-switch-b',
+      label: `Fabric ${name} - ${model} #${i + 1}`,
+      uHeight: spec.uHeight,
+      usedPorts: Math.ceil(demand / count),
       totalPorts: spec.totalPorts,
-    })
-  }
+    }))
+  return [...fabric('A', fcBom.fabricASwitches), ...fabric('B', fcBom.fabricBSwitches)]
+}
 
-  // Fabric B switches after Fabric A
-  for (let i = 0; i < fcBom.fabricBSwitches; i++) {
-    rawDevices.push({
-      id: `fc-net-b-${i}`,
-      model,
-      role: 'fc-switch-b',
-      label: `Fabric B - ${model} #${i + 1}`,
-      uHeight,
-      usedPorts: usedPortsFabricB,
-      totalPorts: spec.totalPorts,
-    })
-  }
+/** The engine's placement rule: with a single server rack, FC switches sit in it. */
+const fcInServerRack = (bom: ConvergedBOM) => bom.input.racks.length === 1
 
-  return positionDeviceGroup(rawDevices, positioning, rackSizeU)
+/** Devices of one server rack, FC switches included when there is only one. */
+export function buildConvergedServerRack(bom: ConvergedBOM, rackIndex: number): RackDevice[] {
+  const { input } = bom
+  const switches = bom.threeTierBom
+    ? accessRackSwitches(bom.threeTierBom, rackIndex)
+    : bom.ethernetBom ? serverRackSwitches(bom.ethernetBom, rackIndex) : []
+  return layoutServerRack(
+    bom.fcBom && fcInServerRack(bom) ? [...switches, ...fcSwitches(bom.fcBom)] : switches,
+    rackIndex,
+    input.racks[rackIndex]?.serverCount ?? 0,
+    parseInt(input.serverUHeight, 10),
+    input.switchPositioning,
+    parseInt(input.rackSize, 10),
+  )
+}
+
+/** Network racks, one entry per rack: Ethernet switches, then FC switches unless they sit in the server rack. */
+export function buildConvergedNetworkRacks(bom: ConvergedBOM): RackDevice[][] {
+  const ethernet = bom.threeTierBom
+    ? threeTierNetworkSwitches(bom.threeTierBom)
+    : bom.ethernetBom ? networkSwitches(bom.ethernetBom) : []
+  const fc = bom.fcBom && !fcInServerRack(bom) ? fcSwitches(bom.fcBom) : []
+  return layoutNetworkRacks([...ethernet, ...fc], bom.input.switchPositioning, parseInt(bom.input.rackSize, 10))
 }

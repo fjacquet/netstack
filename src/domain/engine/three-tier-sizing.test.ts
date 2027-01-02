@@ -451,7 +451,7 @@ describe('Constraint violations', () => {
   });
 
   it('DAC_DISTANCE_ADVISORY when cableType=DAC and computed distance exceeds limit', () => {
-    // racksAdjacent=false, patchPanelDistanceM=10 → interRackCableLengthM >> 3m (25G limit)
+    // racksAdjacent=false, patchPanelDistanceM=10 → inter-rack run >> 5m (100G limit)
     const result = calculateThreeTierBOM(makeInput({
       racks: Array.from({ length: 3 }, () => ({ serverCount: 16 })),
       cableType: 'DAC',
@@ -463,7 +463,7 @@ describe('Constraint violations', () => {
     expect(v.length).toBe(1);
     if (v[0] && v[0].code === 'DAC_DISTANCE_ADVISORY') {
       expect(v[0].computedDistanceM).toBeGreaterThan(3);
-      expect(v[0].dacLimitM).toBe(3); // 25G DAC limit
+      expect(v[0].dacLimitM).toBe(5); // access uplinks run at 100G
     }
   });
 

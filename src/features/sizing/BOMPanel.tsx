@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+import { MAX_SKU_M } from '@/domain/engine/cable-length'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { cva } from 'class-variance-authority'
@@ -56,6 +58,9 @@ function formatOversub(ratio: number): string {
 }
 
 // -- Port utilization helpers --
+
+/** Cable length cell: lengths beyond the stock ladder must be measured on site. */
+const lengthLabel = (m: number, t: TFunction): string => (m > MAX_SKU_M ? t('bom.lengthCustom', { m, max: MAX_SKU_M }) : `${m}m`)
 
 function getProgressColor(pct: number): string {
   if (pct < 80) return 'bg-[hsl(142_76%_36%)] dark:bg-[hsl(142_69%_58%)]'
@@ -345,23 +350,30 @@ function ThreeTierBOMContent({ bom, violations, existingCoreDeployed }: { bom: T
                 <TableRow>
                   <TableCell>{t('threeTier.serverAccessCables')}</TableCell>
                   <TableCell>{bom.serverAccessCables}</TableCell>
-                  <TableCell>{bom.cableSchedule ? `${bom.cableSchedule.serverAccessSkuM}m` : '—'}</TableCell>
+                  <TableCell>{bom.cableSchedule ? lengthLabel(bom.cableSchedule.serverAccessSkuM, t) : '—'}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>{t('threeTier.accessAggrCables')}</TableCell>
                   <TableCell>{bom.accessAggrCables}</TableCell>
-                  <TableCell>{bom.cableSchedule ? `${bom.cableSchedule.accessAggregationSkuM}m` : '—'}</TableCell>
+                  <TableCell>{bom.cableSchedule ? lengthLabel(bom.cableSchedule.accessAggregationSkuM, t) : '—'}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>{t('threeTier.aggrCoreCables')}</TableCell>
                   <TableCell>{bom.aggrCoreCables}</TableCell>
-                  <TableCell>{bom.cableSchedule ? `${bom.cableSchedule.aggregationCoreSkuM}m` : '—'}</TableCell>
+                  <TableCell>{bom.cableSchedule ? lengthLabel(bom.cableSchedule.aggregationCoreSkuM, t) : '—'}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>Server-OOB</TableCell>
                   <TableCell>{bom.serverOobCables}</TableCell>
                   <TableCell>—</TableCell>
                 </TableRow>
+                {bom.borderLeafCables > 0 && (
+                  <TableRow>
+                    <TableCell>{t('bom.borderLeafCables')}</TableCell>
+                    <TableCell>{bom.borderLeafCables}</TableCell>
+                    <TableCell>{bom.cableSchedule ? lengthLabel(bom.cableSchedule.accessAggregationSkuM, t) : '—'}</TableCell>
+                  </TableRow>
+                )}
                 <TableRow>
                   <TableCell>{t('threeTier.vltCables')}</TableCell>
                   <TableCell>{bom.vltCables}</TableCell>
@@ -719,13 +731,13 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
                   <TableCell>Leaf-Spine</TableCell>
                   <TableCell>{cableCategory100G}</TableCell>
                   <TableCell>{bom.leafSpineCables}</TableCell>
-                  <TableCell>{bom.cableSchedule ? `${bom.cableSchedule.leafSpineSkuM}m` : '—'}</TableCell>
+                  <TableCell>{bom.cableSchedule ? lengthLabel(bom.cableSchedule.leafSpineSkuM, t) : '—'}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>Server-Leaf</TableCell>
                   <TableCell>{cableCategory25G}</TableCell>
                   <TableCell>{bom.serverLeafCables}</TableCell>
-                  <TableCell>{bom.cableSchedule ? `${bom.cableSchedule.serverLeafSkuM}m` : '—'}</TableCell>
+                  <TableCell>{bom.cableSchedule ? lengthLabel(bom.cableSchedule.serverLeafSkuM, t) : '—'}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>Server-OOB</TableCell>
@@ -733,11 +745,19 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
                   <TableCell>{bom.serverOobCables}</TableCell>
                   <TableCell>—</TableCell>
                 </TableRow>
+                {bom.borderLeafCables > 0 && (
+                  <TableRow>
+                    <TableCell>{t('bom.borderLeafCables')}</TableCell>
+                    <TableCell>{cableCategory100G}</TableCell>
+                    <TableCell>{bom.borderLeafCables}</TableCell>
+                    <TableCell>{bom.cableSchedule ? lengthLabel(bom.cableSchedule.leafSpineSkuM, t) : '—'}</TableCell>
+                  </TableRow>
+                )}
                 <TableRow>
                   <TableCell>VLT Interconnect</TableCell>
                   <TableCell>QSFP28-DD</TableCell>
                   <TableCell>{bom.vltCables}</TableCell>
-                  <TableCell>{bom.cableSchedule ? `${bom.cableSchedule.vltSkuM}m` : '—'}</TableCell>
+                  <TableCell>{bom.cableSchedule ? lengthLabel(bom.cableSchedule.vltSkuM, t) : '—'}</TableCell>
                 </TableRow>
                 {bom.sfp28Count > 0 && (
                   <TableRow>

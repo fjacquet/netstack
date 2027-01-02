@@ -22,3 +22,11 @@ Minimum 2 spines ensures redundancy for all deployment sizes. Scaling kicks in w
 - Small deployments (≤ 32 leafs with S5232F-ON) use exactly 2 spines — accurate and cost-effective BOM
 - The minimum 2 is not configurable by design — single-spine is not a supported topology in the reference design
 - `SPINE_CAPACITY_EXCEEDED` violation fires when `leafSwitches > SPINE.downlinkPorts` to warn before scaling
+
+## Amendment (2027-01-02): border leafs
+Border leafs connect to every spine like any other leaf, as the topology diagram already showed, but took no port and no cable. The formula and the violation now use their sum:
+```
+spineSwitches = max(2, ceil((leafSwitches + borderLeafSwitches) / SPINE.downlinkPorts))
+borderLeafCables = borderLeafSwitches × min(spineSwitches, border model uplinkPorts)
+```
+In three-tier designs border leafs connect to the core in the same way, and their links count in the core's port demand. Links between border leafs, and their management ports, stay unmodelled.

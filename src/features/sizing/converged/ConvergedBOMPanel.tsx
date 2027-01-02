@@ -433,6 +433,12 @@ export function ConvergedBOMPanel() {
                       <TableCell>Server-OOB</TableCell>
                       <TableCell>{ttBom.serverOobCables}</TableCell>
                     </TableRow>
+                    {ttBom.borderLeafCables > 0 && (
+                      <TableRow>
+                        <TableCell>{t('bom.borderLeafCables')}</TableCell>
+                        <TableCell>{ttBom.borderLeafCables}</TableCell>
+                      </TableRow>
+                    )}
                     <TableRow>
                       <TableCell>{t('threeTier.vltCables')}</TableCell>
                       <TableCell>{ttBom.vltCables}</TableCell>
@@ -712,6 +718,13 @@ export function ConvergedBOMPanel() {
                       <TableCell>1G RJ45</TableCell>
                       <TableCell>{ethBom.serverOobCables}</TableCell>
                     </TableRow>
+                    {ethBom.borderLeafCables > 0 && (
+                      <TableRow>
+                        <TableCell>{t('bom.borderLeafCables')}</TableCell>
+                        <TableCell>{closCableCategory100G}</TableCell>
+                        <TableCell>{ethBom.borderLeafCables}</TableCell>
+                      </TableRow>
+                    )}
                     <TableRow>
                       <TableCell>VLT Interconnect</TableCell>
                       <TableCell>QSFP28-DD</TableCell>

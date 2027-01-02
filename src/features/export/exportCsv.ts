@@ -1,3 +1,4 @@
+import { cableLengthText } from './cableLengthText'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 
 /**
@@ -64,6 +65,10 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
     'QSFP28-DD',
   ])
 
+  if (bom.borderLeafCables > 0) {
+    rows.push(['Cable', 'Border Leaf', 'Border Leaf', String(bom.borderLeafCables), 'each', '100G', cableLabel])
+  }
+
   // Transceivers (only for fiber — DAC/AOC are integrated)
   if (bom.sfp28Count > 0) {
     rows.push([
@@ -98,7 +103,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
       String(bom.serverLeafCables),
       'each',
       conn,
-      'SKU: ' + bom.cableSchedule.serverLeafSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.serverLeafSkuM),
     ])
     rows.push([
       'Cable Schedule',
@@ -107,7 +112,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
       String(bom.leafSpineCables),
       'each',
       conn,
-      'SKU: ' + bom.cableSchedule.leafSpineSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.leafSpineSkuM),
     ])
     rows.push([
       'Cable Schedule',
@@ -116,8 +121,19 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
       String(bom.vltCables),
       'each',
       '100G',
-      'SKU: ' + bom.cableSchedule.vltSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.vltSkuM),
     ])
+    if (bom.borderLeafCables > 0) {
+      rows.push([
+        'Cable Schedule',
+        'Border Leaf',
+        'Border Leaf',
+        String(bom.borderLeafCables),
+        'each',
+        '100G',
+        'SKU: ' + cableLengthText(bom.cableSchedule.leafSpineSkuM),
+      ])
+    }
   }
 
   // Violation notes as informational rows

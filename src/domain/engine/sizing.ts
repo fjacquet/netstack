@@ -14,10 +14,14 @@
  */
 
 import { SWITCH_CATALOG } from '../catalog/hardware';
-import { CABLE_CATALOG } from '../catalog/cables';
-import { deriveRackHeightM, computeServerLeafLengthM, computeLeafSpineLengthM, computeVltLengthM, interRackCableLengthM } from './cable-length';
+import { closNetworkUnits, packRacks, switchU } from './rack-packing';
+import { dacLimitM, worstDacLink, deriveRackHeightM, computeServerLeafLengthM, computeLeafSpineLengthM, computeVltLengthM, interRackCableLengthM } from './cable-length';
 import type { SizingInput } from '../schemas/input';
 import type { Advisory, ConstraintViolation, NetworkBOM } from '../schemas/bom';
+
+/** Links from one border leaf to the tier above: one per upper switch, up to its uplink ports. */
+export const borderLinksPerSwitch = (model: SizingInput['borderLeafModel'], upperSwitches: number): number =>
+  model === 'none' ? 0 : Math.min(upperSwitches, SWITCH_CATALOG[model].uplinkPorts);
 
 // OOB model is fixed (not selectable)
 const OOB = SWITCH_CATALOG['S3248T-ON'];
@@ -54,11 +58,16 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   // ─── Leaf Switches (SIZE-03) — 2 redundant ToR switches per rack ──────────
   const leafSwitches = racks * 2;
 
+  // ─── Border Leaf Switches (WAN/uplink connectivity) ──────────────────────
+  const borderLeafSwitches =
+    input.borderLeafModel !== 'none' ? input.borderLeafCount : 0;
+
   // ─── Spine Switches (SIZE-04) — scales with leaf count ───────────────────
-  // min 2 for redundancy, scales up when leafs exceed spine port capacity
+  // min 2 for redundancy; every leaf and border leaf takes one port on each spine
+  const spineFacingLeafs = leafSwitches + borderLeafSwitches;
   const spineSwitches = Math.max(
     2,
-    Math.ceil(leafSwitches / SPINE.downlinkPorts),
+    Math.ceil(spineFacingLeafs / SPINE.downlinkPorts),
   );
 
   // ─── OOB Switches (SIZE-05) ───────────────────────────────────────────────
@@ -68,15 +77,9 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const oobSwitchesPerRack = Math.ceil(oobPortsRequired / OOB.downlinkPorts);
   const oobSwitches = racks * oobSwitchesPerRack;
 
-  // ─── Border Leaf Switches (WAN/uplink connectivity) ──────────────────────
-  const borderLeafSwitches =
-    input.borderLeafModel !== 'none' ? input.borderLeafCount : 0;
-
   // ─── Network Racks (for spines + border leafs) ──────────────────────────
-  // 1U per switch, typically 1 rack holds all network devices
   const rackSizeU = parseInt(input.rackSize);
-  const networkDeviceCount = spineSwitches + borderLeafSwitches;
-  const networkRacks = networkDeviceCount > 0 ? Math.ceil(networkDeviceCount / rackSizeU) : 0;
+  const networkRacks = packRacks(closNetworkUnits({ spineSwitches, borderLeafSwitches, input }), rackSizeU).length;
 
   // ─── Cable Quantities (link model, not port sum) ──────────────────────────
   // leafSpineCables: each leaf connects to each spine once (1 link per leaf-spine pair)
@@ -85,6 +88,7 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const effectiveUplinks = Math.min(input.activeUplinksPerLeaf, LEAF.uplinkPorts);
   const linksPerLeaf = Math.min(spineSwitches, effectiveUplinks);
   const leafSpineCables = leafSwitches * linksPerLeaf;
+  const borderLeafCables = borderLeafSwitches * borderLinksPerSwitch(input.borderLeafModel, spineSwitches);
   // serverLeafCables: frontend port multiplier × totalServers (PORT-03)
   const serverLeafCables = totalServers * input.portsPerServerFrontend;
   // serverOobCables: backend port multiplier × servers + leaf switches (PORT-03)
@@ -95,7 +99,7 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const sfp28Count =
     input.cableType === 'fiber' ? 2 * serverLeafCables : 0;
   const qsfp28Count =
-    input.cableType === 'fiber' ? 2 * leafSpineCables : 0;
+    input.cableType === 'fiber' ? 2 * (leafSpineCables + borderLeafCables) : 0;
 
   // ─── VLT Interconnect Cables ────────────────────────────────────────────
   // Each rack has a redundant leaf pair connected via VLT (2 QSFP28-DD cables per pair)
@@ -114,17 +118,17 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
 
   // ─── Switch Overhead U-height (POS-04) ───────────────────────────────────
   // All positioning modes keep leaves inside the server rack (rack-level positioning).
-  // OOB (U1) + Leaf B + Leaf A = 3U regardless of ToR/MoR/BoR.
-  const SWITCH_OVERHEAD_U = 3;
+  // OOB (1U) + Leaf B + Leaf A at their catalog height, regardless of ToR/MoR/BoR.
+  const overheadU = 1 + 2 * switchU(input.leafModel);
 
   // ─── Constraint Violations ───────────────────────────────────────────────
   const violations: ConstraintViolation[] = [];
 
   // SPINE_CAPACITY_EXCEEDED: more leafs than a single spine tier can connect
-  if (leafSwitches > SPINE.downlinkPorts) {
+  if (spineFacingLeafs > SPINE.downlinkPorts) {
     violations.push({
       code: 'SPINE_CAPACITY_EXCEEDED',
-      leafCount: leafSwitches,
+      leafCount: spineFacingLeafs,
       maxLeafs: SPINE.downlinkPorts,
     });
   }
@@ -148,23 +152,6 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
     });
   }
 
-  // DAC_DISTANCE_ADVISORY: computed geometry distance vs speed-specific limit (DAC-01, DAC-02)
-  if (input.cableType === 'DAC') {
-    const speedKey = input.connectivityType === '25G' ? 25 : 100;
-    const dacLimit = CABLE_CATALOG.DAC.maxDistanceBySpeed[speedKey as keyof typeof CABLE_CATALOG.DAC.maxDistanceBySpeed];
-    // Worst-case link = leaf-spine (inter-rack, longest run)
-    const worstCaseRawM = interRackCableLengthM(input.rackPitchMm, rackHeightM, input.racksAdjacent, input.patchPanelDistanceM);
-    if (worstCaseRawM > dacLimit) {
-      violations.push({
-        code: 'DAC_DISTANCE_ADVISORY',
-        rackCount: racks,
-        cableType: 'DAC',
-        computedDistanceM: worstCaseRawM,
-        dacLimitM: dacLimit,
-      });
-    }
-  }
-
   // --- Cable Schedule (Phase 26, CABLE-01/02/05/06) ---
   const serverLeafSkuM = computeServerLeafLengthM({ rackHeightM, switchPositioning: input.switchPositioning });
   const leafSpineSkuM = computeLeafSpineLengthM({
@@ -177,8 +164,21 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const vltSkuM = computeVltLengthM(rackHeightM);
   const recommendedCableLengthM = serverLeafSkuM; // backward compat: use server-leaf as primary recommendation
 
+  // DAC_DISTANCE_ADVISORY (DAC-01, DAC-02): links between switches only, server cables stay in the rack
+  const overReach = input.cableType === 'DAC'
+    ? worstDacLink([{ lengthM: leafSpineSkuM, speedGbE: LEAF.uplinkSpeedGbE }])
+    : null;
+  if (overReach) {
+    violations.push({
+      code: 'DAC_DISTANCE_ADVISORY',
+      rackCount: racks,
+      cableType: 'DAC',
+      computedDistanceM: overReach.lengthM,
+      dacLimitM: overReach.limitM,
+    });
+  }
+
   // RACK_CAPACITY_EXCEEDED: total device U-height exceeds rack physical size
-  const overheadU = SWITCH_OVERHEAD_U;
   const uHeightInt = parseInt(input.serverUHeight, 10);
   for (let i = 0; i < input.racks.length; i++) {
     const usedU = overheadU + input.racks[i].serverCount * uHeightInt;
@@ -195,12 +195,11 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   // --- Advisories (Phase 26, RACK-04) ---
   const advisories: Advisory[] = [];
   if (!input.racksAdjacent) {
-    const speedKey = input.connectivityType === '25G' ? 25 : 100;
     const longestLinkM = interRackCableLengthM(input.rackPitchMm, rackHeightM, false, input.patchPanelDistanceM);
     advisories.push({
       code: 'PATCH_PANEL_RECOMMENDED',
       computedDistanceM: longestLinkM,
-      dacLimitM: CABLE_CATALOG.DAC.maxDistanceBySpeed[speedKey as keyof typeof CABLE_CATALOG.DAC.maxDistanceBySpeed],
+      dacLimitM: dacLimitM(LEAF.uplinkSpeedGbE),
     });
   }
 
@@ -212,6 +211,7 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
     oobSwitches,
     borderLeafSwitches,
     leafSpineCables,
+    borderLeafCables,
     serverLeafCables,
     serverOobCables,
     sfp28Count,

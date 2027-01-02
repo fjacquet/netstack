@@ -1,4 +1,5 @@
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
+import { cableLengthText } from './cableLengthText'
 import { wrapCsvValue } from './exportCsv'
 
 /**
@@ -73,6 +74,10 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
     'QSFP28-DD',
   ])
 
+  if (bom.borderLeafCables > 0) {
+    rows.push(['Cable', 'Border Leaf', 'Border Leaf', String(bom.borderLeafCables), 'each', '100G', cableLabel])
+  }
+
   // Transceivers (only for fiber -- DAC/AOC are integrated)
   if (bom.sfp28Count > 0) {
     rows.push([
@@ -118,7 +123,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
       String(bom.serverAccessCables),
       'each',
       conn,
-      'SKU: ' + bom.cableSchedule.serverAccessSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.serverAccessSkuM),
     ])
     rows.push([
       'Cable Schedule',
@@ -127,7 +132,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
       String(bom.accessAggrCables),
       'each',
       conn,
-      'SKU: ' + bom.cableSchedule.accessAggregationSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.accessAggregationSkuM),
     ])
     rows.push([
       'Cable Schedule',
@@ -136,8 +141,19 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
       String(bom.aggrCoreCables),
       'each',
       conn,
-      'SKU: ' + bom.cableSchedule.aggregationCoreSkuM + 'm',
+      'SKU: ' + cableLengthText(bom.cableSchedule.aggregationCoreSkuM),
     ])
+    if (bom.borderLeafCables > 0) {
+      rows.push([
+        'Cable Schedule',
+        'Border Leaf',
+        'Border Leaf',
+        String(bom.borderLeafCables),
+        'each',
+        '100G',
+        'SKU: ' + cableLengthText(bom.cableSchedule.accessAggregationSkuM),
+      ])
+    }
   }
 
   // Violation notes

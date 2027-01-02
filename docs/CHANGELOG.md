@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Border leafs** use one port on each spine (core in three-tier), with their cables and optics in every output. They count in the spine number and in `SPINE_CAPACITY_EXCEEDED` (ADR-0011 amendment).
+- **Copper warning** checks each switch-to-switch link with its own cable length and speed: 5 m at 100G, 2 m at 400G. It used one rack of distance and the server speed.
+- **Cable lengths** over 10 m show the real length with "measure on site" instead of 10 m. Single-rack leaf-spine designs no longer list 0 m cables. Three-tier access-to-aggregation cables grow with the rack count.
+- **Racks** use the catalog height of each switch (`S5296F-ON` and `Z9264F-ON` are 2U), never split a switch across two racks, and each network rack shows its own switches. In converged mode FC switches are drawn where they are counted: in the server rack when there is only one, otherwise in the network racks.
+- **FC fabrics** with several switches get at least one ISL per switch, so all of them are connected (ADR-0010 amendment).
+- **Storage target ports** are labelled "per array", which is how they were always sized.
+
+### Quantities that change
+Recheck earlier quotes that used:
+- border leafs: more cables and optics, sometimes one more spine or core switch;
+- `S5296F-ON` or `Z9264F-ON`: more network racks, or a new rack capacity alert;
+- runs over 10 m, or a single leaf-spine rack: cable lengths;
+- DAC: copper warnings appear or disappear;
+- FC with many storage ports and few hosts: more ISL cables and optics.
+
 ## [7.1.0] - 2026-11-30
 
 ### Added

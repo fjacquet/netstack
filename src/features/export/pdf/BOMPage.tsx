@@ -1,4 +1,5 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer'
+import { cableLengthText } from '../cableLengthText'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 
 const styles = StyleSheet.create({
@@ -105,6 +106,9 @@ export function BOMPage({ bom }: BOMPageProps) {
     ['Server-OOB (RJ45)', 'Server-OOB', bom.serverOobCables],
     ['VLT Interconnect (QSFP28-DD)', 'VLT', bom.vltCables],
   ]
+  if (bom.borderLeafCables > 0) {
+    cableRows.push([`Border Leaf (${cableTypeLabel})`, 'Border Leaf', bom.borderLeafCables])
+  }
 
   return (
     <Page size="A4" style={styles.page}>
@@ -178,17 +182,17 @@ export function BOMPage({ bom }: BOMPageProps) {
             <View style={styles.row}>
               <Text style={styles.colModel}>Server-Leaf</Text>
               <Text style={styles.colRole}>{bom.serverLeafCables}</Text>
-              <Text style={styles.colQty}>{bom.cableSchedule.serverLeafSkuM}m</Text>
+              <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.serverLeafSkuM)}</Text>
             </View>
             <View style={styles.row}>
               <Text style={styles.colModel}>Leaf-Spine</Text>
               <Text style={styles.colRole}>{bom.leafSpineCables}</Text>
-              <Text style={styles.colQty}>{bom.cableSchedule.leafSpineSkuM}m</Text>
+              <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.leafSpineSkuM)}</Text>
             </View>
             <View style={styles.row}>
               <Text style={styles.colModel}>VLT</Text>
               <Text style={styles.colRole}>{bom.vltCables}</Text>
-              <Text style={styles.colQty}>{bom.cableSchedule.vltSkuM}m</Text>
+              <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.vltSkuM)}</Text>
             </View>
           </View>
         </>

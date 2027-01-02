@@ -160,11 +160,13 @@ describe('catalog numeric values are frozen', () => {
         "maxDistanceBySpeed": {
           "100": 5,
           "25": 3,
+          "400": 2,
         },
         "maxDistanceM": 3,
         "speedGbE": [
           25,
           100,
+          400,
         ],
         "type": "DAC",
       },

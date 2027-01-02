@@ -14,7 +14,7 @@ Feste Switches werden mit einer Basisanzahl freigeschalteter Ports geliefert. We
 
 ### Was ist ein ISL?
 
-Ein Inter-Switch-Link (ISL) verbindet zwei Switches derselben Fabric. Reicht ein Switch für alle Geräte nicht aus, ergänzt NetStack Switches und ISLs. Jeder ISL belegt an beiden Enden einen Port, eine Fabric mit mehreren Switches reserviert dafür also Ports. NetStack plant die ISLs anhand der Anzahl der Host-Ports, sodass sich nicht mehr als {{fc:fanInMax}} Hosts einen ISL teilen. Eine Fabric mit mehreren Switches erhält mindestens 2 ISLs. Eine Fabric mit einem einzigen Switch hat keine.
+Ein Inter-Switch-Link (ISL) verbindet zwei Switches derselben Fabric. Reicht ein Switch für alle Geräte nicht aus, ergänzt NetStack Switches und ISLs. Jeder ISL belegt an beiden Enden einen Port, eine Fabric mit mehreren Switches reserviert dafür also Ports. NetStack plant die ISLs anhand der Anzahl der Host-Ports, sodass sich nicht mehr als {{fc:fanInMax}} Hosts einen ISL teilen. Eine Fabric mit mehreren Switches erhält mindestens einen ISL pro Switch: Die Switches bilden einen Ring, der den Ausfall einer Verbindung übersteht. Eine Fabric mit einem einzigen Switch hat keine.
 
 Davon unabhängig warnt NetStack, wenn eine Fabric mehr als {{fc:fanInMax}} Host-Ports je Storage-Port hat, denn dann werden die Storage-Ports zum Engpass. Die Abhilfe sind mehr Storage-Ports, nicht mehr ISLs.
 

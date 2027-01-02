@@ -108,6 +108,9 @@ export const ThreeTierBOMSchema = z.object({
   /** Aggregation-to-core inter-tier cables */
   aggrCoreCables: z.number().int().min(0),
 
+  /** Border-leaf-to-core cables: each border leaf links once to each core, up to its uplink ports */
+  borderLeafCables: z.number().int().min(0),
+
   /** Server-to-OOB management cables */
   serverOobCables: z.number().int().min(0),
 

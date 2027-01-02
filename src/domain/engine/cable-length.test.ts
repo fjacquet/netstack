@@ -59,8 +59,9 @@ describe('CABLE-05: applySlackAndRoundToSku', () => {
     expect(applySlackAndRoundToSku(4.4)).toBe(10);
   });
 
-  it('rawM=8.7 -> SKU 10m (max cap, 10.005 >= 10)', () => {
-    expect(applySlackAndRoundToSku(8.7)).toBe(10);
+  it('over 10 m: the run plus slack, rounded up to a whole metre', () => {
+    expect(applySlackAndRoundToSku(8.7)).toBe(11); // 10.005
+    expect(applySlackAndRoundToSku(103.734)).toBe(120); // 119.29
   });
 });
 
@@ -187,15 +188,11 @@ describe('CABLE-02: computeLeafSpineLengthM', () => {
     expect(result).toBeGreaterThan(0);
   });
 
-  it('1 rack returns 0 (no inter-rack leaf-spine cables for single-rack)', () => {
-    const result = computeLeafSpineLengthM({
-      rackPitchMm: 600,
-      rackCount: 1,
-      rackHeightM: 1.867,
-      racksAdjacent: true,
-      patchPanelDistanceM: 1,
+  it('grows with the rack count, and a single rack still needs a real cable', () => {
+    const lengthFor = (rackCount: number) => computeLeafSpineLengthM({
+      rackPitchMm: 600, rackCount, rackHeightM: 1.867, racksAdjacent: true, patchPanelDistanceM: 1,
     });
-    expect(result).toBe(0);
+    expect([1, 3, 10].map(lengthFor)).toEqual([5, 10, 12]);
   });
 
   it('non-adjacent racks returns a valid SKU value', () => {
@@ -277,16 +274,15 @@ describe('CABLE-03: computeThreeTierLengthsM', () => {
     expect(result.serverAccessSkuM).toBeLessThanOrEqual(result.accessAggregationSkuM);
   });
 
-  it('aggregationCoreSkuM equals accessAggregationSkuM (same inter-rack formula)', () => {
-    const result = computeThreeTierLengthsM({
-      rackPitchMm: 600,
-      rackCount: 3,
-      rackHeightM: 1.867,
-      switchPositioning: 'ToR',
-      racksAdjacent: true,
-      patchPanelDistanceM: 1,
-    });
-    expect(result.aggregationCoreSkuM).toBe(result.accessAggregationSkuM);
+  it('access-aggregation grows with the rack count; aggregation-core stays one pitch', () => {
+    const lengthsFor = (rackCount: number) => {
+      const r = computeThreeTierLengthsM({
+        rackPitchMm: 600, rackCount, rackHeightM: 1.867, switchPositioning: 'ToR', racksAdjacent: true, patchPanelDistanceM: 1,
+      });
+      return [r.accessAggregationSkuM, r.aggregationCoreSkuM];
+    };
+    expect(lengthsFor(1)).toEqual([5, 5]);
+    expect(lengthsFor(10)).toEqual([12, 5]);
   });
 });
 

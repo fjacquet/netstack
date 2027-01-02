@@ -1,5 +1,6 @@
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
 import { CABLE_CATALOG } from '@/domain/catalog/cables'
+import { dacLimitM } from '@/domain/engine/cable-length'
 import { FC_OPTICS_CATALOG, FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import { HPC_NIC_CATALOG, HPC_REACH_M, HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
 import type { CableMedium, LaneGbps } from '@/domain/catalog/hpc-types'
@@ -42,13 +43,13 @@ const FIBER_NAME: Record<number, [string, string]> = {
 
 const PORT_BY_SPEED: Record<number, string> = { 25: 'SFP28', 100: 'QSFP28', 400: 'QSFP56-DD' }
 
-type EthInput = { connectivityType: '25G' | '100G'; cableType: 'DAC' | 'AOC' | 'fiber' }
+type EthInput = { cableType: 'DAC' | 'AOC' | 'fiber' }
 
 /** The variant rule for one Ethernet link: part names, reach and reason from cable type, speed and distance. */
 function ethLink(link: string, count: number, speed: number, input: EthInput, distanceM: number): ConnectivityRow {
   const base = { link, count, ports: PORT_BY_SPEED[speed] ?? `${speed}G`, speedGbps: speed, distanceM }
   // Same limit as the engine's DAC_DISTANCE_ADVISORY, so a row never contradicts the advisory
-  const copperM = CABLE_CATALOG.DAC.maxDistanceBySpeed[input.connectivityType === '25G' ? 25 : 100]
+  const copperM = dacLimitM(speed)
   if (input.cableType === 'DAC') {
     const within = distanceM <= copperM
     return { ...base, medium: 'Passive DAC', reachM: copperM, reason: within
@@ -89,6 +90,9 @@ const uplinkOf = (m: keyof typeof SWITCH_CATALOG): number => {
   return s.uplinkSpeedGbE ?? s.downlinkSpeedGbE
 }
 
+const borderRow = (count: number, i: EthInput & { borderLeafModel: NetworkBOM['input']['borderLeafModel'] }, distanceM: number) =>
+  ethLink('borderLeaf', count, i.borderLeafModel === 'none' ? 100 : uplinkOf(i.borderLeafModel), i, distanceM)
+
 const present = (rows: ConnectivityRow[]) => rows.filter((r) => r.count > 0)
 
 export function ethernetConnectivityRows(bom: NetworkBOM): ConnectivityRow[] {
@@ -98,6 +102,7 @@ export function ethernetConnectivityRows(bom: NetworkBOM): ConnectivityRow[] {
   return present([
     ethLink('serverLeaf', bom.serverLeafCables, leaf.downlinkSpeedGbE, i, s?.serverLeafSkuM ?? bom.recommendedCableLengthM),
     ethLink('leafSpine', bom.leafSpineCables, uplinkOf(i.leafModel), i, s?.leafSpineSkuM ?? bom.recommendedCableLengthM),
+    borderRow(bom.borderLeafCables, i, s?.leafSpineSkuM ?? bom.recommendedCableLengthM),
     vltRow(bom.vltCables, s?.vltSkuM ?? 1),
     oobRow(bom.serverOobCables),
   ])
@@ -112,6 +117,7 @@ export function threeTierConnectivityRows(bom: ThreeTierBOM): ConnectivityRow[] 
     ethLink('serverLeaf', bom.serverAccessCables, access.downlinkSpeedGbE, i, s?.serverAccessSkuM ?? m),
     ethLink('accessAgg', bom.accessAggrCables, uplinkOf(i.accessModel), i, s?.accessAggregationSkuM ?? m),
     ethLink('aggCore', bom.aggrCoreCables, uplinkOf(i.aggregationModel), i, s?.aggregationCoreSkuM ?? m),
+    borderRow(bom.borderLeafCables, i, s?.accessAggregationSkuM ?? m),
     vltRow(bom.vltCables, 1),
     oobRow(bom.serverOobCables),
   ])

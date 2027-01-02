@@ -131,3 +131,11 @@ describe('HPC optic variant', () => {
     expect(rows.find((r) => r.fabric === 'compute' && r.link === 'nodeLeaf')?.medium).toBe('400G AOC')
   })
 })
+
+describe('copper reach per link speed', () => {
+  it('a 5 m leaf-spine cable at 100G is within reach even with 25G servers', () => {
+    const bom = calculateBOM({ ...DEFAULT_ETH_INPUT, racks: [{ serverCount: 16 }] })
+    const row = ethernetConnectivityRows(bom).find((r) => r.link === 'leafSpine')
+    expect(row).toMatchObject({ distanceM: 5, reachM: 5, reason: { key: 'withinCopper' } })
+  })
+})

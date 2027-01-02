@@ -13,9 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { buildRackDevices, buildNetworkRackDevices } from './utils/buildRackDevices'
-import { buildThreeTierRackDevices, buildThreeTierNetworkRackDevices } from './utils/buildThreeTierRackDevices'
-import { buildFCNetworkRackDevices } from './utils/buildConvergedRackDevices'
+import { buildConvergedNetworkRacks, buildConvergedServerRack } from './utils/buildConvergedRackDevices'
 import { RackFrame } from './RackFrame'
 import { RackCapacityBadge } from './RackCapacityBadge'
 import type { RackDevice } from './types'
@@ -23,13 +21,8 @@ import type { RackDevice } from './types'
 /**
  * ConvergedRackElevationTab -- rack elevation for converged mode.
  *
- * Shows three rack categories:
- * 1. Server racks: Ethernet leaf pair + OOB (from ethernetBom)
- * 2. Ethernet network racks: spines + border leafs (from ethernetBom)
- * 3. FC network racks: Brocade switches in dedicated racks (from fcBom, when FC enabled)
- *
- * CONV-09: Rack elevation showing server racks with Ethernet overhead plus dedicated FC racks.
- * FC network racks only appear when bom.fcBom is non-null (hbaPortsPerServer > 0).
+ * Server racks hold the leaf or access pair, OOB and servers, plus the FC switches when there is
+ * only one server rack. Network racks hold the other Ethernet switches, then the FC switches (CONV-09).
  */
 export function ConvergedRackElevationTab() {
   const { t } = useTranslation()
@@ -58,36 +51,11 @@ export function ConvergedRackElevationTab() {
       setDevices([])
       return
     }
-    if (selectedRack.startsWith('fc-net-')) {
-      // FC network rack
-      if (bom.fcBom) {
-        const positioning = bom.threeTierBom
-          ? bom.threeTierBom.input.switchPositioning
-          : bom.ethernetBom!.input.switchPositioning
-        const rackSizeU = bom.threeTierBom
-          ? parseInt(bom.threeTierBom.input.rackSize, 10)
-          : parseInt(bom.ethernetBom!.input.rackSize, 10)
-        setDevices(buildFCNetworkRackDevices(bom.fcBom, positioning, rackSizeU))
-      } else {
-        setDevices([])
-      }
-    } else if (selectedRack.startsWith('eth-net-') || selectedRack.startsWith('tt-net-')) {
-      // Network rack: three-tier or Clos
-      if (bom.threeTierBom) {
-        setDevices(buildThreeTierNetworkRackDevices(bom.threeTierBom))
-      } else if (bom.ethernetBom) {
-        setDevices(buildNetworkRackDevices(bom.ethernetBom))
-      }
+    if (selectedRack.startsWith('net-')) {
+      setDevices(buildConvergedNetworkRacks(bom)[Number(selectedRack.slice('net-'.length))] ?? [])
     } else {
-      // Server rack (numeric index)
       const rackIdx = Number(selectedRack)
-      if (bom.threeTierBom) {
-        const safeIdx = rackIdx < bom.threeTierBom.racks ? rackIdx : 0
-        setDevices(buildThreeTierRackDevices(bom.threeTierBom, safeIdx))
-      } else if (bom.ethernetBom) {
-        const safeIdx = rackIdx < bom.ethernetBom.racks ? rackIdx : 0
-        setDevices(buildRackDevices(bom.ethernetBom, safeIdx))
-      }
+      setDevices(buildConvergedServerRack(bom, rackIdx < bom.input.racks.length ? rackIdx : 0))
     }
   }, [bom, selectedRack])
 
@@ -116,12 +84,8 @@ export function ConvergedRackElevationTab() {
   }
 
   const rackUnits = parseInt(bom.input.rackSize)
-  const hasFc = bom.fcBom !== null
-
-  // Rack counts from the active topology
-  const serverRackCount = bom.threeTierBom ? bom.threeTierBom.racks : bom.ethernetBom ? bom.ethernetBom.racks : 0
-  const networkRackCount = bom.threeTierBom ? bom.threeTierBom.networkRacks : bom.ethernetBom ? bom.ethernetBom.networkRacks : 0
-  const networkRackPrefix = bom.threeTierBom ? 'tt-net-' : 'eth-net-'
+  const serverRackCount = bom.input.racks.length
+  const networkRackCount = bom.networkRacks
 
   // Compute used U and overflow for the selected rack
   const usedU = devices.reduce((sum, d) => sum + d.uHeight, 0)
@@ -151,29 +115,15 @@ export function ConvergedRackElevationTab() {
               ))}
             </SelectGroup>
 
-            {/* Network racks (Clos or Three-Tier) */}
+            {/* Network racks: Ethernet switches, then FC switches */}
             {networkRackCount > 0 && (
               <SelectGroup>
-                <SelectLabel>
-                  {bom.threeTierBom
-                    ? t('rack.ethernetNetworkRacks', { defaultValue: 'Three-Tier Network' })
-                    : t('rack.ethernetNetworkRacks', { defaultValue: 'Ethernet Network' })}
-                </SelectLabel>
+                <SelectLabel>{t('rack.networkRacks', { defaultValue: 'Network Racks' })}</SelectLabel>
                 {Array.from({ length: networkRackCount }, (_, i) => (
-                  <SelectItem key={`${networkRackPrefix}${i}`} value={`${networkRackPrefix}${i}`}>
+                  <SelectItem key={`net-${i}`} value={`net-${i}`}>
                     {t('rack.networkRack', { n: i + 1 })}
                   </SelectItem>
                 ))}
-              </SelectGroup>
-            )}
-
-            {/* FC network racks (only when FC enabled) */}
-            {hasFc && (
-              <SelectGroup>
-                <SelectLabel>{t('rack.fcNetworkRacks', { defaultValue: 'FC Network' })}</SelectLabel>
-                <SelectItem value="fc-net-0">
-                  {t('rack.fcNetworkRack', { n: 1, defaultValue: 'FC Network Rack 1' })}
-                </SelectItem>
               </SelectGroup>
             )}
           </SelectContent>
