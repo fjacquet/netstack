@@ -202,6 +202,7 @@
     "genAny": "Toutes générations"
   },
   "fcbom": {
+    "portBlades": "Lames de ports (director)",
     "heading": "Nomenclature FC",
     "switchesHeading": "Switches FC",
     "roleFabricA": "Switch Fabric A",
@@ -284,6 +285,8 @@
     "existingLabel": "(existant)"
   },
   "bom": {
+    "violationUplinkBody": "{{required}} ports 100G nécessaires (liens montants plus 2 liens VLT), {{available}} disponibles. Réduisez les liens montants actifs ou prenez un switch plus grand.",
+    "violationUplinkTitle": "Ports montants saturés",
     "heading": "Nomenclature",
     "switchesHeading": "Commutateurs",
     "cablesHeading": "Câbles ({{type}})",

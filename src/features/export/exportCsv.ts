@@ -159,6 +159,16 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
         '',
         `Leaf Port Saturation: ${v.required} ports required, ${v.available} available`,
       ])
+    } else if (v.code === 'UPLINK_PORT_SATURATION') {
+      rows.push([
+        'Note',
+        '',
+        '',
+        '',
+        '',
+        '',
+        `Uplink Port Saturation: ${v.required} 100G ports needed (uplinks plus VLT), ${v.available} available`,
+      ])
     } else if (v.code === 'OOB_PORT_SATURATION') {
       rows.push([
         'Note',

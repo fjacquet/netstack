@@ -41,6 +41,13 @@ export const ThreeTierConstraintViolationSchema = z.discriminatedUnion('code', [
     available: z.number().int(),
   }),
   z.object({
+    code: z.literal('UPLINK_PORT_SATURATION'),
+    /** Active uplinks plus the 2 VLT links */
+    required: z.number().int(),
+    /** 100G ports on the switch model */
+    available: z.number().int(),
+  }),
+  z.object({
     code: z.literal('OOB_PORT_SATURATION'),
     /** Number of OOB ports required */
     required: z.number().int(),

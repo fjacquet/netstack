@@ -142,6 +142,13 @@ export function FCBOMPage({ bom }: FCBOMPageProps) {
           <Text style={styles.colRole}>Fabric B</Text>
           <Text style={styles.colQty}>{bom.fabricBSwitches}</Text>
         </View>
+        {bom.portBladesRequired > 0 && (
+          <View style={styles.row}>
+            <Text style={styles.colModel}>Port Blade</Text>
+            <Text style={styles.colRole}>Director, both fabrics</Text>
+            <Text style={styles.colQty}>{bom.portBladesRequired}</Text>
+          </View>
+        )}
       </View>
 
       {/* Optics & Cables */}

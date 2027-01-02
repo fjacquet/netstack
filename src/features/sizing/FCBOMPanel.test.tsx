@@ -29,6 +29,7 @@ function makeBom(overrides: Partial<FCNetworkBOM> = {}): FCNetworkBOM {
     islPortsPerFabric: 4,
     switchPortsPerFabric: 48,
     podLicensesRequired: 2,
+    portBladesRequired: 0,
     fcOpticsCount: 96,
     islCables: 4,
     fanInRatio: 3.5,

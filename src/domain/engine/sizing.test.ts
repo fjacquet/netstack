@@ -290,31 +290,31 @@ describe('SIZE-06: Pure Function', () => {
 // Cable Quantities (link-based model)
 // ---------------------------------------------------------------------------
 describe('Cable Quantities (link-based model)', () => {
-  it('1 rack: 2 leafs × 2 spines = 4 leaf-spine cables', () => {
+  it('1 rack: 2 leafs × 4 uplinks = 8 leaf-spine cables', () => {
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 20 }],
       cableType: 'fiber',
     }));
-    // 1 rack → 2 leafs → 2 spines (min) → 2 leafs × 2 links = 4
-    expect(result.leafSpineCables).toBe(4);
+    // 1 rack → 2 leafs → 2 spines (min), 2 links to each → 2 × 4 = 8
+    expect(result.leafSpineCables).toBe(8);
   });
 
-  it('2 racks: 4 leafs × 2 spines = 8 leaf-spine cables', () => {
+  it('2 racks: 4 leafs × 4 uplinks = 16 leaf-spine cables', () => {
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 20 }, { serverCount: 20 }],
       cableType: 'fiber',
     }));
-    // 2 racks → 4 leafs → 2 spines → 4 × 2 = 8
-    expect(result.leafSpineCables).toBe(8);
+    // 2 racks → 4 leafs × 4 uplinks = 16
+    expect(result.leafSpineCables).toBe(16);
   });
 
-  it('4 racks: 8 leafs × 2 spines = 16 leaf-spine cables', () => {
+  it('4 racks: 8 leafs × 4 uplinks = 32 leaf-spine cables', () => {
     const result = calculateBOM(makeInput({
       racks: Array.from({ length: 4 }, () => ({ serverCount: 20 })),
       cableType: 'fiber',
     }));
-    // 4 racks → 8 leafs → 2 spines → 8 × 2 = 16
-    expect(result.leafSpineCables).toBe(16);
+    // 4 racks → 8 leafs × 4 uplinks = 32
+    expect(result.leafSpineCables).toBe(32);
   });
 
   it('serverLeafCables = totalServers (sum of all racks.serverCount)', () => {
@@ -350,7 +350,7 @@ describe('Cable Quantities (link-based model)', () => {
 // Oversubscription Ratio
 // ---------------------------------------------------------------------------
 describe('Oversubscription Ratio', () => {
-  it('48 servers at 25G with S5248F-ON (4 uplinks, 2 spines → 2 cabled links): (ceil(48/2)×25) / (2×100) = 3.0', () => {
+  it('48 servers at 25G with S5248F-ON (4 uplinks): (ceil(48/2)×25) / (4×100) = 1.5', () => {
     // 1 rack of 48 servers → 2 leafs → 2 spines (minimum)
     // linksPerLeaf = min(spines=2, effectiveUplinks=4) = 2 → uplinkBandwidth = 2 × 100G = 200G
     // ratio = (24 × 25) / 200 = 3.0 (frontend 1: 24 ports per leaf)
@@ -358,17 +358,17 @@ describe('Oversubscription Ratio', () => {
       racks: [{ serverCount: 48 }],
       cableType: 'fiber',
     }));
-    expect(result.oversubscriptionRatio).toBeCloseTo(3.0);
+    expect(result.oversubscriptionRatio).toBeCloseTo(1.5);
   });
 
-  it('10 servers at 25G with S5248F-ON (4 uplinks, 2 spines → 2 cabled links): (ceil(10/2)×25) / (2×100) = 0.625', () => {
+  it('10 servers at 25G with S5248F-ON (4 uplinks): (ceil(10/2)×25) / (4×100) = 0.3125', () => {
     // linksPerLeaf = min(2 spines, 4) = 2 → uplinkBandwidth = 2 × 100 = 200G
     // ratio = (5 × 25) / 200 = 0.625
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 10 }],
       cableType: 'fiber',
     }));
-    expect(result.oversubscriptionRatio).toBeCloseTo(0.625);
+    expect(result.oversubscriptionRatio).toBeCloseTo(0.3125);
   });
 
   it('oversubscriptionRatio is present in every BOM result', () => {
@@ -388,21 +388,20 @@ describe('Oversubscription Ratio', () => {
       racks: [{ serverCount: 10 }, { serverCount: 48 }],
       cableType: 'fiber',
     }));
-    expect(result.oversubscriptionRatio).toBeCloseTo(3.0);
+    expect(result.oversubscriptionRatio).toBeCloseTo(1.5);
   });
 
   it('oversubscription uses links actually cabled per leaf', () => {
     const bom = calculateBOM(makeInput());
-    expect(bom.leafSpineCables / bom.leafSwitches).toBe(2);
-    expect(bom.oversubscriptionRatio).toBe((8 * 25) / (2 * 100));
-    expect(bom.oversubscriptionRatio).toBe(1);
+    expect(bom.leafSpineCables / bom.leafSwitches).toBe(4);
+    expect(bom.oversubscriptionRatio).toBe((8 * 25) / (4 * 100));
   });
 
   it('oversubscription uses per-switch frontend load (portsPerServerFrontend: 4)', () => {
-    // 48 servers x 4 ports / 2 switches = 96 ports per leaf; 2 cabled 100G uplinks = 200G
-    // ratio = (96 x 25) / 200 = 12
+    // 48 servers x 4 ports / 2 switches = 96 ports per leaf; 4 cabled 100G uplinks = 400G
+    // ratio = (96 x 25) / 400 = 6
     const bom = calculateBOM(makeInput({ racks: [{ serverCount: 48 }], portsPerServerFrontend: 4 }));
-    expect(bom.oversubscriptionRatio).toBe(12);
+    expect(bom.oversubscriptionRatio).toBe(6);
   });
 
   it('activeUplinksPerLeaf: 1 cables 1 link per leaf and doubles the ratio vs 2 uplinks', () => {
@@ -519,9 +518,9 @@ describe('Transceivers (fiber only) and VLT', () => {
       racks: [{ serverCount: 20 }],
       cableType: 'fiber',
     }));
-    // 1 rack → 2 leafs → 2 spines → 4 leaf-spine cables (QSFP28), 20 server-leaf cables (SFP28)
+    // 1 rack → 2 leafs × 4 uplinks = 8 leaf-spine cables (QSFP28), 20 server-leaf cables (SFP28)
     expect(bom.sfp28Count).toBe(40);   // 2 × 20
-    expect(bom.qsfp28Count).toBe(8);   // 2 × 4
+    expect(bom.qsfp28Count).toBe(16);  // 2 × 8
   });
 
   it('DAC → sfp28Count = 0, qsfp28Count = 0', () => {
@@ -565,13 +564,13 @@ describe('leafModel selection', () => {
     expect(bom.leafSwitches).toBe(6); // 3 racks * 2
   });
 
-  it('uses S5212F-ON uplinkPorts (3) capped by spine count for cable calculations', () => {
+  it('cables all 3 uplinks of an S5212F-ON, on 3 spines', () => {
     const bom = calculateBOM(makeInput({
       racks: [{ serverCount: 16 }, { serverCount: 16 }, { serverCount: 16 }],
       leafModel: 'S5212F-ON',
     }));
-    // S5212F-ON has uplinkPorts=3, 2 spines → min(2,3)=2 links per leaf
-    expect(bom.leafSpineCables).toBe(bom.leafSwitches * Math.min(bom.spineSwitches, 3));
+    expect(bom.spineSwitches).toBe(3);
+    expect(bom.leafSpineCables).toBe(bom.leafSwitches * 3);
   });
 });
 
@@ -751,7 +750,7 @@ describe('UPLN-02: Active Uplinks Per Leaf', () => {
   it('QSFP28 transceivers scale with active uplinks (fiber + reduced uplinks = fewer QSFP28)', () => {
     // 1 rack, 2 leafs, 2 spines, fiber
     // activeUplinksPerLeaf: 1 → linksPerLeaf = min(2,1) = 1 → leafSpineCables = 2 × 1 = 2 → qsfp28 = 4
-    // activeUplinksPerLeaf: 4 → linksPerLeaf = min(2,4) = 2 → leafSpineCables = 2 × 2 = 4 → qsfp28 = 8
+    // activeUplinksPerLeaf: 4 → leafSpineCables = 2 × 4 = 8 → qsfp28 = 16
     const result1 = calculateBOM(makeInput({
       racks: [{ serverCount: 20 }],
       cableType: 'fiber',
@@ -763,26 +762,15 @@ describe('UPLN-02: Active Uplinks Per Leaf', () => {
       activeUplinksPerLeaf: 4,
     }));
     expect(result1.qsfp28Count).toBe(4); // 2 * 2 (leafSpineCables=2)
-    expect(result4.qsfp28Count).toBe(8); // 2 * 4 (leafSpineCables=4)
+    expect(result4.qsfp28Count).toBe(16); // 2 * 8 (leafSpineCables=8)
     expect(result1.qsfp28Count).toBeLessThan(result4.qsfp28Count);
   });
 
-  it('changing activeUplinksPerLeaf from 4 to 2 with only 2 spines caps cabled links, so ratio is unchanged', () => {
-    // 3 racks → 6 leafs → 2 spines
-    // uplinks=4: linksPerLeaf = min(2, min(4,4)) = 2 → leafSpineCables = 6×2 = 12
-    // uplinks=2: linksPerLeaf = min(2, min(2,4)) = 2 → leafSpineCables = 6×2 = 12 (same, limited by spines)
-    // So we need more spines to see the difference. Use 17 racks → 34 leafs → 2 spines
-    // Both cases cable 2 links per leaf (spine-limited), so uplinkBw = 2×100 = 200 and
-    // oversub = (16*25)/200 = 2.0 in each.
-    const result4 = calculateBOM(makeInput({
-      cableType: 'fiber',
-      activeUplinksPerLeaf: 4,
-    }));
-    const result2 = calculateBOM(makeInput({
-      cableType: 'fiber',
-      activeUplinksPerLeaf: 2,
-    }));
-    expect(result2.oversubscriptionRatio).toBe(result4.oversubscriptionRatio);
+  it('halving activeUplinksPerLeaf from 4 to 2 doubles the ratio on the same 2 spines', () => {
+    const result4 = calculateBOM(makeInput({ cableType: 'fiber', activeUplinksPerLeaf: 4 }));
+    const result2 = calculateBOM(makeInput({ cableType: 'fiber', activeUplinksPerLeaf: 2 }));
+    expect(result2.spineSwitches).toBe(result4.spineSwitches);
+    expect(result2.oversubscriptionRatio).toBe(2 * result4.oversubscriptionRatio);
   });
 });
 

@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.6.0] - 2027-01-02
+
+### Changed (bills of materials differ for existing designs)
+- **Active uplinks per leaf** are all cabled, with several links per spine. Before, a leaf got one link per spine, so 4 uplinks on 2 spines gave half the cables and optics. Spines are added when the links do not split evenly or do not fit their ports.
+- **G730 PODs** are 24, 24 then 32 ports per the Broadcom brief, not 8.
+
+### Added
+- Director **port blades** in the FC and converged parts lists and exports.
+- **Uplink port saturation** warning when the active uplinks plus the 2 VLT links exceed the switch's 100G ports.
+
 ## [7.5.1] - 2027-01-02
 
 ### Fixed

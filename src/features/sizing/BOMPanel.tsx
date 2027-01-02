@@ -88,6 +88,18 @@ function ViolationAlert({ v }: { v: ConstraintViolation }) {
     )
   }
 
+  if (v.code === 'UPLINK_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert" key={v.code}>
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationUplinkTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationUplinkBody', { required: v.required, available: v.available })}
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
   if (v.code === 'OOB_PORT_SATURATION') {
     return (
       <Alert variant="destructive" role="alert" key={v.code}>
@@ -169,6 +181,18 @@ function ThreeTierViolationAlert({ v }: { v: ThreeTierConstraintViolation }) {
         <AlertTitle>{t('bom.violationLeafPortTitle')}</AlertTitle>
         <AlertDescription>
           {t('bom.violationLeafPortBody', { required: v.required, available: v.available })}
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
+  if (v.code === 'UPLINK_PORT_SATURATION') {
+    return (
+      <Alert variant="destructive" role="alert" key={v.code}>
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>{t('bom.violationUplinkTitle')}</AlertTitle>
+        <AlertDescription>
+          {t('bom.violationUplinkBody', { required: v.required, available: v.available })}
         </AlertDescription>
       </Alert>
     )

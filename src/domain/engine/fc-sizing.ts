@@ -18,6 +18,7 @@
 
 import { FC_SWITCH_CATALOG } from '../catalog/brocade';
 import { computeFCIslLengthM } from './cable-length';
+import type { FCSwitchSpec } from '../catalog/fc-types';
 import type { FCSizingInput } from '../schemas/fc-input';
 import type { FCConstraintViolation, FCNetworkBOM } from '../schemas/fc-bom';
 
@@ -34,30 +35,24 @@ export const FC_FAN_IN_MAX = 7;
  * additional ports in increments of podLicenseUnit, up to totalPorts.
  *
  * @param portsNeededPerSwitch - Device ports needed per switch (host + storage, not ISL)
- * @param basePorts - Ports active with factory license
- * @param totalPorts - Maximum ports available with full POD unlock
- * @param podLicenseUnit - Ports per POD license increment (0 for directors)
  * @returns effectivePorts and podLicensesRequired per switch
  */
 function computeEffectivePorts(
   portsNeededPerSwitch: number,
-  basePorts: number,
-  totalPorts: number,
-  podLicenseUnit: number,
+  { basePorts, totalPorts, podLicenseUnit, podSizes }: FCSwitchSpec,
 ): { effectivePorts: number; podLicensesRequired: number } {
   // Director branch: all ports are base-licensed, no POD model
   if (podLicenseUnit === 0) {
     return { effectivePorts: totalPorts, podLicensesRequired: 0 };
   }
-  // Within base capacity: no POD licenses needed
-  if (portsNeededPerSwitch <= basePorts) {
-    return { effectivePorts: basePorts, podLicensesRequired: 0 };
+  // Unlock PODs in order until demand is met or totalPorts reached
+  let effectivePorts = basePorts;
+  let podLicensesRequired = 0;
+  while (effectivePorts < Math.min(portsNeededPerSwitch, totalPorts)) {
+    effectivePorts += podSizes?.[podLicensesRequired] ?? podLicenseUnit;
+    podLicensesRequired++;
   }
-  // POD branch: unlock incremental port groups until demand is met or totalPorts reached
-  const extraPortsNeeded = portsNeededPerSwitch - basePorts;
-  const podCount = Math.ceil(extraPortsNeeded / podLicenseUnit);
-  const effectivePorts = Math.min(basePorts + podCount * podLicenseUnit, totalPorts);
-  return { effectivePorts, podLicensesRequired: podCount };
+  return { effectivePorts: Math.min(effectivePorts, totalPorts), podLicensesRequired };
 }
 
 // ─── Helper: ISL Count ────────────────────────────────────────────────────────
@@ -83,7 +78,7 @@ const calculateIslCount = (hostPortsPerFabric: number, switchCount: number): num
  * @returns FCNetworkBOM with all fields computed (never zero-value stub)
  */
 export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
-  const SW = FC_SWITCH_CATALOG[input.fcSwitchModel];
+  const SW: FCSwitchSpec = FC_SWITCH_CATALOG[input.fcSwitchModel];
 
   // ─── Step 1: Server totals ──────────────────────────────────────────────────
   const totalServers = input.racks.reduce((sum, r) => sum + r.serverCount, 0);
@@ -107,7 +102,7 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
   // Single-switch fabrics have no inter-switch links — no ISL ports needed.
   const totalDemand = hostPortsPerFabric + storagePortsPerFabric;
   const { effectivePorts: fullEffectivePorts, podLicensesRequired: singleSwitchPodLicenses } =
-    computeEffectivePorts(totalDemand, SW.basePorts, SW.totalPorts, SW.podLicenseUnit);
+    computeEffectivePorts(totalDemand, SW);
 
   const isSingleSwitch = totalDemand <= fullEffectivePorts;
 
@@ -129,9 +124,7 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
     : computeEffectivePorts(
         Math.ceil(totalDemand / fabricSwitchCount) +
           Math.min(input.islPortsPerSwitch, SW.maxIslPorts),
-        SW.basePorts,
-        SW.totalPorts,
-        SW.podLicenseUnit,
+        SW,
       ).podLicensesRequired;
 
   // Total POD licenses: per-switch count × switches in both fabrics
@@ -151,6 +144,15 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
 
   // ISL cables span both fabrics (one cable connects fabric A switch to fabric B switch)
   const islCables = islCount * 2;
+
+  // Director port blades: a chassis carries its device share plus its ISL ports
+  const portBladesRequired = SW.portsPerBlade
+    ? Math.ceil(
+        (Math.ceil(totalDemand / fabricSwitchCount) + effectiveIslPerSwitch) / SW.portsPerBlade,
+      ) *
+      fabricSwitchCount *
+      2
+    : 0;
 
   // ─── Step 5: Optics count ──────────────────────────────────────────────────
   //
@@ -217,6 +219,7 @@ export function calculateFCBOM(input: FCSizingInput): FCNetworkBOM {
     islPortsPerFabric: islCount,
     switchPortsPerFabric: fullEffectivePorts,
     podLicensesRequired,
+    portBladesRequired,
     fcOpticsCount,
     islCables,
     fanInRatio,

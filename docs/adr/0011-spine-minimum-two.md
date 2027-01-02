@@ -23,6 +23,9 @@ Minimum 2 spines ensures redundancy for all deployment sizes. Scaling kicks in w
 - The minimum 2 is not configurable by design — single-spine is not a supported topology in the reference design
 - `SPINE_CAPACITY_EXCEEDED` violation fires when `leafSwitches > SPINE.downlinkPorts` to warn before scaling
 
+## Amendment (2027-01-02): every requested uplink is cabled
+A leaf takes `activeUplinks / spineSwitches` ports on each spine. While the uplinks do not divide evenly over the spines, or `leafSwitches × linksPerSpine + borderLeafSwitches` exceeds a spine's ports, a spine is added (at most one spine per uplink). Past one tier's capacity (`SPINE_CAPACITY_EXCEEDED`) the formula is unchanged, with at most one link per spine.
+
 ## Amendment (2027-01-02): border leafs
 Border leafs connect to every spine like any other leaf, as the topology diagram already showed, but took no port and no cable. The formula and the violation now use their sum:
 ```

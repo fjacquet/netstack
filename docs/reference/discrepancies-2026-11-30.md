@@ -1,5 +1,7 @@
 # Catalog discrepancies, 2026-11-30
 
+Row 13 (G730 PODs) was applied in 7.6.0.
+
 Cases where an official source disagrees with a value in `hardware.ts`, `cables.ts` or `brocade.ts`. No catalog number was changed. Each model below should carry `verified: false` (Task 2). Power figures depend on optics and fan speed; see the notes in the two catalog documents.
 
 Where two Dell documents disagree, both are listed.

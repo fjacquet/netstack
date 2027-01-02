@@ -38,6 +38,8 @@ export interface FCSwitchSpec {
    * Value is 0 for directors (blade-based, not port POD); >0 for fixed-port switches.
    */
   podLicenseUnit: number;
+  /** PODs in unlock order when they are not all podLicenseUnit ports */
+  podSizes?: readonly number[];
   /** Maximum number of ports usable as ISL (inter-switch links) */
   maxIslPorts: number;
   /** Rack unit height */

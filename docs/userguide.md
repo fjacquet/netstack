@@ -72,7 +72,7 @@ The input form, BOM, topology diagram, rack elevation, and export all adapt to t
 | **Racks** | Per-rack server count configuration. Each row represents one rack with its own server count. Add or remove racks as needed. | 1--200 racks; 0--500 servers per rack |
 | **Frontend Ports per Server** | Number of data/leaf-facing uplink ports on each server | 0--8 (default 1) |
 | **Backend Ports per Server** | Number of OOB management ports on each server | 0--8 (default 1) |
-| **Active Uplinks per Leaf** | Number of uplink ports each leaf switch uses towards spines. | 1--8 (default 4) |
+| **Active Uplinks per Leaf** | Number of uplink ports each leaf switch uses towards spines. All are cabled, spread evenly over the spines. | 1--8 (default 4) |
 | **Connectivity Type** | Per-server uplink speed | 25G (SFP28) or 100G (QSFP28) |
 | **Cable Type** | Physical cable medium for all links | DAC, AOC, or Fiber |
 | **Leaf Switch Model** | The leaf (Top-of-Rack) switch model | S5248F-ON, S5224F-ON, S5212F-ON |
@@ -135,6 +135,7 @@ Constraint violations appear below the cables table:
 | Alert | Meaning | Action |
 |-------|---------|--------|
 | **OOB Port Saturation** | More than 48 devices need OOB management in a rack | Reduce servers per rack or add a second OOB switch |
+| **Uplink Port Saturation** | Active uplinks plus the 2 VLT links exceed the switch's 100G ports | Reduce active uplinks or use a larger switch |
 | **Spine Capacity Exceeded** | More leaf and border leaf switches than spine ports can handle | Split into multiple pods |
 | **DAC Distance Advisory** | A switch-to-switch DAC cable is longer than copper reaches at its speed (5 m at 100G, 2 m at 400G) | Switch to AOC or Fiber for longer distances |
 | **AOC Distance Advisory** | A switch-to-switch AOC cable is longer than its reach (10 m at 25G, 30 m at 100G) | Switch to Fiber |
@@ -171,6 +172,7 @@ The FC BOM output includes:
 - **ISL Ports per Fabric** -- Inter-switch links per fabric: one per 7 host ports, and at least one per switch so the switches form a ring
 - **ISL Cables** -- Total ISL cable count between switches across both fabrics
 - **FC Optics Count** -- Total FC SFP/SFP+ optics required (2 per cable)
+- **Director Port Blades** -- Port blades to order across both fabrics (directors only)
 - **POD Licenses Required** -- Ports-on-Demand license units needed to unlock additional ports beyond the base port count. 0 if base ports are sufficient. Directors (X7-4, X7-8, X8-4, X8-8) use blade-based licensing and always show 0.
 - **Fan-In Ratio** -- Host-to-storage port ratio. Broadcom recommends a maximum of 7:1 for Gen 7 switches.
 - **ISL Oversubscription Ratio** -- Traffic demand vs ISL bandwidth

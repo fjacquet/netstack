@@ -45,6 +45,7 @@ const makeMockBOM = (): FCNetworkBOM => ({
   hostPortsPerFabric: 8,
   storagePortsPerFabric: 4,
   podLicensesRequired: 0,
+  portBladesRequired: 0,
   fanInRatio: 7,
   islOversubscriptionRatio: 1,
   violations: [],

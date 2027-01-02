@@ -58,7 +58,7 @@ export const FC_SWITCH_CATALOG = {
 
   /**
    * G730 — High-density Gen 7 FC switch (2U)
-   * 128 × 64G ports (16 × SFP-DD + 96 × SFP+); base: 48 ports; POD unlock: 8 ports/license
+   * 128 × 64G ports (16 × SFP-DD + 96 × SFP+); base: 48 ports; PODs: two of 24 SFP+ ports, then one of 32 SFP-DD
    */
   'G730': {
     modelId: 'G730',
@@ -68,7 +68,8 @@ export const FC_SWITCH_CATALOG = {
     speedGbps: 64,
     totalPorts: 128,
     basePorts: 48,
-    podLicenseUnit: 8,
+    podLicenseUnit: 24,
+    podSizes: [24, 24, 32],
     maxIslPorts: 32,
     uHeight: 2,
     maxPowerW: 1100,

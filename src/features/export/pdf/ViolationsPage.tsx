@@ -44,6 +44,8 @@ function violationTitle(v: ConstraintViolation): string {
   switch (v.code) {
     case 'LEAF_PORT_SATURATION':
       return 'Leaf Port Saturation'
+    case 'UPLINK_PORT_SATURATION':
+      return 'Uplink Port Saturation'
     case 'OOB_PORT_SATURATION':
       return 'OOB Port Saturation'
     case 'SPINE_CAPACITY_EXCEEDED':
@@ -65,6 +67,8 @@ function violationBody(v: ConstraintViolation): string {
   switch (v.code) {
     case 'LEAF_PORT_SATURATION':
       return `${v.required} server-facing ports required per leaf switch but only ${v.available} downlink ports available. Use a larger leaf model or reduce servers per rack.`
+    case 'UPLINK_PORT_SATURATION':
+      return `${v.required} 100G ports needed (uplinks plus 2 VLT links) but only ${v.available} available. Reduce active uplinks or use a larger switch.`
     case 'OOB_PORT_SATURATION':
       return `${v.required} ports required but only ${v.available} available on one S3248T-ON. Add a second OOB switch or reduce servers per rack.`
     case 'SPINE_CAPACITY_EXCEEDED':
