@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ReactFlow,
   Background,
@@ -10,7 +10,7 @@ import {
 import '@xyflow/react/dist/base.css'
 import { useTheme } from '@/components/theme-provider'
 import { buildFCTopologyGraph } from './utils/buildFCTopologyGraph'
-import { captureTopologyPng, TOPOLOGY_CAPTURE_BG } from '../utils/captureTopologyPng'
+import { useTopologyCapture } from '../utils/topologyCapture'
 import type { FCSwitchNodeData } from '../types'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
 
@@ -48,17 +48,6 @@ function FCSwitchNode({ data }: { data: FCSwitchNodeData }) {
 // leading to infinite layout recalculations and flickering.
 const fcNodeTypes = { fcSwitchNode: FCSwitchNode }
 
-// Module-level PNG cache per fabric — used by PDF export in Phase 14
-const lastCapturePngMap: Map<'A' | 'B', string | null> = new Map([
-  ['A', null],
-  ['B', null],
-])
-
-/** Returns the most recently captured topology PNG for the given fabric, or null if not yet captured. */
-export function getLastFCTopologyPng(fabric: 'A' | 'B'): string | null {
-  return lastCapturePngMap.get(fabric) ?? null
-}
-
 interface FCTopologyCanvasProps {
   fabric: 'A' | 'B'
   bom: FCNetworkBOM
@@ -94,23 +83,7 @@ export function FCTopologyCanvas({ fabric, bom }: FCTopologyCanvasProps) {
     setEdges(subgraph.edges)
   }, [bom, fabric])
 
-  // Capture PNG after nodes render (for PDF export)
-  const captureTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => {
-    if (nodes.length === 0) return
-    if (captureTimeoutRef.current) clearTimeout(captureTimeoutRef.current)
-    captureTimeoutRef.current = setTimeout(async () => {
-      try {
-        const png = await captureTopologyPng(rfInstance, TOPOLOGY_CAPTURE_BG)
-        lastCapturePngMap.set(fabric, png)
-      } catch {
-        // Capture fails when viewport not visible — not critical
-      }
-    }, 500)
-    return () => {
-      if (captureTimeoutRef.current) clearTimeout(captureTimeoutRef.current)
-    }
-  }, [nodes, resolvedTheme, rfInstance, fabric])
+  const captureRef = useTopologyCapture(bom, resolvedTheme, fabric)
 
   // Expose fit view and reset via custom events so FCTopologyTab toolbar can call them
   // IMPORTANT: Use fc-topology:action-a / fc-topology:action-b namespaces
@@ -135,7 +108,7 @@ export function FCTopologyCanvas({ fabric, bom }: FCTopologyCanvasProps) {
   }, [rfInstance, bom, fabric, eventName])
 
   return (
-    <div className="relative h-full w-full" aria-label={`FC Fabric ${fabric} topology diagram`}>
+    <div ref={captureRef} className="relative h-full w-full" aria-label={`FC Fabric ${fabric} topology diagram`}>
       <ReactFlow
         nodes={nodes}
         edges={edges}

@@ -6,7 +6,7 @@ import React from 'react'
  * Uses dynamic imports to lazy-load @react-pdf/renderer — it is NOT loaded on page startup.
  *
  * @param bom - The Bill of Materials to render
- * @param topoDiagramPng - Optional topology diagram as a data URL (from getLastTopologyPng)
+ * @param topoDiagramPng - Optional topology diagram as a data URL (from getTopologyPng)
  * @returns A Blob containing the PDF
  */
 export async function generatePdfBlob(bom: NetworkBOM, topoDiagramPng?: string): Promise<Blob> {

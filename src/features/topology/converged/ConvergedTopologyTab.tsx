@@ -16,6 +16,7 @@ import { useConvergedResultStore } from '@/store/convergedResultStore'
 import { useTheme } from '@/components/theme-provider'
 import { buildTopologyGraph } from '../utils/buildTopologyGraph'
 import { buildThreeTierTopologyGraph } from '../utils/buildThreeTierTopologyGraph'
+import { useTopologyCapture } from '../utils/topologyCapture'
 import { SwitchNode } from '../nodes/SwitchNode'
 import { RackNode } from '../nodes/RackNode'
 import { TopologyLegend } from '../TopologyLegend'
@@ -46,6 +47,7 @@ function ConvergedEthernetCanvas({ ethernetBom }: { ethernetBom: import('@/domai
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }, [theme])
 
+  const captureRef = useTopologyCapture(ethernetBom, resolvedTheme)
   const initialGraph = useMemo(() => buildTopologyGraph(ethernetBom), [ethernetBom])
 
   const [nodes, setNodes] = useState<Node<SwitchNodeData | RackNodeData>[]>(initialGraph.nodes)
@@ -76,7 +78,7 @@ function ConvergedEthernetCanvas({ ethernetBom }: { ethernetBom: import('@/domai
   }, [rfInstance, ethernetBom])
 
   return (
-    <div className="relative h-full w-full" aria-label="Converged Ethernet topology diagram">
+    <div ref={captureRef} className="relative h-full w-full" aria-label="Converged Ethernet topology diagram">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -109,6 +111,7 @@ function ConvergedThreeTierCanvas({ threeTierBom }: { threeTierBom: import('@/do
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }, [theme])
 
+  const captureRef = useTopologyCapture(threeTierBom, resolvedTheme)
   const initialGraph = useMemo(() => buildThreeTierTopologyGraph(threeTierBom), [threeTierBom])
 
   const [nodes, setNodes] = useState<Node<SwitchNodeData | RackNodeData>[]>(initialGraph.nodes)
@@ -139,7 +142,7 @@ function ConvergedThreeTierCanvas({ threeTierBom }: { threeTierBom: import('@/do
   }, [rfInstance, threeTierBom])
 
   return (
-    <div className="relative h-full w-full" aria-label="Converged Three-Tier topology diagram">
+    <div ref={captureRef} className="relative h-full w-full" aria-label="Converged Three-Tier topology diagram">
       <ReactFlow
         nodes={nodes}
         edges={edges}
