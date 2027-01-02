@@ -1,7 +1,7 @@
 # Audit Fixes — Design
 
 **Date:** 2027-01-02
-**Status:** Builder check done, awaiting approval
+**Status:** Approved by the user on 2027-01-02, with the single-rack length fix
 **Branch:** `fix/audit-quantities` (first of four, see §7)
 
 ## 1. Intent
@@ -18,7 +18,7 @@ NetStack is a presales tool: people order from its output. The result must be th
 - Accepted decision records (ADRs) that change are amended in the same pull request.
 
 **Non-goals**
-- Features beyond the findings. The 3D rack view is a separate project, after this one.
+- Features beyond the findings. The 3D rack view is a separate project; it starts after pull request 1, whose rack data it needs.
 - A shared order list for the exports (approach B, not chosen).
 - Re-checking catalog figures against vendor documents.
 - HPC fabric sizing. HPC changes only where it reuses the Ethernet frontend engine and exports.
@@ -147,9 +147,9 @@ Numbers are the audit's. "Decided" means the user was shown the choice and raise
 
 Four pull requests in the order of §5, each branched from `main` after the previous one is merged. Each updates `docs/CHANGELOG.md`, and the user guide and the formulas in `CLAUDE.md` where they change. Pull request 1's changelog entry lists which designs now give different numbers: those with border leafs, `S5296F-ON` or `Z9264F-ON`, runs over 10 m, and FC fabrics with many storage ports and few hosts.
 
-## 8. Known, not included
+## 8. Added at approval
 
-A single-rack leaf-spine design lists its leaf-spine cables at 0 m, although the spines sit in another rack. Found while writing this; not one of the 19.
+A single-rack leaf-spine design listed its leaf-spine cables at 0 m, although the spines sit in another rack. Pull request 1 fixes it: one rack counts as one rack pitch plus both vertical drops, like any other count. Border cables inherit that length.
 
 ## 9. Left to the builder
 
