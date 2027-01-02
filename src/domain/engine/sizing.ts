@@ -15,7 +15,7 @@
 
 import { SWITCH_CATALOG } from '../catalog/hardware';
 import { CABLE_CATALOG } from '../catalog/cables';
-import { packRacks, switchU, unitsOf } from './rack-packing';
+import { closNetworkUnits, packRacks, switchU } from './rack-packing';
 import { deriveRackHeightM, computeServerLeafLengthM, computeLeafSpineLengthM, computeVltLengthM, interRackCableLengthM } from './cable-length';
 import type { SizingInput } from '../schemas/input';
 import type { Advisory, ConstraintViolation, NetworkBOM } from '../schemas/bom';
@@ -75,11 +75,7 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
 
   // ─── Network Racks (for spines + border leafs) ──────────────────────────
   const rackSizeU = parseInt(input.rackSize);
-  const borderLeafU = input.borderLeafModel !== 'none' ? switchU(input.borderLeafModel) : 0;
-  const networkRacks = packRacks(
-    [...unitsOf(spineSwitches, switchU(input.spineModel)), ...unitsOf(borderLeafSwitches, borderLeafU)],
-    rackSizeU,
-  ).length;
+  const networkRacks = packRacks(closNetworkUnits({ spineSwitches, borderLeafSwitches, input }), rackSizeU).length;
 
   // ─── Cable Quantities (link model, not port sum) ──────────────────────────
   // leafSpineCables: each leaf connects to each spine once (1 link per leaf-spine pair)

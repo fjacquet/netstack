@@ -17,7 +17,7 @@ import { calculateBOM } from './sizing';
 import { calculateThreeTierBOM } from './three-tier-sizing';
 import { calculateFCBOM } from './fc-sizing';
 import { FC_SWITCH_CATALOG } from '../catalog/brocade';
-import { SWITCH_CATALOG } from '../catalog/hardware';
+import { closNetworkUnits, packRacks, switchU, threeTierNetworkUnits, unitsOf } from './rack-packing';
 import type { SizingInput } from '../schemas/input';
 import type { ThreeTierSizingInput } from '../schemas/three-tier-input';
 import type { FCSizingInput } from '../schemas/fc-input';
@@ -25,7 +25,6 @@ import type { ConvergedSizingInput } from '../schemas/converged-input';
 import type { ConvergedBOM } from '../schemas/converged-bom';
 import type { NetworkBOM } from '../schemas/bom';
 import type { ThreeTierBOM } from '../schemas/three-tier-bom';
-import type { SwitchSpec } from '../catalog/types';
 
 /**
  * Extract SizingInput from ConvergedSizingInput.
@@ -153,18 +152,15 @@ export function calculateConvergedBOM(input: ConvergedSizingInput): ConvergedBOM
   // ── FC switch placement (user decision) ────────────────────────────────────
   // 1 rack: FC switches sit in the server rack. 2+ racks: they go in network racks.
   const rackSizeU = parseInt(input.rackSize, 10);
-  const fcU = fcBom
-    ? (fcBom.fabricASwitches + fcBom.fabricBSwitches) * FC_SWITCH_CATALOG[input.fcSwitchModel].uHeight
-    : 0;
-  const topologyDeviceU = threeTierBom
-    ? threeTierBom.aggregationSwitches + threeTierBom.coreSwitches + threeTierBom.borderLeafSwitches
-    : ethernetBom!.spineSwitches + ethernetBom!.borderLeafSwitches;
+  const fcSwitches = fcBom
+    ? unitsOf(fcBom.fabricASwitches + fcBom.fabricBSwitches, FC_SWITCH_CATALOG[input.fcSwitchModel].uHeight)
+    : [];
 
-  let networkRacks = threeTierBom ? threeTierBom.networkRacks : ethernetBom!.networkRacks;
-  if (fcU > 0 && input.racks.length === 1) {
-    // Same per-rack overhead as the child engines (ADR-0014 leaf-spine 3U; three-tier OOB + 2 access)
-    const access: SwitchSpec = SWITCH_CATALOG[input.accessModel];
-    const overheadU = threeTierBom ? 1 + 2 * (access.uHeight ?? 1) : 3;
+  let networkRacks = (threeTierBom ?? ethernetBom)?.networkRacks ?? 0;
+  if (fcSwitches.length > 0 && input.racks.length === 1) {
+    // Same per-rack overhead as the child engines (ADR-0014): OOB + the leaf or access pair
+    const overheadU = 1 + 2 * switchU(threeTierBom ? input.accessModel : input.leafModel);
+    const fcU = fcSwitches.reduce((sum, d) => sum + d.uHeight, 0);
     const usedU = overheadU + input.racks[0].serverCount * parseInt(input.serverUHeight, 10) + fcU;
     if (usedU > rackSizeU) {
       // Replace the child engine's rack-1 entry (which lacks FC U) rather than duplicating it
@@ -173,8 +169,11 @@ export function calculateConvergedBOM(input: ConvergedSizingInput): ConvergedBOM
       if (idx >= 0) violations[idx] = replacement;
       else violations.push(replacement);
     }
-  } else if (fcU > 0) {
-    networkRacks = Math.ceil((topologyDeviceU + fcU) / rackSizeU);
+  } else if (fcSwitches.length > 0) {
+    const ethernetSwitches = threeTierBom
+      ? threeTierNetworkUnits(threeTierBom)
+      : ethernetBom ? closNetworkUnits(ethernetBom) : [];
+    networkRacks = packRacks([...ethernetSwitches, ...fcSwitches], rackSizeU).length;
   }
 
   return {

@@ -17,7 +17,7 @@
 
 import { SWITCH_CATALOG } from '../catalog/hardware';
 import { CABLE_CATALOG } from '../catalog/cables';
-import { packRacks, switchU, unitsOf } from './rack-packing';
+import { packRacks, switchU, threeTierNetworkUnits } from './rack-packing';
 import { deriveRackHeightM, computeThreeTierLengthsM, interRackCableLengthM } from './cable-length';
 import type { SwitchSpec } from '../catalog/types';
 import type { ThreeTierSizingInput } from '../schemas/three-tier-input';
@@ -100,13 +100,8 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
 
   // --- Network Racks ---
   const rackSizeU = parseInt(input.rackSize);
-  const borderLeafU = input.borderLeafModel !== 'none' ? switchU(input.borderLeafModel) : 0;
   const networkRacks = packRacks(
-    [
-      ...unitsOf(aggregationSwitches, switchU(input.aggregationModel)),
-      ...unitsOf(coreSwitches, switchU(input.coreModel)),
-      ...unitsOf(borderLeafSwitches, borderLeafU),
-    ],
+    threeTierNetworkUnits({ aggregationSwitches, coreSwitches, borderLeafSwitches, input }),
     rackSizeU,
   ).length;
 
