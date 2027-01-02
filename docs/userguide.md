@@ -33,7 +33,7 @@ The navigation strip below the top bar provides access to all views:
 | **Configure Inputs** | `/#/input` | Accordion input form — enter all sizing parameters here |
 | **Results** | `/#/` | Bill of Materials output for the current mode |
 | **Topology** | `/#/topology` | Auto-generated topology diagram |
-| **Rack Elevation** | `/#/rack` | Physical rack layout view (Ethernet and Converged modes) |
+| **Rack Elevation** | `/#/rack` | Physical rack layout view (all modes) |
 
 The active view is highlighted with an underline. Browser back/forward buttons navigate between views.
 
@@ -421,7 +421,7 @@ The **Rack Elevation** tab shows the physical device placement inside individual
    - **MoR (Middle of Rack)**: Switches in the middle U-slots
    - **BoR (Bottom of Rack)**: Switches at the bottom U-slots
 3. Devices can be dragged to rearrange their U-slot positions within the rack
-4. Network racks hold the other switches, one dropdown entry per rack. In Converged mode, FC switches come after the Ethernet switches in the network racks; with a single server rack they sit in that rack
+4. Network racks hold the other switches, one dropdown entry per rack. In Converged mode, FC switches come after the Ethernet switches in the network racks; with a single server rack they sit in that rack. FC SAN mode follows the same rule, with switches always at the top of the rack, and lists the racks that are too full above the drawing
 
 ### 3D View
 

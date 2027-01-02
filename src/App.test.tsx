@@ -5,7 +5,7 @@ import { HashRouter } from 'react-router-dom'
 import '@/i18n'
 import App from './App'
 import { saveProfile } from '@/domain/profiles/profileService'
-import { DEFAULT_ETH_INPUT } from '@/domain/schemas/defaults'
+import { DEFAULT_ETH_INPUT, DEFAULT_FC_INPUT } from '@/domain/schemas/defaults'
 import { useInputStore } from '@/store/inputStore'
 
 vi.mock('virtual:pwa-register/react', () => ({
@@ -117,5 +117,14 @@ describe('the app', () => {
     fireEvent.change(screen.getByTestId('rack-pitch-mm'), { target: { value: '800' } })
     await waitFor(() => expect(useInputStore.getState().input.rackPitchMm).toBe(800))
     expect(useInputStore.getState().input.racks[0]).toEqual({ serverCount: 9 })
+  })
+
+  it('FC SAN has a rack page too', () => {
+    saveProfile({ name: 'san', mode: 'fc', inputState: DEFAULT_FC_INPUT })
+    const { container } = open('#/rack')
+    openProfiles(container)
+    loadFirst()
+    expect(screen.getByRole('link', { name: 'Rack Elevation' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Rack elevation view' })).not.toHaveTextContent('OOB')
   })
 })

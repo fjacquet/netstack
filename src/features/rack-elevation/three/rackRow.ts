@@ -4,10 +4,12 @@
  */
 import type { ConvergedBOM } from '@/domain/schemas/converged-bom'
 import type { NetworkBOM } from '@/domain/schemas/bom'
+import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
 import type { HPCBOM } from '@/domain/schemas/hpc-bom'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 import type { RackDevice } from '../types'
 import { buildConvergedNetworkRacks, buildConvergedServerRack } from '../utils/buildConvergedRackDevices'
+import { buildFCNetworkRacks, buildFCServerRack } from '../utils/buildFCRackDevices'
 import { buildHPCNetworkRackDevices } from '../utils/buildHPCNetworkRackDevices'
 import { buildNetworkRackDevices, buildRackDevices } from '../utils/buildRackDevices'
 import { buildThreeTierNetworkRackDevices, buildThreeTierRackDevices } from '../utils/buildThreeTierRackDevices'
@@ -67,6 +69,15 @@ export function convergedRacks(bom: ConvergedBOM): Rack[] {
     ...(bom.threeTierBom ? threeTierCables(bom.threeTierBom, racks) : []),
     ...(bom.fcBom ? fcCables(bom.fcBom, racks) : []),
   ])
+}
+
+export function fcRacks(bom: FCNetworkBOM): Rack[] {
+  const rackU = parseInt(bom.input.rackSize, 10)
+  const racks = [
+    ...serverRacks(bom.input.racks.length, rackU, (i) => buildFCServerRack(bom, i)),
+    ...otherRacks('network', buildFCNetworkRacks(bom), rackU),
+  ]
+  return wire(racks, fcCables(bom, racks))
 }
 
 export function hpcRacks(bom: HPCBOM): Rack[] {

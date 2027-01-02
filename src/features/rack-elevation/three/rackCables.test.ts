@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { calculateConvergedBOM } from '@/domain/engine/converged-sizing'
+import { calculateFCBOM } from '@/domain/engine/fc-sizing'
 import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
 import { calculateBOM } from '@/domain/engine/sizing'
 import { calculateThreeTierBOM } from '@/domain/engine/three-tier-sizing'
-import { DEFAULT_CONVERGED_INPUT, DEFAULT_ETH_INPUT, DEFAULT_HPC_INPUT, DEFAULT_THREE_TIER_INPUT } from '@/domain/schemas/defaults'
+import { DEFAULT_CONVERGED_INPUT, DEFAULT_ETH_INPUT, DEFAULT_FC_INPUT, DEFAULT_HPC_INPUT, DEFAULT_THREE_TIER_INPUT } from '@/domain/schemas/defaults'
 import type { Cable } from './rackCables'
-import { type Rack, closRacks, convergedRacks, hpcRacks, threeTierRacks } from './rackRow'
+import { type Rack, closRacks, convergedRacks, fcRacks, hpcRacks, threeTierRacks } from './rackRow'
 
 const all = (racks: Rack[]): Cable[] => racks.flatMap((r) => r.cables)
 /** Cable ends leaving a role through the top of its rack; both ends of a link between racks are drawn. */
@@ -51,6 +52,22 @@ describe('cables drawn behind the racks match the parts list', () => {
     const racks = convergedRacks(many)
     expect(up(racks, 'server', 'fc')).toBe(fc.hostPortsPerFabric * 2)
     expect(up(racks, 'fc-switch', 'fc') + up(racks, 'fc-switch-b', 'fc')).toBe((fc.hostPortsPerFabric + fc.storagePortsPerFabric + 2 * fc.islPortsPerFabric) * 2)
+  })
+
+  it('FC SAN: host, storage and ISL cables of both fabrics', () => {
+    const one = calculateFCBOM({ ...DEFAULT_FC_INPUT, racks: [{ serverCount: 6 }] })
+    expect(inside(fcRacks(one), 'fc')).toBe(one.hostPortsPerFabric * 2)
+    expect(up(fcRacks(one), 'fc-switch', 'fc')).toBe(one.storagePortsPerFabric)
+    const many = calculateFCBOM({ ...DEFAULT_FC_INPUT, fcSwitchModel: 'G710', hbaPortsPerServer: 3, storageTargetPorts: 32 })
+    const racks = fcRacks(many)
+    expect(many.islPortsPerFabric).toBeGreaterThan(0)
+    expect(up(racks, 'server', 'fc')).toBe(many.hostPortsPerFabric * 2)
+    expect(up(racks, 'fc-switch-b', 'fc')).toBe(many.hostPortsPerFabric + many.storagePortsPerFabric + 2 * many.islPortsPerFabric)
+    expect(all(racks).every((c) => c.kind === 'fc')).toBe(true)
+    // No switch shows fewer ports used than the cables drawn on it
+    for (const d of racks.flatMap((r) => r.devices).filter((d) => d.role === 'fc-switch')) {
+      expect(d.usedPorts).toBeGreaterThanOrEqual(all(racks).filter((c) => c.from === d).length)
+    }
   })
 
   it('HPC: compute links leave the nodes and arrive at the fabric leafs', () => {
