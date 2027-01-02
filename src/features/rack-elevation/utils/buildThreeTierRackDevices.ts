@@ -1,3 +1,4 @@
+import { corePortsUsed } from '@/domain/engine/ports-used'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
 import { switchU } from '@/domain/engine/rack-packing'
@@ -84,9 +85,9 @@ export function threeTierNetworkSwitches(bom: ThreeTierBOM): RawDevice[] {
       id: `net-core-${i}`,
       model: bom.input.coreModel,
       role: 'core',
-      label: `Core ${i + 1}`,
+      label: `Core ${i + 1}${bom.input.existingCoreDeployed ? ' (existing)' : ''}`,
       uHeight: switchU(bom.input.coreModel),
-      usedPorts: Math.ceil(bom.aggregationSwitches * bom.input.activeUplinksPerAggregation / bom.coreSwitches),
+      usedPorts: corePortsUsed(bom),
       totalPorts: coreSpec.downlinkPorts,
     })
   }

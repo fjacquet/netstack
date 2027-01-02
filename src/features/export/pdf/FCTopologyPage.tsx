@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     color: '#333333',
   },
   diagram: {
-    width: 515,
+    width: 480, // both fabrics fit on one page
     marginTop: 8,
   },
   noImageBlock: {

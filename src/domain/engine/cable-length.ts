@@ -200,15 +200,20 @@ export function computeFCIslLengthM(): number {
 export const dacLimitM = (speedGbE: number): number =>
   (CABLE_CATALOG.DAC.maxDistanceBySpeed as Record<number, number>)[speedGbE] ?? CABLE_CATALOG.DAC.maxDistanceM;
 
+/** Active optical cable (AOC) reach in metres at a link speed. */
+export const aocLimitM = (speedGbE: number): number =>
+  (CABLE_CATALOG.AOC.maxDistanceBySpeed as Record<number, number>)[speedGbE] ?? CABLE_CATALOG.AOC.maxDistanceM;
+
 /**
- * The link whose cable exceeds its copper reach by most, or null when copper fits everywhere.
+ * The link whose cable exceeds its reach by most, or null when every cable fits.
  * Lengths are the cables ordered (slack included), so the warning agrees with the cable schedule.
  */
-export function worstDacLink(
+export function worstLink(
   links: readonly { lengthM: number; speedGbE: number }[],
+  limitFor: (speedGbE: number) => number,
 ): { lengthM: number; limitM: number } | null {
   return links
-    .map(({ lengthM, speedGbE }) => ({ lengthM, limitM: dacLimitM(speedGbE) }))
+    .map(({ lengthM, speedGbE }) => ({ lengthM, limitM: limitFor(speedGbE) }))
     .filter((l) => l.lengthM > l.limitM)
     .reduce<{ lengthM: number; limitM: number } | null>(
       (worst, l) => (worst && worst.lengthM - worst.limitM >= l.lengthM - l.limitM ? worst : l),

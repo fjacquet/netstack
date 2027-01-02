@@ -31,13 +31,18 @@ export function SwitchNode({ data }: NodeProps<SwitchNodeType>) {
   const roleColor = ROLE_GRADIENT[ROLE_OF[data.role] ?? 'server']
 
   // HPC phasing (ADR-0019) replaces saturation colouring: muted / primary / dashed
+  // An Ethernet switch already deployed has known ports: keep showing how full it gets
+  const portsKnown = data.totalPorts > 0
+  const saturation = getSaturationBorderClass(data.usedPorts, data.totalPorts)
   const borderColor = data.status
-    ? data.status === 'existing'
+    ? data.status === 'existing' && portsKnown
+      ? `${saturation} opacity-70`
+      : data.status === 'existing'
       ? 'border-muted-foreground/40 opacity-70'
       : data.status === 'this-phase'
         ? 'border-primary'
         : 'border-dashed border-muted-foreground'
-    : getSaturationBorderClass(data.usedPorts, data.totalPorts)
+    : saturation
 
   return (
     <div
@@ -68,7 +73,7 @@ export function SwitchNode({ data }: NodeProps<SwitchNodeType>) {
             {t(`hpc.topology.status.${data.status}`)}
           </span>
         )}
-        {!data.status && (
+        {(!data.status || portsKnown) && (
           <span className="text-[12px] leading-tight text-white/80 text-center">
             {data.usedPorts}/{data.totalPorts} ports
           </span>

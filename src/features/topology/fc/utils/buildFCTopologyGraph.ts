@@ -62,7 +62,8 @@ function buildFabricSubgraph(
     source: `${prefix}-${i}`,
     // Ring: last node connects back to node 0; linear: i → i+1
     target: isRing ? `${prefix}-${(i + 1) % switchCount}` : `${prefix}-${i + 1}`,
-    type: 'default' as const,
+    // The link closing the ring runs above the others instead of on top of them
+    type: isRing && switchCount > 2 && i === switchCount - 1 ? 'smoothstep' as const : 'default' as const,
     style: {
       strokeDasharray: '5 5',
       strokeWidth: 2,

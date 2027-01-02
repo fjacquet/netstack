@@ -13,7 +13,7 @@ import { useShallow } from 'zustand/shallow'
 import { useResultStore } from '@/store/resultStore'
 import { useTheme } from '@/components/theme-provider'
 import { buildTopologyGraph } from './utils/buildTopologyGraph'
-import { captureTopologyPng, TOPOLOGY_CAPTURE_BG } from './utils/captureTopologyPng'
+import { useTopologyCapture } from './utils/topologyCapture'
 import { SwitchNode } from './nodes/SwitchNode'
 import { RackNode } from './nodes/RackNode'
 import type { SwitchNodeData, RackNodeData } from './types'
@@ -31,14 +31,6 @@ import { useTranslation } from 'react-i18next'
 const nodeTypes = {
   switchNode: SwitchNode,
   rackNode: RackNode,
-}
-
-// Module-level PNG cache — used by PDF export in Plan 04
-let lastCapturePng: string | null = null
-
-/** Returns the most recently captured topology PNG, or null if not yet captured. */
-export function getLastTopologyPng(): string | null {
-  return lastCapturePng
 }
 
 // The inner canvas must be inside ReactFlowProvider (provided by TopologyTab)
@@ -77,23 +69,7 @@ export function TopologyCanvas() {
     setEdges(graph.edges)
   }, [bom])
 
-  // Capture PNG after nodes render (for PDF export)
-  const captureTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => {
-    if (nodes.length === 0) return
-    if (captureTimeoutRef.current) clearTimeout(captureTimeoutRef.current)
-    captureTimeoutRef.current = setTimeout(async () => {
-      try {
-        const png = await captureTopologyPng(rfInstance, TOPOLOGY_CAPTURE_BG)
-        lastCapturePng = png
-      } catch {
-        // Capture fails when viewport not visible — not critical
-      }
-    }, 500)
-    return () => {
-      if (captureTimeoutRef.current) clearTimeout(captureTimeoutRef.current)
-    }
-  }, [nodes, resolvedTheme, rfInstance])
+  const captureRef = useTopologyCapture(bom, resolvedTheme)
 
   // Node click popover state
   const [selectedNode, setSelectedNode] = useState<Node<SwitchNodeData | RackNodeData> | null>(null)
@@ -134,7 +110,7 @@ export function TopologyCanvas() {
   }, [selectedNode])
 
   return (
-    <div className="relative h-full w-full" aria-label="Network topology diagram">
+    <div ref={captureRef} className="relative h-full w-full" aria-label="Network topology diagram">
       {/* Hidden div used as popover anchor — we use a floating trigger overlay */}
       <div ref={popoverAnchorRef} />
 

@@ -17,7 +17,7 @@
 
 import { SWITCH_CATALOG } from '../catalog/hardware';
 import { packRacks, switchU, threeTierNetworkUnits } from './rack-packing';
-import { dacLimitM, worstDacLink, deriveRackHeightM, computeThreeTierLengthsM, interRackCableLengthM } from './cable-length';
+import { aocLimitM, dacLimitM, worstLink, deriveRackHeightM, computeThreeTierLengthsM, interRackCableLengthM } from './cable-length';
 import { borderLinksPerSwitch } from './sizing';
 import type { SwitchSpec } from '../catalog/types';
 import type { ThreeTierSizingInput } from '../schemas/three-tier-input';
@@ -199,12 +199,11 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
   }
 
   // DAC_DISTANCE_ADVISORY (DAC-01, DAC-02): links between switches only, server cables stay in the rack
-  const overReach = input.cableType === 'DAC'
-    ? worstDacLink([
-      { lengthM: accessAggregationSkuM, speedGbE: accessUplinkSpeed },
-      { lengthM: aggregationCoreSkuM, speedGbE: aggrCoreSpeed },
-    ])
-    : null;
+  const switchLinks = [
+    { lengthM: accessAggregationSkuM, speedGbE: accessUplinkSpeed },
+    { lengthM: aggregationCoreSkuM, speedGbE: aggrCoreSpeed },
+  ];
+  const overReach = input.cableType === 'DAC' ? worstLink(switchLinks, dacLimitM) : null;
   if (overReach) {
     violations.push({
       code: 'DAC_DISTANCE_ADVISORY',
@@ -212,6 +211,26 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
       cableType: 'DAC',
       computedDistanceM: overReach.lengthM,
       dacLimitM: overReach.limitM,
+    });
+  }
+
+  const aocOverReach = input.cableType === 'AOC' ? worstLink(switchLinks, aocLimitM) : null;
+  if (aocOverReach) {
+    violations.push({
+      code: 'AOC_DISTANCE_ADVISORY',
+      computedDistanceM: aocOverReach.lengthM,
+      aocLimitM: aocOverReach.limitM,
+    });
+  }
+
+  // SERVER_SPEED_MISMATCH: the selected server speed is not what the access's server ports run at
+  const selectedGbE = parseInt(input.connectivityType, 10);
+  if (selectedGbE !== ACCESS.downlinkSpeedGbE) {
+    violations.push({
+      code: 'SERVER_SPEED_MISMATCH',
+      model: input.accessModel,
+      selectedGbE,
+      actualGbE: ACCESS.downlinkSpeedGbE,
     });
   }
 

@@ -6,8 +6,8 @@ import React from 'react'
  * Uses dynamic imports to lazy-load @react-pdf/renderer — it is NOT loaded on page startup.
  *
  * @param bom - The FC Bill of Materials to render
- * @param pngFabricA - Optional Fabric A topology diagram as a data URL (from getLastFCTopologyPng('A'))
- * @param pngFabricB - Optional Fabric B topology diagram as a data URL (from getLastFCTopologyPng('B'))
+ * @param pngFabricA - Optional Fabric A topology diagram as a data URL (from getTopologyPng(bom, 'A'))
+ * @param pngFabricB - Optional Fabric B topology diagram as a data URL (from getTopologyPng(bom, 'B'))
  * @returns A Blob containing the PDF
  */
 export async function generateFCPdfBlob(

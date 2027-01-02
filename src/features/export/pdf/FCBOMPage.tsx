@@ -1,4 +1,5 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer'
+import { hostStorageCables } from '@/domain/engine/fc-links'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
 
 const styles = StyleSheet.create({
@@ -104,8 +105,8 @@ interface FCBOMPageProps {
 }
 
 function getFCSeverity(ratio: number): { label: string; color: string } {
-  if (ratio <= 7) return { label: 'Optimal (≤ 7:1)', color: '#16a34a' }
-  if (ratio <= 10) return { label: 'Acceptable (≤ 10:1)', color: '#d97706' }
+  if (ratio <= 7) return { label: 'Optimal (up to 7:1)', color: '#16a34a' }
+  if (ratio <= 10) return { label: 'Acceptable (up to 10:1)', color: '#d97706' }
   return { label: 'Critical (> 10:1)', color: '#dc2626' }
 }
 
@@ -155,6 +156,11 @@ export function FCBOMPage({ bom }: FCBOMPageProps) {
           <Text style={styles.colModel}>FC SFP Optics</Text>
           <Text style={styles.colRole}>Host/ISL</Text>
           <Text style={styles.colQty}>{bom.fcOpticsCount}</Text>
+        </View>
+        <View style={styles.row}>
+          <Text style={styles.colModel}>Host/Storage Cable</Text>
+          <Text style={styles.colRole}>Host and storage</Text>
+          <Text style={styles.colQty}>{hostStorageCables(bom)}</Text>
         </View>
         <View style={styles.row}>
           <Text style={styles.colModel}>ISL Cable</Text>

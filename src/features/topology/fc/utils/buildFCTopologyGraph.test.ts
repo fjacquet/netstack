@@ -139,5 +139,6 @@ describe('storage-heavy fabric from the engine', () => {
     expect(fabricA.nodes).toHaveLength(7)
     expect(new Set(fabricA.edges.flatMap((e) => [e.source, e.target])).size).toBe(7)
     expect(fabricA.edges).toHaveLength(7)
+    expect(fabricA.edges.map((e) => e.type)).toEqual([...Array(6).fill('default'), 'smoothstep'])
   })
 })

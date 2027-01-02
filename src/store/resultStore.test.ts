@@ -109,7 +109,7 @@ describe('INFRA: Existing infrastructure toggle', () => {
     })
   })
 
-  it('Clos: existingSpinesDeployed=true zeros spineSwitches in BOM', () => {
+  it('Clos: existingSpinesDeployed=true keeps the sized spines, so drawings can show them', () => {
     // First verify baseline: spines > 0 with toggle off
     const { bom: bomOff } = useResultStore.getState()
     expect(bomOff).not.toBeNull()
@@ -119,7 +119,7 @@ describe('INFRA: Existing infrastructure toggle', () => {
     useInputStore.getState().setInput({ existingSpinesDeployed: true })
     const { bom: bomOn } = useResultStore.getState()
     expect(bomOn).not.toBeNull()
-    expect(bomOn!.spineSwitches).toBe(0)
+    expect(bomOn!.spineSwitches).toBe(bomOff!.spineSwitches)
   })
 
   it('Clos: existingSpinesDeployed=true leaves leafSpineCables unchanged', () => {
@@ -140,7 +140,7 @@ describe('INFRA: Existing infrastructure toggle', () => {
     expect(bomOn!.oversubscriptionRatio).toBeCloseTo(ratioOff)
   })
 
-  it('Three-Tier: existingCoreDeployed=true zeros coreSwitches in BOM', () => {
+  it('Three-Tier: existingCoreDeployed=true keeps the sized core, so drawings can show it', () => {
     // Switch to three-tier topology
     useInputStore.getState().setInput({
       topology: 'three-tier',
@@ -154,7 +154,7 @@ describe('INFRA: Existing infrastructure toggle', () => {
     useInputStore.getState().setInput({ existingCoreDeployed: true })
     const { threeTierBom: bomOn } = useResultStore.getState()
     expect(bomOn).not.toBeNull()
-    expect(bomOn!.coreSwitches).toBe(0)
+    expect(bomOn!.coreSwitches).toBe(bomOff!.coreSwitches)
   })
 
   it('Three-Tier: existingCoreDeployed=true leaves aggrCoreCables unchanged', () => {

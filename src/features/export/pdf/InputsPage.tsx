@@ -64,7 +64,7 @@ export function InputsPage({ input }: InputsPageProps) {
     ['Total Servers', String(totalServers)],
     ['Max Servers per Rack', String(maxServersPerRack)],
     ['Rack Size', input.rackSize],
-    ['Connectivity Type', input.connectivityType + ' SFP28'],
+    ['Connectivity Type', input.connectivityType],
     ['Cable Type', cableTypeLabel[input.cableType] ?? input.cableType],
     ['Leaf Switch Model', input.leafModel],
   ]

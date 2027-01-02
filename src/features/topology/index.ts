@@ -1,6 +1,5 @@
 export { TopologyTab } from './TopologyTab'
-export { getLastTopologyPng } from './TopologyCanvas'
+export { getTopologyPng } from './utils/topologyCapture'
 export { FCTopologyTab } from './fc/FCTopologyTab'
-export { getLastFCTopologyPng } from './fc/FCTopologyCanvas'
 export { ConvergedTopologyTab } from './converged/ConvergedTopologyTab'
 export { HPCTopologyTab } from './hpc/HPCTopologyTab'

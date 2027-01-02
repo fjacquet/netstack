@@ -1,9 +1,9 @@
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
-import { CABLE_CATALOG } from '@/domain/catalog/cables'
-import { dacLimitM } from '@/domain/engine/cable-length'
+import { aocLimitM, dacLimitM } from '@/domain/engine/cable-length'
 import { FC_OPTICS_CATALOG, FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import { HPC_NIC_CATALOG, HPC_REACH_M, HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
 import type { CableMedium, LaneGbps } from '@/domain/catalog/hpc-types'
+import { hostStorageCables } from '@/domain/engine/fc-links'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
@@ -57,7 +57,7 @@ function ethLink(link: string, count: number, speed: number, input: EthInput, di
       : { key: 'beyondReach', values: { distance: distanceM, reach: copperM, medium: 'Passive DAC' } } }
   }
   if (input.cableType === 'AOC') {
-    const reachM = (CABLE_CATALOG.AOC.maxDistanceBySpeed as Record<number, number>)[speed] ?? CABLE_CATALOG.AOC.maxDistanceM
+    const reachM = aocLimitM(speed)
     return { ...base, medium: 'AOC', reachM, reason: distanceM <= reachM
       ? { key: 'aocChosen', values: { reach: reachM } }
       : { key: 'beyondReach', values: { distance: distanceM, reach: reachM, medium: 'AOC' } } }
@@ -140,7 +140,7 @@ export function fcConnectivityRows(bom: FCNetworkBOM): ConnectivityRow[] {
     }
   }
   return present([
-    fcRow('fcHost', (bom.hostPortsPerFabric + bom.storagePortsPerFabric) * 2, null),
+    fcRow('fcHost', hostStorageCables(bom), null),
     fcRow('fcIsl', bom.islCables, bom.islCableLengthSkuM ?? null),
   ])
 }

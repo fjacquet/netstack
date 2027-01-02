@@ -45,6 +45,19 @@ export const ConstraintViolationSchema = z.discriminatedUnion('code', [
     dacLimitM: z.number(),
   }),
   z.object({
+    code: z.literal('SERVER_SPEED_MISMATCH'),
+    /** Leaf or access model whose server ports run at another speed */
+    model: z.string(),
+    selectedGbE: z.number().int(),
+    actualGbE: z.number().int(),
+  }),
+  z.object({
+    code: z.literal('AOC_DISTANCE_ADVISORY'),
+    /** Longest switch-to-switch cable, slack included */
+    computedDistanceM: z.number(),
+    aocLimitM: z.number(),
+  }),
+  z.object({
     code: z.literal('RACK_CAPACITY_EXCEEDED'),
     /** 1-based rack number that overflows */
     rackNumber: z.number().int(),

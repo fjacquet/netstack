@@ -15,6 +15,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Separator } from '@/components/ui/separator'
 import { KpiRow, KpiTile, RoleDot } from '@/components/ui/kpi-tile'
+import { hostStorageCables } from '@/domain/engine/fc-links'
 import type { FCConstraintViolation } from '@/domain/schemas/fc-bom'
 // NO imports from BOMPanel.tsx, resultStore.ts, bom.ts — FC domain isolation is mandatory
 
@@ -203,6 +204,10 @@ export function FCBOMPanel() {
                 <TableRow>
                   <TableCell><RoleDot tone="fcb" />{t('fcbom.roleFabricB')}</TableCell>
                   <TableCell>{bom.fabricBSwitches}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>{t('fcbom.hostStorageCables')}</TableCell>
+                  <TableCell>{hostStorageCables(bom)}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>{t('fcbom.islCables')}</TableCell>

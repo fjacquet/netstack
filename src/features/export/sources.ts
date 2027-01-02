@@ -2,6 +2,7 @@ import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
 import { CABLE_CATALOG } from '@/domain/catalog/cables'
 import { FC_OPTICS_CATALOG, FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import { HPC_NIC_CATALOG, HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
+import { coresToOrder, spinesToOrder } from '@/domain/engine/to-order'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
@@ -49,7 +50,7 @@ export function ethernetSwitchRows(bom: NetworkBOM): SourceRow[] {
   const i = bom.input
   return mergeRoles([
     ...dell(i.leafModel, 'Leaf', bom.leafSwitches),
-    ...dell(i.spineModel, 'Spine', bom.spineSwitches),
+    ...dell(i.spineModel, 'Spine', spinesToOrder(bom)),
     ...dell('S3248T-ON', 'OOB', bom.oobSwitches),
     ...borderRows(i.borderLeafModel, bom.borderLeafSwitches),
   ])
@@ -65,7 +66,7 @@ export function threeTierSourceRows(bom: ThreeTierBOM): SourceRow[] {
     ...mergeRoles([
       ...dell(i.accessModel, 'Access', bom.accessSwitches),
       ...dell(i.aggregationModel, 'Aggregation', bom.aggregationSwitches),
-      ...dell(i.coreModel, 'Core', bom.coreSwitches),
+      ...dell(i.coreModel, 'Core', coresToOrder(bom)),
       ...dell('S3248T-ON', 'OOB', bom.oobSwitches),
       ...borderRows(i.borderLeafModel, bom.borderLeafSwitches),
     ]),

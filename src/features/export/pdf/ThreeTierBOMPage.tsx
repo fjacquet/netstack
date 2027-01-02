@@ -1,5 +1,6 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer'
 import { cableLengthText } from '../cableLengthText'
+import { coresToOrder } from '@/domain/engine/to-order'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 
 const styles = StyleSheet.create({
@@ -103,7 +104,7 @@ export function ThreeTierBOMPage({ bom }: ThreeTierBOMPageProps) {
   const switchRows: [string, string, number][] = [
     [bom.input.accessModel, 'Access', bom.accessSwitches],
     [bom.input.aggregationModel, 'Aggregation', bom.aggregationSwitches],
-    [bom.input.coreModel, 'Core', bom.coreSwitches],
+    [bom.input.coreModel, bom.input.existingCoreDeployed ? 'Core (existing)' : 'Core', coresToOrder(bom)],
     ['S3248T-ON', 'OOB', bom.oobSwitches],
   ]
 
@@ -232,6 +233,13 @@ export function ThreeTierBOMPage({ bom }: ThreeTierBOMPageProps) {
               <Text style={styles.colRole}>{bom.aggrCoreCables}</Text>
               <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.aggregationCoreSkuM)}</Text>
             </View>
+            {bom.borderLeafCables > 0 && (
+              <View style={styles.row}>
+                <Text style={styles.colModel}>Border Leaf</Text>
+                <Text style={styles.colRole}>{bom.borderLeafCables}</Text>
+                <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.accessAggregationSkuM)}</Text>
+              </View>
+            )}
           </View>
         </>
       )}

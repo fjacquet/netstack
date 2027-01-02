@@ -1,3 +1,4 @@
+import { spinePortsUsed } from '@/domain/engine/ports-used'
 import type { Node, Edge } from '@xyflow/react'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
@@ -44,8 +45,9 @@ export function buildTopologyGraph(bom: NetworkBOM): TopologyGraphResult {
       data: {
         model: bom.input.spineModel,
         role: 'spine' as const,
-        usedPorts: Math.ceil(bom.leafSwitches / bom.spineSwitches),
+        usedPorts: spinePortsUsed(bom),
         totalPorts: spineSpec.downlinkPorts,
+        ...(bom.input.existingSpinesDeployed ? { status: 'existing' as const } : {}),
       },
     })
   )

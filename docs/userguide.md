@@ -82,7 +82,7 @@ The input form, BOM, topology diagram, rack elevation, and export all adapt to t
 | **Switch Positioning** | Vertical placement of switches in the rack. Affects cable length advisory. | ToR (Top of Rack), MoR (Middle of Rack), BoR (Bottom of Rack) |
 | **Server U-Height** | Physical height of each server | 1U, 2U, 4U, or 8U |
 | **Rack Size** | Total rack unit capacity | 24U, 42U, or 50U |
-| **Spines already deployed** | Brownfield toggle — exclude spine switches from the BOM (cables still included) | Checkbox |
+| **Spines already deployed** | Brownfield toggle — exclude spine switches from the order (cables still included); drawings show them as existing | Checkbox |
 
 ### Three-Tier Input Parameters
 
@@ -137,6 +137,8 @@ Constraint violations appear below the cables table:
 | **OOB Port Saturation** | More than 48 devices need OOB management in a rack | Reduce servers per rack or add a second OOB switch |
 | **Spine Capacity Exceeded** | More leaf and border leaf switches than spine ports can handle | Split into multiple pods |
 | **DAC Distance Advisory** | A switch-to-switch DAC cable is longer than copper reaches at its speed (5 m at 100G, 2 m at 400G) | Switch to AOC or Fiber for longer distances |
+| **AOC Distance Advisory** | A switch-to-switch AOC cable is longer than its reach (10 m at 25G, 30 m at 100G) | Switch to Fiber |
+| **Server Speed Not Supported** | The server speed selected is not the one the leaf or access switch ports run at. Quantities use the port speed. | Change the switch model or the server speed |
 | **Rack Capacity Exceeded** | Total U-height of devices in a rack exceeds the rack size. Reports the rack number, used U, and total U. | Reduce servers per rack, choose a smaller server U-height, or select a larger rack size |
 
 ## Fibre Channel Mode

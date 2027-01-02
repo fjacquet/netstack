@@ -1,4 +1,6 @@
+import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
 import { cableLengthText } from './cableLengthText'
+import { spinesToOrder } from '@/domain/engine/to-order'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 
 /**
@@ -14,7 +16,10 @@ export function wrapCsvValue(value: string): string {
 
 export function buildCsvRows(bom: NetworkBOM): string[] {
   const rows: string[][] = []
-  const conn = bom.input.connectivityType
+  const leaf = SWITCH_CATALOG[bom.input.leafModel]
+  const spine = SWITCH_CATALOG[bom.input.spineModel]
+  const serverSpeed = `${leaf.downlinkSpeedGbE}G`
+  const uplinkSpeed = `${leaf.uplinkSpeedGbE}G`
   const cableLabel =
     bom.input.cableType === 'DAC'
       ? 'DAC'
@@ -23,9 +28,14 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
         : 'Fiber'
 
   // Switches
-  rows.push(['Switch', bom.input.leafModel, 'Leaf', String(bom.leafSwitches), 'each', conn, ''])
-  rows.push(['Switch', 'S5232F-ON', 'Spine', String(bom.spineSwitches), 'each', conn, ''])
+  rows.push(['Switch', bom.input.leafModel, 'Leaf', String(bom.leafSwitches), 'each', serverSpeed, ''])
+  rows.push(['Switch', 'S5232F-ON', 'Spine', String(spinesToOrder(bom)), 'each', `${spine.downlinkSpeedGbE}G`, bom.input.existingSpinesDeployed ? 'existing' : ''])
   rows.push(['Switch', 'S3248T-ON', 'OOB', String(bom.oobSwitches), 'each', '1G', ''])
+
+  if (bom.borderLeafSwitches > 0 && bom.input.borderLeafModel !== 'none') {
+    const speed = `${SWITCH_CATALOG[bom.input.borderLeafModel].uplinkSpeedGbE}G`
+    rows.push(['Switch', bom.input.borderLeafModel, 'Border Leaf', String(bom.borderLeafSwitches), 'each', speed, ''])
+  }
 
   // Cables
   rows.push([
@@ -34,7 +44,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
     'Leaf-Spine',
     String(bom.leafSpineCables),
     'each',
-    conn,
+    uplinkSpeed,
     cableLabel,
   ])
   rows.push([
@@ -43,7 +53,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
     'Server-Leaf',
     String(bom.serverLeafCables),
     'each',
-    conn,
+    serverSpeed,
     cableLabel,
   ])
   rows.push([
@@ -102,7 +112,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
       'Server-Leaf',
       String(bom.serverLeafCables),
       'each',
-      conn,
+      serverSpeed,
       'SKU: ' + cableLengthText(bom.cableSchedule.serverLeafSkuM),
     ])
     rows.push([
@@ -111,7 +121,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
       'Leaf-Spine',
       String(bom.leafSpineCables),
       'each',
-      conn,
+      uplinkSpeed,
       'SKU: ' + cableLengthText(bom.cableSchedule.leafSpineSkuM),
     ])
     rows.push([
@@ -166,7 +176,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
         '',
         '',
         '',
-        `Spine Capacity Exceeded: ${v.leafCount} leafs exceed ${v.maxLeafs} port capacity`,
+        `Spine Capacity Exceeded: ${v.leafCount} leafs and border leafs exceed ${v.maxLeafs} port capacity`,
       ])
     } else if (v.code === 'DAC_DISTANCE_ADVISORY') {
       rows.push([
@@ -178,6 +188,10 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
         '',
         `DAC Distance Advisory: ${v.computedDistanceM.toFixed(1)}m computed run exceeds ${v.dacLimitM}m DAC limit`,
       ])
+    } else if (v.code === 'AOC_DISTANCE_ADVISORY') {
+      rows.push(['Note', '', '', '', '', '', `AOC Distance Advisory: ${v.computedDistanceM}m cable exceeds the ${v.aocLimitM}m AOC reach`])
+    } else if (v.code === 'SERVER_SPEED_MISMATCH') {
+      rows.push(['Note', '', 'Server', '', '', '', `Server Speed Mismatch: ${v.selectedGbE}G servers selected, but ${v.model} ports run at ${v.actualGbE}G`])
     } else if (v.code === 'RACK_CAPACITY_EXCEEDED') {
       rows.push([
         'Note',

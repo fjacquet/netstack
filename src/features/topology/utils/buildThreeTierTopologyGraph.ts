@@ -1,3 +1,4 @@
+import { corePortsUsed } from '@/domain/engine/ports-used'
 import type { Node, Edge } from '@xyflow/react'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
@@ -46,10 +47,9 @@ export function buildThreeTierTopologyGraph(bom: ThreeTierBOM): TopologyGraphRes
       data: {
         model: bom.input.coreModel,
         role: 'core' as const,
-        usedPorts: Math.ceil(
-          bom.aggregationSwitches * bom.input.activeUplinksPerAggregation / bom.coreSwitches
-        ),
+        usedPorts: corePortsUsed(bom),
         totalPorts: coreSpec.downlinkPorts,
+        ...(bom.input.existingCoreDeployed ? { status: 'existing' as const } : {}),
       },
     })
   )

@@ -8,11 +8,12 @@ import { applyRailPreset } from '@/domain/catalog/hpc-rail-presets'
 import { DEFAULT_HPC_INPUT } from '@/domain/schemas/defaults'
 import { buildHPCTopologyGraph } from '../hpc/buildHPCTopologyGraph'
 import type { SwitchNodeData } from '../types'
+import { getSaturationBorderClass } from '../utils/saturation'
 
 const renderNode = (data: Partial<SwitchNodeData>) => {
   const props = { data: { model: 'X', usedPorts: 1, totalPorts: 64, ...data } } as unknown as Parameters<typeof SwitchNode>[0]
   render(<ReactFlowProvider><SwitchNode {...props} /></ReactFlowProvider>)
-  return screen.getByRole('button')
+  return screen.getAllByRole('button').at(-1) as HTMLElement
 }
 
 describe('SwitchNode', () => {
@@ -28,6 +29,13 @@ describe('SwitchNode', () => {
     const leaf = renderNode({ role: 'leaf', usedPorts: 64 })
     expect(leaf.className).toContain('role-gradient-leaf')
     expect(leaf.className).toContain('border-')
+  })
+
+  it('an existing switch with known ports still shows how full it is', () => {
+    const spine = renderNode({ role: 'spine', status: 'existing', usedPorts: 34, totalPorts: 32 })
+    expect(spine).toHaveTextContent('34/32 ports')
+    expect(spine.className).toContain(getSaturationBorderClass(34, 32))
+    expect(renderNode({ role: 'aggregation', status: 'existing', usedPorts: 0, totalPorts: 0 })).not.toHaveTextContent('ports')
   })
 
   it('colours spine with the spine gradient', () => {

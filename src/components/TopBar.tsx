@@ -28,7 +28,7 @@ import { generateFCPdfBlob } from '@/features/export/exportFCPdf'
 import { generateConvergedPdfBlob } from '@/features/export/exportConvergedPdf'
 import { generateHPCPdfBlob } from '@/features/export/exportHPCPdf'
 import { generateThreeTierPdfBlob } from '@/features/export/exportThreeTierPdf'
-import { getLastTopologyPng, getLastFCTopologyPng } from '@/features/topology'
+import { getTopologyPng } from '@/features/topology'
 
 interface TopBarProps {
   mode: AppMode
@@ -96,9 +96,9 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
       if (!convergedBom) return
       setPdfGenerating(true)
       try {
-        const png = getLastTopologyPng() ?? undefined
-        const pngA = getLastFCTopologyPng('A') ?? undefined
-        const pngB = getLastFCTopologyPng('B') ?? undefined
+        const png = getTopologyPng(convergedBom.ethernetBom ?? convergedBom.threeTierBom)
+        const pngA = getTopologyPng(convergedBom.fcBom, 'A')
+        const pngB = getTopologyPng(convergedBom.fcBom, 'B')
         const blob = await generateConvergedPdfBlob(convergedBom, png, pngA, pngB)
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
@@ -115,8 +115,8 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
       if (!fcBom) return
       setPdfGenerating(true)
       try {
-        const pngA = getLastFCTopologyPng('A') ?? undefined
-        const pngB = getLastFCTopologyPng('B') ?? undefined
+        const pngA = getTopologyPng(fcBom, 'A')
+        const pngB = getTopologyPng(fcBom, 'B')
         const blob = await generateFCPdfBlob(fcBom, pngA, pngB)
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
@@ -133,7 +133,7 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
       if (!threeTierBom) return
       setPdfGenerating(true)
       try {
-        const blob = await generateThreeTierPdfBlob(threeTierBom)
+        const blob = await generateThreeTierPdfBlob(threeTierBom, getTopologyPng(threeTierBom))
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
@@ -149,8 +149,7 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
       if (!bom) return
       setPdfGenerating(true)
       try {
-        const png = getLastTopologyPng()
-        const blob = await generatePdfBlob(bom, png ?? undefined)
+        const blob = await generatePdfBlob(bom, getTopologyPng(bom))
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
