@@ -121,13 +121,13 @@ export function FCTopologyCanvas({ fabric, bom }: FCTopologyCanvasProps) {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string }>).detail
       if (detail.action === 'fitView') {
-        rfInstance.fitView({ padding: 0.1, duration: 300 })
+        rfInstance.fitView({ padding: '4.5%', duration: 300 })
       } else if (detail.action === 'resetLayout') {
         const result = buildFCTopologyGraph(bom)
         const subgraph = fabric === 'A' ? result.fabricA : result.fabricB
         setNodes(subgraph.nodes)
         setEdges(subgraph.edges)
-        setTimeout(() => rfInstance.fitView({ padding: 0.1, duration: 300 }), 50)
+        setTimeout(() => rfInstance.fitView({ padding: '4.5%', duration: 300 }), 50)
       }
     }
     window.addEventListener(eventName, handler)
@@ -140,10 +140,10 @@ export function FCTopologyCanvas({ fabric, bom }: FCTopologyCanvasProps) {
         nodes={nodes}
         edges={edges}
         nodeTypes={fcNodeTypes}
-        colorMode={resolvedTheme}
+        forceColorMode={resolvedTheme}
         style={{ background: 'transparent' }}
         fitView
-        fitViewOptions={{ padding: 0.1 }}
+        fitViewOptions={{ padding: '4.5%' }}
         minZoom={0.2}
         maxZoom={4}
         proOptions={{ hideAttribution: true }}

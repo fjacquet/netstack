@@ -18,7 +18,7 @@ export async function captureTopologyPng(
   const IMAGE_H = 500
 
   const bounds = getNodesBounds(rfInstance.getNodes())
-  const viewport = getViewportForBounds(bounds, IMAGE_W, IMAGE_H, 0.5, 2, 0.1)
+  const viewport = getViewportForBounds(bounds, IMAGE_W, IMAGE_H, 0.5, 2, '4.5%')
 
   const el = document.querySelector<HTMLElement>('.react-flow__viewport')
   if (!el) throw new Error('ReactFlow viewport not found')

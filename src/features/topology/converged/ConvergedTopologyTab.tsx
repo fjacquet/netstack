@@ -63,12 +63,12 @@ function ConvergedEthernetCanvas({ ethernetBom }: { ethernetBom: import('@/domai
     const handler = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string }>).detail
       if (detail.action === 'fitView') {
-        rfInstance.fitView({ padding: 0.1, duration: 300 })
+        rfInstance.fitView({ padding: '4.5%', duration: 300 })
       } else if (detail.action === 'resetLayout') {
         const graph = buildTopologyGraph(ethernetBom)
         setNodes(graph.nodes)
         setEdges(graph.edges)
-        setTimeout(() => rfInstance.fitView({ padding: 0.1, duration: 300 }), 50)
+        setTimeout(() => rfInstance.fitView({ padding: '4.5%', duration: 300 }), 50)
       }
     }
     window.addEventListener('converged-eth-topology:action', handler)
@@ -81,9 +81,9 @@ function ConvergedEthernetCanvas({ ethernetBom }: { ethernetBom: import('@/domai
         nodes={nodes}
         edges={edges}
         nodeTypes={ethNodeTypes}
-        colorMode={resolvedTheme}
+        forceColorMode={resolvedTheme}
         fitView
-        fitViewOptions={{ padding: 0.1 }}
+        fitViewOptions={{ padding: '4.5%' }}
         minZoom={0.2}
         maxZoom={4}
         proOptions={{ hideAttribution: true }}
@@ -126,12 +126,12 @@ function ConvergedThreeTierCanvas({ threeTierBom }: { threeTierBom: import('@/do
     const handler = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string }>).detail
       if (detail.action === 'fitView') {
-        rfInstance.fitView({ padding: 0.1, duration: 300 })
+        rfInstance.fitView({ padding: '4.5%', duration: 300 })
       } else if (detail.action === 'resetLayout') {
         const graph = buildThreeTierTopologyGraph(threeTierBom)
         setNodes(graph.nodes)
         setEdges(graph.edges)
-        setTimeout(() => rfInstance.fitView({ padding: 0.1, duration: 300 }), 50)
+        setTimeout(() => rfInstance.fitView({ padding: '4.5%', duration: 300 }), 50)
       }
     }
     window.addEventListener('converged-eth-topology:action', handler)
@@ -144,9 +144,9 @@ function ConvergedThreeTierCanvas({ threeTierBom }: { threeTierBom: import('@/do
         nodes={nodes}
         edges={edges}
         nodeTypes={ethNodeTypes}
-        colorMode={resolvedTheme}
+        forceColorMode={resolvedTheme}
         fitView
-        fitViewOptions={{ padding: 0.1 }}
+        fitViewOptions={{ padding: '4.5%' }}
         minZoom={0.2}
         maxZoom={4}
         proOptions={{ hideAttribution: true }}
