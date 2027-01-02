@@ -342,7 +342,7 @@
     "saveSuccess": "Profil gespeichert",
     "deleteConfirm": "Profil \"{{name}}\" loeschen?",
     "invalidProfile": "Profil \"{{name}}\" ist für diese Version nicht gültig und wurde nicht geladen.",
-    "storageFailed": "Die Konfiguration „{{name}}“ konnte nicht gespeichert werden: Der Browser hat die Änderung abgelehnt. Geben Sie Speicher frei oder verlassen Sie den privaten Modus und versuchen Sie es erneut.",
+    "storageFailed": "Die Änderung an „{{name}}“ konnte nicht gespeichert werden: Der Browser hat sie abgelehnt. Geben Sie Speicher frei oder verlassen Sie den privaten Modus und versuchen Sie es erneut.",
     "deleteSuccess": "Profil geloescht",
     "loadSuccess": "Profil \"{{name}}\" geladen",
     "emptyList": "Keine gespeicherten Profile",

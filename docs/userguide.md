@@ -449,6 +449,8 @@ Click the **folder icon** (🗁) in the top bar. A panel slides down below the t
 2. Click **Save**. The current inputs for the active mode are saved immediately.
 3. If a profile with the same name already exists, it is **overwritten** (upsert pattern).
 
+Loading a profile refreshes the input form. Fields an older profile does not have take their default value.
+
 The profile stores: mode, topology (for Ethernet/Converged), total server count, and all input fields.
 
 ### Profile List

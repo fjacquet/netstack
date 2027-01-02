@@ -342,7 +342,7 @@
     "saveSuccess": "Profilo salvato",
     "deleteConfirm": "Eliminare il profilo \"{{name}}\"?",
     "invalidProfile": "Il profilo \"{{name}}\" non è valido per questa versione e non è stato caricato.",
-    "storageFailed": "Impossibile salvare la configurazione «{{name}}»: il browser ha rifiutato la modifica. Libera spazio o esci dalla navigazione privata, poi riprova.",
+    "storageFailed": "Impossibile salvare la modifica a «{{name}}»: il browser l'ha rifiutata. Libera spazio o esci dalla navigazione privata, poi riprova.",
     "deleteSuccess": "Profilo eliminato",
     "loadSuccess": "Profilo \"{{name}}\" caricato",
     "emptyList": "Nessun profilo salvato",

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { createLazyStorage } from './lazyStorage'
-import { clampEthInput, parseEthInput } from '@/domain/schemas/parse-input'
+import { clampEthInput, recoverEthInput } from '@/domain/schemas/parse-input'
 import type { SizingInput } from '@/domain/schemas/input'
 import { DEFAULT_ETH_INPUT } from '@/domain/schemas/defaults'
 
@@ -29,6 +29,8 @@ export const useInputStore = create<InputState>()(
       name: 'netstack-input',
       version: 9,
       storage: createLazyStorage<InputState>(),
+      // Without it, state from an older version never reaches `merge`, which converts it
+      migrate: (persisted) => persisted as InputState,
       /**
        * Merge persisted state with defaults.
        * Handles migration from v2 (scalar totalServers/serversPerRack) to v3 (racks array),
@@ -74,8 +76,8 @@ export const useInputStore = create<InputState>()(
 
         return {
           ...current,
-          // Out-of-range numbers are corrected; input that still does not fit falls back to defaults
-          input: parseEthInput(migratedInput) ?? DEFAULT_INPUT,
+          // Out-of-range numbers are corrected; only a field that does not fit falls back to its default
+          input: recoverEthInput(migratedInput),
         };
       },
     }

@@ -67,7 +67,7 @@ describe('the app', () => {
     fireEvent.change(name, { target: { value: 'my design' } })
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full') })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(alert).toHaveBeenCalledWith(expect.stringContaining('could not be saved'))
+    expect(alert).toHaveBeenCalledWith(expect.stringContaining('could not be stored'))
     expect(name).toHaveValue('my design')
   })
 
@@ -85,6 +85,30 @@ describe('the app', () => {
     fireEvent.blur(field)
     await waitFor(() => expect(field).toHaveValue(0))
     expect(useInputStore.getState().input.racks[0]).toEqual({ serverCount: 0 })
+  })
+
+  it('typing through several fields with Tab keeps every value', () => {
+    vi.useFakeTimers()
+    try {
+      open('#/input')
+      // 100 ms per keystroke: the pause before saving never comes while typing
+      const typeIn = (id: string, text: string) => {
+        const field = screen.getByTestId(id)
+        for (let i = 1; i <= text.length; i++) {
+          fireEvent.change(field, { target: { value: text.slice(0, i) } })
+          act(() => vi.advanceTimersByTime(100))
+        }
+        fireEvent.blur(field)
+      }
+      typeIn('rack-server-0', '30')
+      typeIn('rack-server-1', '400')
+      typeIn('rack-server-2', '50')
+      act(() => vi.advanceTimersByTime(1000))
+      expect(useInputStore.getState().input.racks.map((r) => r.serverCount)).toEqual([30, 400, 50])
+      expect(screen.getByTestId('rack-server-0')).toHaveValue(30)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('two fields changed in quick succession are both kept', async () => {

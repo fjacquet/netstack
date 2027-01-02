@@ -1,8 +1,10 @@
 /**
  * Inputs from outside the engine: typed numbers, stored state and saved profiles.
- * clamp…: every number brought into its schema's range. parse…: saved state completed from the
- * defaults and clamped, or null when it still does not match the schema.
+ * clamp…: every number brought into its schema's range.
+ * parse…: a saved profile completed from the defaults, or null when a field does not fit.
+ * recover…: stored state; only the fields that do not fit fall back to their default.
  */
+
 
 import { z } from 'zod';
 import { type ConvergedSizingInput, ConvergedSizingInputSchema } from './converged-input';
@@ -36,14 +38,48 @@ export const clampFCInput = (input: FCSizingInput): FCSizingInput => clampInput(
 export const clampConvergedInput = (input: ConvergedSizingInput): ConvergedSizingInput =>
   clampInput(ConvergedSizingInputSchema.shape, input);
 
-const parser =
-  <T extends { racks: unknown }>(schema: z.ZodType<T>, clamp: (input: T) => T, defaults: T) =>
-  (saved: unknown): T | null => {
+const numberField = (schema: z.ZodType | undefined): boolean =>
+  (schema instanceof z.ZodDefault ? schema.unwrap() : schema) instanceof z.ZodNumber;
+
+/** Older forms could store an emptied number as ''; numbers stored as text are read as numbers. */
+function readNumber(value: unknown, fallback: unknown): unknown {
+  const n = value === '' || value === null ? Number.NaN : Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/** Defaults under the saved fields, with readable numbers in range. */
+function complete<T extends { racks: unknown }>(shape: Record<string, z.ZodType>, defaults: T, saved: object): T {
+  const fields = Object.entries({ ...defaults, ...saved }).map(([k, v]) =>
+    [k, numberField(shape[k]) ? readNumber(v, defaults[k as keyof T]) : v]);
+  const input = Object.fromEntries(fields) as T;
+  const racks = Array.isArray(input.racks)
+    ? input.racks.map((r: unknown) => (r && typeof r === 'object' && 'serverCount' in r ? { ...r, serverCount: readNumber(r.serverCount, 0) } : r))
+    : input.racks;
+  return clampInput(shape, { ...input, racks });
+}
+
+function readers<T extends { racks: unknown }>(schema: z.ZodType<T> & { shape: Record<string, z.ZodType> }, defaults: T) {
+  const parse = (saved: unknown): T | null => {
     if (!saved || typeof saved !== 'object') return null;
-    const result = schema.safeParse(clamp({ ...defaults, ...saved }));
+    const result = schema.safeParse(complete(schema.shape, defaults, saved));
     return result.success ? result.data : null;
   };
+  const recover = (saved: unknown): T => {
+    if (!saved || typeof saved !== 'object') return defaults;
+    const input = complete(schema.shape, defaults, saved);
+    const fitting = Object.entries(input).filter(([k, v]) => schema.shape[k]?.safeParse(v).success);
+    return schema.parse({ ...defaults, ...Object.fromEntries(fitting) });
+  };
+  return { parse, recover };
+}
 
-export const parseEthInput = parser<SizingInput>(SizingInputSchema, clampEthInput, DEFAULT_ETH_INPUT);
-export const parseFCInput = parser<FCSizingInput>(FCSizingInputSchema, clampFCInput, DEFAULT_FC_INPUT);
-export const parseConvergedInput = parser<ConvergedSizingInput>(ConvergedSizingInputSchema, clampConvergedInput, DEFAULT_CONVERGED_INPUT);
+const eth = readers<SizingInput>(SizingInputSchema, DEFAULT_ETH_INPUT);
+const fc = readers<FCSizingInput>(FCSizingInputSchema, DEFAULT_FC_INPUT);
+const converged = readers<ConvergedSizingInput>(ConvergedSizingInputSchema, DEFAULT_CONVERGED_INPUT);
+
+export const parseEthInput = eth.parse;
+export const parseFCInput = fc.parse;
+export const parseConvergedInput = converged.parse;
+export const recoverEthInput = eth.recover;
+export const recoverFCInput = fc.recover;
+export const recoverConvergedInput = converged.recover;

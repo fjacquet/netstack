@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONVERGED_INPUT, DEFAULT_ETH_INPUT, DEFAULT_FC_INPUT } from './defaults';
-import { clampConvergedInput, clampEthInput, clampFCInput, parseConvergedInput, parseEthInput, parseFCInput } from './parse-input';
+import { clampConvergedInput, clampEthInput, clampFCInput, parseConvergedInput, parseEthInput, parseFCInput, recoverConvergedInput, recoverEthInput, recoverFCInput } from './parse-input';
 
 describe('clamping to the schema limits', () => {
   it('keeps every number in range and whole', () => {
@@ -35,5 +35,22 @@ describe('reading saved input', () => {
     expect(parseEthInput({ leafModel: 'S9999' })).toBeNull();
     expect(parseFCInput({ racks: 'many' })).toBeNull();
     expect(parseConvergedInput(null)).toBeNull();
+  });
+});
+
+describe('recovering stored input', () => {
+  it('an emptied number, as older forms stored it, does not cost the design', () => {
+    const saved = { racks: [{ serverCount: 40 }, { serverCount: '' }, { serverCount: null }], leafModel: 'S5224F-ON', rackPitchMm: '', portsPerServerBackend: '2' };
+    const expected = { ...DEFAULT_ETH_INPUT, racks: [{ serverCount: 40 }, { serverCount: 0 }, { serverCount: 0 }], leafModel: 'S5224F-ON', portsPerServerBackend: 2 };
+    expect(recoverEthInput(saved)).toEqual(expected);
+    expect(parseEthInput(saved)).toEqual(expected);
+  });
+
+  it('only the field that cannot be read falls back', () => {
+    expect(recoverEthInput({ racks: [{ serverCount: 9 }], leafModel: 'S9999', rackSize: '24U' })).toEqual({
+      ...DEFAULT_ETH_INPUT, racks: [{ serverCount: 9 }], rackSize: '24U',
+    });
+    expect(recoverFCInput({ fcSwitchModel: 'G820', racks: [] })).toEqual({ ...DEFAULT_FC_INPUT, fcSwitchModel: 'G820' });
+    expect(recoverConvergedInput('garbage')).toEqual(DEFAULT_CONVERGED_INPUT);
   });
 });

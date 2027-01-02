@@ -60,12 +60,14 @@ function readEntries(): unknown[] {
 const readProfiles = (): Profile[] => readEntries().flatMap((e) => (isProfile(e) ? [ProfileSchema.parse(e)] : []));
 
 /**
- * Replace the stored entries. Text that is not a list is first copied to the backup key.
+ * Replace the stored entries. Text that is not a list is first copied to the backup key, once.
  * Throws when the browser refuses to store (quota, private browsing).
  */
 function writeEntries(entries: unknown[]): void {
   const raw = localStorage.getItem(PROFILES_KEY);
-  if (raw !== null && readEntries().length === 0 && raw.trim() !== '[]') localStorage.setItem(BACKUP_KEY, raw);
+  if (raw !== null && readEntries().length === 0 && raw.trim() !== '[]' && localStorage.getItem(BACKUP_KEY) === null) {
+    localStorage.setItem(BACKUP_KEY, raw);
+  }
   localStorage.setItem(PROFILES_KEY, JSON.stringify(entries));
 }
 
