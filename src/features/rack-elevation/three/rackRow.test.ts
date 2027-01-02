@@ -4,7 +4,7 @@ import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
 import { calculateBOM } from '@/domain/engine/sizing'
 import { calculateThreeTierBOM } from '@/domain/engine/three-tier-sizing'
 import { DEFAULT_CONVERGED_INPUT, DEFAULT_ETH_INPUT, DEFAULT_HPC_INPUT, DEFAULT_THREE_TIER_INPUT } from '@/domain/schemas/defaults'
-import { closRacks, convergedRacks, floorPositions, hpcRacks, racksPerRow, threeTierRacks, type Rack } from './rackRow'
+import { closRacks, convergedRacks, floorPositions, hpcRacks, racksPerRow, rowsInFrontLimit, threeTierRacks, type Rack } from './rackRow'
 
 const count = (racks: Rack[], role: string) => racks.flatMap((r) => r.devices).filter((d) => d.role === role).length
 
@@ -63,4 +63,17 @@ describe('floor positions', () => {
   })
 
   it('handles no rack', () => expect(floorPositions(0, 0.6)).toEqual([]))
+
+  it('hides what stands in front of a back-row rack: the limit falls inside the aisle', () => {
+    const p = floorPositions(20, 0.6)
+    const limit = rowsInFrontLimit(p[14].z)
+    expect(limit).toBeGreaterThan(p[14].z + 1.07 / 2) // the rack itself stays whole
+    expect(limit).toBeLessThan(p[0].z - 1.07 / 2) // the front row is cut entirely
+  })
+
+  it('shows only fabric racks for an HPC design without server racks', () => {
+    const racks = hpcRacks({ ...calculateHPCBOM(DEFAULT_HPC_INPUT), frontendBom: null })
+    expect(racks.every((r) => r.kind === 'fabric')).toBe(true)
+    expect(racks.length).toBeGreaterThan(0)
+  })
 })

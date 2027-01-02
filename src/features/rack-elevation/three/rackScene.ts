@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { ROLE_OF } from '@/lib/roleStyle'
 import type { RackDevice } from '../types'
 import { drawFace, drawPlate, faceKey } from './deviceFace'
-import { type Rack, floorPositions } from './rackRow'
+import { type Rack, floorPositions, rowsInFrontLimit } from './rackRow'
 
 const U = 0.04445
 const RACK_W = 0.6
@@ -27,6 +27,8 @@ export type SceneOptions = {
   plateText: (rack: Rack) => string
   onPick: (key: string) => void
   onHover: (hover: Hover | null) => void
+  /** The graphics context came back after a loss: this scene must be replaced */
+  onRestored: () => void
 }
 export type RackScene = {
   setRacks: (racks: Rack[]) => void
@@ -52,8 +54,14 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   renderer.toneMappingExposure = dark ? 1 : 1.15
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
+  renderer.shadowMap.autoUpdate = false // nothing moves but the camera
+  renderer.localClippingEnabled = true
   renderer.domElement.style.display = 'block'
   host.append(renderer.domElement)
+
+  // Cuts the rows standing between the camera and a focused back-row rack; the floor stays
+  const inFront = new THREE.Plane(new THREE.Vector3(0, 0, -1), Number.MAX_SAFE_INTEGER)
+  const clippingPlanes = [inFront]
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -117,8 +125,8 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   }
 
   function buildCabinets(box: THREE.BoxGeometry) {
-    const steel = own(new THREE.MeshStandardMaterial({ color: dark ? '#3a4154' : '#2c3242', metalness: 0.55, roughness: 0.38 }))
-    const inner = own(new THREE.MeshStandardMaterial({ color: '#0b0d12', metalness: 0.2, roughness: 0.9 }))
+    const steel = own(new THREE.MeshStandardMaterial({ color: dark ? '#3a4154' : '#2c3242', metalness: 0.55, roughness: 0.38, clippingPlanes }))
+    const inner = own(new THREE.MeshStandardMaterial({ color: '#0b0d12', metalness: 0.2, roughness: 0.9, clippingPlanes }))
     const part = (i: number, x: number, y: number, z: number, w: number, h: number, d: number) => ({
       rack: i,
       matrix: new THREE.Matrix4().makeScale(w, h, d).setPosition(centers[i].x + x, y, centers[i].z + z),
@@ -141,15 +149,15 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
 
     const plate = own(new THREE.PlaneGeometry(RACK_W * 0.9, RACK_W * 0.15))
     racks.forEach((r, i) => {
-      const map = texture(drawPlate(options.plateText(r)))
-      const mesh = new THREE.Mesh(plate, own(new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false })))
+      const map = texture(drawPlate(options.plateText(r), racks.length > 40 ? 256 : 768))
+      const mesh = new THREE.Mesh(plate, own(new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, clippingPlanes })))
       mesh.position.set(centers[i].x, rackHeight(r) - HEADER / 2, centers[i].z + RACK_D / 2 + 0.002)
       content.add(mesh)
     })
   }
 
   function buildDevices(box: THREE.BoxGeometry) {
-    const metal = own(new THREE.MeshStandardMaterial({ color: '#3a404d', metalness: 0.7, roughness: 0.45 }))
+    const metal = own(new THREE.MeshStandardMaterial({ color: '#3a404d', metalness: 0.7, roughness: 0.45, clippingPlanes }))
     const groups = new Map<string, { sample: RackDevice; items: { matrix: THREE.Matrix4; rack: number; device: RackDevice }[] }>()
     racks.forEach((r, i) => {
       for (const d of r.devices) {
@@ -168,7 +176,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
     for (const { sample, items } of groups.values()) {
       const { panel, glow } = drawFace(sample, roleColor(sample.role))
       const front = own(new THREE.MeshStandardMaterial({
-        map: texture(panel), emissiveMap: texture(glow), emissive: '#ffffff', emissiveIntensity: 1.1, metalness: 0.25, roughness: 0.5,
+        map: texture(panel), emissiveMap: texture(glow), emissive: '#ffffff', emissiveIntensity: 1.1, metalness: 0.25, roughness: 0.5, clippingPlanes,
       }))
       instanced(box, [metal, metal, metal, metal, front, metal], items)
     }
@@ -250,6 +258,8 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   }
 
   function moveCamera(animate: boolean) {
+    const index = racks.findIndex((r) => r.key === focused)
+    inFront.constant = index >= 0 ? rowsInFrontLimit(centers[index].z) : Number.MAX_SAFE_INTEGER
     const next = view()
     if (!next) return
     if (animate && !reducedMotion) {
@@ -306,27 +316,37 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   function hit(e: PointerEvent) {
     const r = renderer.domElement.getBoundingClientRect()
     raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
-    const first = raycaster.intersectObjects([...lookup.keys()], false)[0]
+    const first = raycaster.intersectObjects([...lookup.keys()], false).find((h) => inFront.distanceToPoint(h.point) >= 0)
     return first?.instanceId === undefined ? undefined : lookup.get(first.object)?.[first.instanceId]
+  }
+  const showDevice = (e: PointerEvent, target: ReturnType<typeof hit>) => {
+    const r = host.getBoundingClientRect()
+    options.onHover(target?.device ? { x: e.clientX - r.left, y: e.clientY - r.top, device: target.device, rack: racks[target.rack] } : null)
   }
   let down: { x: number; y: number } | null = null
   const onDown = (e: PointerEvent) => {
-    down = { x: e.clientX, y: e.clientY }
+    down = e.button === 0 ? { x: e.clientX, y: e.clientY } : null
   }
   const onUp = (e: PointerEvent) => {
     const click = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5
     down = null
     const target = click ? hit(e) : undefined
-    if (target) options.onPick(racks[target.rack].key)
+    if (!target) return
+    options.onPick(racks[target.rack].key)
+    if (e.pointerType === 'touch') showDevice(e, target) // no hovering on a touch screen
   }
   const onMove = (e: PointerEvent) => {
     if (e.buttons !== 0) return
     const target = hit(e)
     renderer.domElement.style.cursor = target ? 'pointer' : 'grab'
-    const r = host.getBoundingClientRect()
-    options.onHover(target?.device ? { x: e.clientX - r.left, y: e.clientY - r.top, device: target.device, rack: racks[target.rack] } : null)
+    showDevice(e, target)
   }
-  const onLeave = () => options.onHover(null)
+  const onLeave = (e: PointerEvent) => {
+    if (e.pointerType !== 'touch') options.onHover(null)
+  }
+  const onLost = (e: Event) => e.preventDefault() // allows the browser to restore it
+  renderer.domElement.addEventListener('webglcontextlost', onLost)
+  renderer.domElement.addEventListener('webglcontextrestored', options.onRestored)
   renderer.domElement.addEventListener('pointerdown', onDown)
   renderer.domElement.addEventListener('pointerup', onUp)
   renderer.domElement.addEventListener('pointermove', onMove)
@@ -352,6 +372,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
         Object.assign(key.shadow.camera, { left: -sphere.radius * 1.3, right: sphere.radius * 1.3, top: sphere.radius * 1.3, bottom: -sphere.radius * 1.3, near: 0.1, far: sphere.radius * 6 + 10 })
         key.shadow.camera.updateProjectionMatrix()
         controls.maxDistance = sphere.radius * 6 + 6
+        renderer.shadowMap.needsUpdate = true
       }
       moveCamera(false)
     },
@@ -361,6 +382,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
     },
     dispose() {
       cancelAnimationFrame(frame)
+      renderer.domElement.removeEventListener('webglcontextrestored', options.onRestored)
       resize.disconnect()
       controls.dispose()
       clear()

@@ -1,8 +1,11 @@
-import { type ReactNode, Suspense, lazy, useEffect, useState } from 'react'
+import { type ReactNode, Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
+import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { useRackViewStore } from '@/store/rackViewStore'
+import { ViewErrorBoundary } from './ViewErrorBoundary'
+import { rackTitle } from './rackTitle'
 import type { Rack } from './three/rackRow'
 
 // Three.js is only downloaded once 3D is turned on
@@ -37,24 +40,37 @@ function Stage3D({ racks, design, selected, onSelect }: Omit<RackStageProps, 'ch
   // Opens on the whole row; choosing a rack in the list, or clicking one, brings it to the front
   const [overview, setOverview] = useState(true)
   const [lastSelected, setLastSelected] = useState(selected)
-  useEffect(() => {
-    if (selected === lastSelected) return
+  if (selected !== lastSelected) {
     setLastSelected(selected)
     setOverview(false)
-  }, [selected, lastSelected])
+  }
+  // A smaller design may no longer have the selected rack
+  const rack = built.racks.find((r) => r.key === selected)
+  const focused = overview || !rack ? null : selected
+  const message = (key: string, role?: 'alert') => (
+    <p role={role} className="p-8 text-center text-sm text-muted-foreground">{t(key)}</p>
+  )
 
   return (
-    <div className="h-[calc(100vh-136px)] min-h-[420px]">
-      <Suspense fallback={<p className="p-8 text-center text-sm text-muted-foreground">{t('rack.view3dLoading')}</p>}>
-        <Rack3DView
-          racks={built.racks}
-          focused={overview ? null : selected}
-          onFocus={(key) => {
-            if (key !== null) onSelect(key)
-            setOverview(key === null)
-          }}
-        />
-      </Suspense>
+    <div className="relative h-[calc(100vh-136px)] min-h-[420px]">
+      <ViewErrorBoundary fallback={message('rack.view3dFailed', 'alert')}>
+        <Suspense fallback={message('rack.view3dLoading')}>
+          <Rack3DView
+            racks={built.racks}
+            focused={focused}
+            onPick={(key) => {
+              onSelect(key)
+              setLastSelected(key)
+              setOverview(false)
+            }}
+          />
+          {rack && (
+            <Button size="sm" variant="secondary" className="absolute right-4 top-3" onClick={() => setOverview(focused !== null)}>
+              {focused !== null ? t('rack.view3dAll') : t('rack.view3dFocus', { rack: rackTitle(rack, t) })}
+            </Button>
+          )}
+        </Suspense>
+      </ViewErrorBoundary>
     </div>
   )
 }

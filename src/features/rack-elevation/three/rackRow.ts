@@ -63,6 +63,9 @@ const ROW_DEPTH_M = 4.2
 export const racksPerRow = (count: number, pitchM: number): number =>
   Math.max(ROW_MIN, Math.ceil(Math.sqrt((count * ROW_DEPTH_M) / pitchM)))
 
+/** While a rack of a back row is in front of the camera, everything beyond this z is hidden: mid-aisle. */
+export const rowsInFrontLimit = (rackZ: number): number => rackZ + ROW_DEPTH_M / 2
+
 /** Floor positions in metres: x along the row, z towards the viewer; the first row stands at z = 0. */
 export function floorPositions(count: number, pitchM: number): { x: number; z: number }[] {
   const perRow = racksPerRow(count, pitchM)

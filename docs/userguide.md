@@ -428,7 +428,7 @@ The **Rack Elevation** tab shows the physical device placement inside individual
 Click **3D** at the top right of the Rack Elevation page to see every rack of the design side by side, to scale. The choice is remembered in this browser; **2D** is the default.
 
 - Drag to turn, scroll or pinch to zoom.
-- Click a rack, or choose it in the dropdown, to bring it to the front. **All racks** goes back to the whole row.
+- Click a rack, or choose it in the dropdown, to bring it to the front. The button at the top right does the same for the rack selected in the dropdown, and **All racks** goes back to the whole row. For a rack of a back row, the rows in front are hidden.
 - Point at a device to see its name, model and position.
 
 The 3D view is for showing: devices are moved in 2D only, and manual moves there do not appear in 3D. Equipment faces are generic drawings. It needs a browser with WebGL.

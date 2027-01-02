@@ -115,16 +115,16 @@ export function drawFace(d: RackDevice, accent: string): { panel: HTMLCanvasElem
   return { panel, glow }
 }
 
-/** Name plate above a rack. */
-export function drawPlate(text: string): HTMLCanvasElement {
+/** Name plate above a rack; `width` in pixels, smaller when there are many racks. */
+export function drawPlate(text: string, width: number): HTMLCanvasElement {
   const c = document.createElement('canvas')
-  c.width = 768
-  c.height = 128
+  c.width = width
+  c.height = width / 6
   const g = c.getContext('2d') as Ctx
   g.fillStyle = '#eef1ff'
-  g.font = '600 62px system-ui, sans-serif'
+  g.font = `600 ${width * 0.081}px system-ui, sans-serif`
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.fillText(text, 384, 66, 740)
+  g.fillText(text, width / 2, c.height * 0.52, width * 0.96)
   return c
 }
