@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import { coresToOrder, spinesToOrder } from '@/domain/engine/to-order'
+import { isLinkViolation, LinkAlert } from './LinkAlert'
 import { MAX_SKU_M } from '@/domain/engine/cable-length'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
@@ -110,17 +111,7 @@ function ViolationAlert({ v }: { v: ConstraintViolation }) {
     )
   }
 
-  if (v.code === 'DAC_DISTANCE_ADVISORY') {
-    return (
-      <Alert variant="warning" role="alert" key={v.code}>
-        <AlertTriangle className="h-4 w-4" />
-        <AlertTitle>{t('bom.violationDacTitle')}</AlertTitle>
-        <AlertDescription>
-          {t('bom.violationDacBody', { computedDistanceM: v.computedDistanceM.toFixed(1), dacLimitM: v.dacLimitM })}
-        </AlertDescription>
-      </Alert>
-    )
-  }
+  if (isLinkViolation(v)) return <LinkAlert v={v} />
 
   if (v.code === 'RACK_CAPACITY_EXCEEDED') {
     return (
@@ -194,17 +185,7 @@ function ThreeTierViolationAlert({ v }: { v: ThreeTierConstraintViolation }) {
     )
   }
 
-  if (v.code === 'DAC_DISTANCE_ADVISORY') {
-    return (
-      <Alert variant="warning" role="alert">
-        <AlertTriangle className="h-4 w-4" />
-        <AlertTitle>{t('bom.violationDacTitle')}</AlertTitle>
-        <AlertDescription>
-          {t('bom.violationDacBody', { computedDistanceM: v.computedDistanceM.toFixed(1), dacLimitM: v.dacLimitM })}
-        </AlertDescription>
-      </Alert>
-    )
-  }
+  if (isLinkViolation(v)) return <LinkAlert v={v} />
 
   if (v.code === 'RACK_CAPACITY_EXCEEDED') {
     return (

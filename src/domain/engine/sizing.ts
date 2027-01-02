@@ -15,7 +15,7 @@
 
 import { SWITCH_CATALOG } from '../catalog/hardware';
 import { closNetworkUnits, packRacks, switchU } from './rack-packing';
-import { dacLimitM, worstDacLink, deriveRackHeightM, computeServerLeafLengthM, computeLeafSpineLengthM, computeVltLengthM, interRackCableLengthM } from './cable-length';
+import { aocLimitM, dacLimitM, worstLink, deriveRackHeightM, computeServerLeafLengthM, computeLeafSpineLengthM, computeVltLengthM, interRackCableLengthM } from './cable-length';
 import type { SizingInput } from '../schemas/input';
 import type { Advisory, ConstraintViolation, NetworkBOM } from '../schemas/bom';
 
@@ -165,9 +165,8 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const recommendedCableLengthM = serverLeafSkuM; // backward compat: use server-leaf as primary recommendation
 
   // DAC_DISTANCE_ADVISORY (DAC-01, DAC-02): links between switches only, server cables stay in the rack
-  const overReach = input.cableType === 'DAC'
-    ? worstDacLink([{ lengthM: leafSpineSkuM, speedGbE: LEAF.uplinkSpeedGbE }])
-    : null;
+  const switchLinks = [{ lengthM: leafSpineSkuM, speedGbE: LEAF.uplinkSpeedGbE }];
+  const overReach = input.cableType === 'DAC' ? worstLink(switchLinks, dacLimitM) : null;
   if (overReach) {
     violations.push({
       code: 'DAC_DISTANCE_ADVISORY',
@@ -175,6 +174,26 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
       cableType: 'DAC',
       computedDistanceM: overReach.lengthM,
       dacLimitM: overReach.limitM,
+    });
+  }
+
+  const aocOverReach = input.cableType === 'AOC' ? worstLink(switchLinks, aocLimitM) : null;
+  if (aocOverReach) {
+    violations.push({
+      code: 'AOC_DISTANCE_ADVISORY',
+      computedDistanceM: aocOverReach.lengthM,
+      aocLimitM: aocOverReach.limitM,
+    });
+  }
+
+  // SERVER_SPEED_MISMATCH: the selected server speed is not what the leaf's server ports run at
+  const selectedGbE = parseInt(input.connectivityType, 10);
+  if (selectedGbE !== LEAF.downlinkSpeedGbE) {
+    violations.push({
+      code: 'SERVER_SPEED_MISMATCH',
+      model: input.leafModel,
+      selectedGbE,
+      actualGbE: LEAF.downlinkSpeedGbE,
     });
   }
 

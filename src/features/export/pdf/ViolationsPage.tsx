@@ -50,6 +50,10 @@ function violationTitle(v: ConstraintViolation): string {
       return 'Spine Capacity Exceeded'
     case 'DAC_DISTANCE_ADVISORY':
       return 'DAC Distance Advisory'
+    case 'AOC_DISTANCE_ADVISORY':
+      return 'AOC Distance Advisory'
+    case 'SERVER_SPEED_MISMATCH':
+      return 'Server Speed Mismatch'
     case 'RACK_CAPACITY_EXCEEDED':
       return 'Rack Capacity Exceeded'
     default:
@@ -64,9 +68,13 @@ function violationBody(v: ConstraintViolation): string {
     case 'OOB_PORT_SATURATION':
       return `${v.required} ports required but only ${v.available} available on one S3248T-ON. Add a second OOB switch or reduce servers per rack.`
     case 'SPINE_CAPACITY_EXCEEDED':
-      return `${v.leafCount} leaf switches exceed the ${v.maxLeafs}-port capacity of the spine tier. Scale out spine switches or segment into multiple pods.`
+      return `${v.leafCount} leaf and border leaf switches exceed the ${v.maxLeafs}-port capacity of the spine tier. Scale out spine switches or segment into multiple pods.`
     case 'DAC_DISTANCE_ADVISORY':
       return `DAC Distance Advisory: computed run ${v.computedDistanceM.toFixed(1)}m exceeds ${v.dacLimitM}m limit. Consider AOC or fiber.`
+    case 'AOC_DISTANCE_ADVISORY':
+      return `${v.computedDistanceM}m cable exceeds the ${v.aocLimitM}m AOC reach. Use fiber for this distance.`
+    case 'SERVER_SPEED_MISMATCH':
+      return `${v.selectedGbE}G servers selected, but ${v.model} ports run at ${v.actualGbE}G. Quantities use the port speed. Change the switch model or the server speed.`
     case 'RACK_CAPACITY_EXCEEDED':
       return `Rack ${v.rackNumber} uses ${v.usedU}U of ${v.totalU}U capacity. Reduce servers per rack or use a taller rack.`
     default:

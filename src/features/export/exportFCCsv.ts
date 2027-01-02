@@ -1,3 +1,4 @@
+import { hostStorageCables } from '@/domain/engine/fc-links'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
 import { wrapCsvValue } from './exportCsv'
 
@@ -43,6 +44,8 @@ export function buildFCCsvRows(bom: FCNetworkBOM): string[][] {
     'FC',
     'fibre-channel',
   ])
+
+  rows.push(['Cable', 'Host/Storage Cable', 'FC Host/Storage', String(hostStorageCables(bom)), 'each', 'FC', 'Both fabrics'])
 
   // ISL cables
   rows.push([

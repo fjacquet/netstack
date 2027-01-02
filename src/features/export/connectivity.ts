@@ -4,6 +4,7 @@ import { dacLimitM } from '@/domain/engine/cable-length'
 import { FC_OPTICS_CATALOG, FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import { HPC_NIC_CATALOG, HPC_REACH_M, HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
 import type { CableMedium, LaneGbps } from '@/domain/catalog/hpc-types'
+import { hostStorageCables } from '@/domain/engine/fc-links'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
@@ -140,7 +141,7 @@ export function fcConnectivityRows(bom: FCNetworkBOM): ConnectivityRow[] {
     }
   }
   return present([
-    fcRow('fcHost', (bom.hostPortsPerFabric + bom.storagePortsPerFabric) * 2, null),
+    fcRow('fcHost', hostStorageCables(bom), null),
     fcRow('fcIsl', bom.islCables, bom.islCableLengthSkuM ?? null),
   ])
 }

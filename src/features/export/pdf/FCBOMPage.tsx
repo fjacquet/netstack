@@ -1,4 +1,5 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer'
+import { hostStorageCables } from '@/domain/engine/fc-links'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
 
 const styles = StyleSheet.create({
@@ -155,6 +156,11 @@ export function FCBOMPage({ bom }: FCBOMPageProps) {
           <Text style={styles.colModel}>FC SFP Optics</Text>
           <Text style={styles.colRole}>Host/ISL</Text>
           <Text style={styles.colQty}>{bom.fcOpticsCount}</Text>
+        </View>
+        <View style={styles.row}>
+          <Text style={styles.colModel}>Host/Storage Cable</Text>
+          <Text style={styles.colRole}>Host and storage</Text>
+          <Text style={styles.colQty}>{hostStorageCables(bom)}</Text>
         </View>
         <View style={styles.row}>
           <Text style={styles.colModel}>ISL Cable</Text>

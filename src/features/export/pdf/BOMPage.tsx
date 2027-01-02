@@ -97,6 +97,9 @@ export function BOMPage({ bom }: BOMPageProps) {
     ['S5232F-ON', 'Spine', spinesToOrder(bom)],
     ['S3248T-ON', 'OOB', bom.oobSwitches],
   ]
+  if (bom.borderLeafSwitches > 0) {
+    switchRows.push([bom.input.borderLeafModel, 'Border Leaf', bom.borderLeafSwitches])
+  }
 
   const cableTypeLabel =
     bom.input.cableType === 'DAC' ? 'DAC' : bom.input.cableType === 'AOC' ? 'AOC' : 'Fiber'
@@ -131,7 +134,7 @@ export function BOMPage({ bom }: BOMPageProps) {
           <Text style={{ ...styles.colQty, ...styles.headerText }}>Qty</Text>
         </View>
         {switchRows.map(([model, role, qty]) => (
-          <View key={model} style={styles.row}>
+          <View key={`${model}-${role}`} style={styles.row}>
             <Text style={styles.colModel}>{model}</Text>
             <Text style={styles.colRole}>{role}</Text>
             <Text style={styles.colQty}>{qty}</Text>

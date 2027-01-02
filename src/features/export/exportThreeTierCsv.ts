@@ -1,7 +1,12 @@
+import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
+import type { SwitchSpec } from '@/domain/catalog/types'
 import { coresToOrder } from '@/domain/engine/to-order'
 import type { ThreeTierBOM } from '@/domain/schemas/three-tier-bom'
 import { cableLengthText } from './cableLengthText'
 import { wrapCsvValue } from './exportCsv'
+
+/** Models without a separate uplink group use their only port speed. */
+const uplinkSpeedOf = (spec: SwitchSpec): number => spec.uplinkSpeedGbE ?? spec.downlinkSpeedGbE
 
 /**
  * Builds 7-column CSV rows for a three-tier BOM.
@@ -9,7 +14,11 @@ import { wrapCsvValue } from './exportCsv'
  */
 export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
   const rows: string[][] = []
-  const conn = bom.input.connectivityType
+  const access = SWITCH_CATALOG[bom.input.accessModel]
+  const aggregation = SWITCH_CATALOG[bom.input.aggregationModel]
+  const serverSpeed = `${access.downlinkSpeedGbE}G`
+  const accessUplink = `${access.uplinkSpeedGbE}G`
+  const aggregationUplink = `${uplinkSpeedOf(aggregation)}G`
   const cableLabel =
     bom.input.cableType === 'DAC'
       ? 'DAC'
@@ -18,14 +27,14 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
         : 'Fiber'
 
   // Switches -- Access, Aggregation, Core, OOB
-  rows.push(['Switch', bom.input.accessModel, 'Access', String(bom.accessSwitches), 'each', conn, ''])
-  rows.push(['Switch', bom.input.aggregationModel, 'Aggregation', String(bom.aggregationSwitches), 'each', conn, ''])
-  rows.push(['Switch', bom.input.coreModel, 'Core', String(coresToOrder(bom)), 'each', conn, ''])
+  rows.push(['Switch', bom.input.accessModel, 'Access', String(bom.accessSwitches), 'each', serverSpeed, ''])
+  rows.push(['Switch', bom.input.aggregationModel, 'Aggregation', String(bom.aggregationSwitches), 'each', `${aggregation.downlinkSpeedGbE}G`, ''])
+  rows.push(['Switch', bom.input.coreModel, 'Core', String(coresToOrder(bom)), 'each', `${SWITCH_CATALOG[bom.input.coreModel].downlinkSpeedGbE}G`, ''])
   rows.push(['Switch', 'S3248T-ON', 'OOB', String(bom.oobSwitches), 'each', '1G', ''])
 
   // Border leaf (optional)
   if (bom.borderLeafSwitches > 0) {
-    rows.push(['Switch', bom.input.borderLeafModel, 'Border Leaf', String(bom.borderLeafSwitches), 'each', conn, ''])
+    rows.push(['Switch', bom.input.borderLeafModel, 'Border Leaf', String(bom.borderLeafSwitches), 'each', '100G', ''])
   }
 
   // Cables
@@ -35,7 +44,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
     'Server-Access',
     String(bom.serverAccessCables),
     'each',
-    conn,
+    serverSpeed,
     cableLabel,
   ])
   rows.push([
@@ -44,7 +53,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
     'Access-Aggr',
     String(bom.accessAggrCables),
     'each',
-    conn,
+    accessUplink,
     cableLabel,
   ])
   rows.push([
@@ -53,7 +62,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
     'Aggr-Core',
     String(bom.aggrCoreCables),
     'each',
-    conn,
+    aggregationUplink,
     cableLabel,
   ])
   rows.push([
@@ -123,7 +132,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
       'Server-Access',
       String(bom.serverAccessCables),
       'each',
-      conn,
+      serverSpeed,
       'SKU: ' + cableLengthText(bom.cableSchedule.serverAccessSkuM),
     ])
     rows.push([
@@ -132,7 +141,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
       'Access-Aggr',
       String(bom.accessAggrCables),
       'each',
-      conn,
+      accessUplink,
       'SKU: ' + cableLengthText(bom.cableSchedule.accessAggregationSkuM),
     ])
     rows.push([
@@ -141,7 +150,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
       'Aggr-Core',
       String(bom.aggrCoreCables),
       'each',
-      conn,
+      aggregationUplink,
       'SKU: ' + cableLengthText(bom.cableSchedule.aggregationCoreSkuM),
     ])
     if (bom.borderLeafCables > 0) {
@@ -209,6 +218,10 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
         '',
         `DAC Distance Advisory: ${v.computedDistanceM.toFixed(1)}m computed run exceeds ${v.dacLimitM}m DAC limit`,
       ])
+    } else if (v.code === 'AOC_DISTANCE_ADVISORY') {
+      rows.push(['Note', '', '', '', '', '', `AOC Distance Advisory: ${v.computedDistanceM}m cable exceeds the ${v.aocLimitM}m AOC reach`])
+    } else if (v.code === 'SERVER_SPEED_MISMATCH') {
+      rows.push(['Note', '', 'Server', '', '', '', `Server Speed Mismatch: ${v.selectedGbE}G servers selected, but ${v.model} ports run at ${v.actualGbE}G`])
     } else if (v.code === 'RACK_CAPACITY_EXCEEDED') {
       rows.push([
         'Note',

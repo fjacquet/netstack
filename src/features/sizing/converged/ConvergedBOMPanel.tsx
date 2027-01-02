@@ -5,6 +5,7 @@ import { BarChart3, AlertCircle, AlertTriangle, Network, Server, Cable, Boxes } 
 import { useConvergedResultStore } from '@/store/convergedResultStore'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
 import { KpiRow, KpiTile, RoleDot } from '@/components/ui/kpi-tile'
+import { isLinkViolation, LinkAlert } from '../LinkAlert'
 import { closCables, threeTierCables } from '../kpiTotals'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import {
@@ -22,6 +23,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Separator } from '@/components/ui/separator'
 import { coresToOrder, spinesToOrder } from '@/domain/engine/to-order'
 import type { ConstraintViolation } from '@/domain/schemas/bom'
+import { hostStorageCables } from '@/domain/engine/fc-links'
 import type { FCConstraintViolation } from '@/domain/schemas/fc-bom'
 import type { ThreeTierConstraintViolation } from '@/domain/schemas/three-tier-bom'
 
@@ -128,17 +130,7 @@ function EthernetViolationAlert({ v }: { v: ConstraintViolation | ThreeTierConst
     )
   }
 
-  if (v.code === 'DAC_DISTANCE_ADVISORY') {
-    return (
-      <Alert variant="warning" role="alert">
-        <AlertTriangle className="h-4 w-4" />
-        <AlertTitle>{t('bom.violationDacTitle')}</AlertTitle>
-        <AlertDescription>
-          {t('bom.violationDacBody', { rackCount: v.rackCount })}
-        </AlertDescription>
-      </Alert>
-    )
-  }
+  if (isLinkViolation(v)) return <LinkAlert v={v} />
 
   if (v.code === 'RACK_CAPACITY_EXCEEDED') {
     return (
@@ -853,6 +845,10 @@ export function ConvergedBOMPanel() {
                   <TableRow>
                     <TableCell><RoleDot tone="fcb" />{t('fcbom.roleFabricB')}</TableCell>
                     <TableCell>{bom.fcBom.fabricBSwitches}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>{t('fcbom.hostStorageCables')}</TableCell>
+                    <TableCell>{hostStorageCables(bom.fcBom)}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell>{t('fcbom.islCables')}</TableCell>
