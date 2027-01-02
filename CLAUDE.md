@@ -75,6 +75,7 @@ Parallel to Ethernet and FC (ADR-0024); `calculateBOM`, `calculateThreeTierBOM`,
 
 ### Store Layer (`src/store/`)
 
+- Ethernet, FC and converged input stores clamp numbers on `setInput` and validate stored state through `domain/schemas/parse-input.ts`; forms use the shared `features/input/useInputSync.ts`
 - `inputStore` — persisted to localStorage (Ethernet user inputs)
 - `resultStore` — derived (recomputed from inputStore on every change via Zustand subscription)
 - `fcInputStore` — persisted to localStorage (FC SAN user inputs)

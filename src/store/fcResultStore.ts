@@ -21,8 +21,8 @@ useFCInputStore.subscribe((state) => {
     const bom = calculateFCBOM(state.input)
     useFCResultStore.setState({ bom, violations: bom.violations })
   } catch {
-    // If calculateFCBOM throws (invalid input), keep previous state
-    // This handles edge cases during partial form updates
+    // Clear the result, so an old one cannot be exported with the new input
+    useFCResultStore.setState({ bom: null, violations: [] })
   }
 })
 

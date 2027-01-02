@@ -71,14 +71,6 @@
     "emptyBody": "Configure your network in the Inputs page, then return here to see your BOM.",
     "placeholder": "Results will appear here once you enter sizing parameters."
   },
-  "placeholders": {
-    "topologyHeading": "Topology Diagram",
-    "topologyBody": "The Leaf-Spine topology diagram will be available after sizing parameters are entered.",
-    "rackElevationHeading": "Rack Elevation",
-    "rackElevationBody": "The rack elevation view will be available in a future phase.",
-    "exportHeading": "Export",
-    "exportBody": "Export to CSV and PDF will be available in a future phase."
-  },
   "validation": {
     "serverCountRequired": "Enter a server count",
     "serverCountMin": "Server count must be at least 1",
@@ -144,6 +136,7 @@
     "csvButton": "Export CSV",
     "pdfHeading": "PDF Report",
     "pdfDescription": "Generate a formatted report including BOM summary, sizing inputs, and topology diagram.",
+    "pdfFailed": "The PDF could not be created. Try again, or reload the page.",
     "pdfButton": "Export PDF",
     "printHeading": "Print",
     "printDescription": "Print the current view. Navigation controls are hidden automatically.",
@@ -349,6 +342,7 @@
     "saveSuccess": "Profile saved",
     "deleteConfirm": "Delete profile \"{{name}}\"?",
     "invalidProfile": "Profile \"{{name}}\" is not valid for this version and was not loaded.",
+    "storageFailed": "The change to \"{{name}}\" could not be stored: the browser refused it. Free some space or leave private browsing, then try again.",
     "deleteSuccess": "Profile deleted",
     "loadSuccess": "Profile \"{{name}}\" loaded",
     "emptyList": "No saved profiles",

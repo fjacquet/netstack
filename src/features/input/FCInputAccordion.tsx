@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useFCInputStore } from '@/store/fcInputStore'
 import { FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import type { FCSizingInput } from '@/domain/schemas/fc-input'
+import { useInputSync } from './useInputSync'
 import {
   Form,
   FormField,
@@ -63,6 +63,14 @@ type FCFormValues = {
   preferredGeneration: PreferredGeneration
 }
 
+/** Typed numbers, sent to the store together after a short pause */
+const NUMBER_FIELDS = [
+  'hbaPortsPerServer',
+  'storageTargetPorts',
+  'storageArrayCount',
+  'islPortsPerSwitch',
+] as const
+
 export function FCInputAccordion() {
   const { t } = useTranslation()
   const { input, setInput } = useFCInputStore(
@@ -86,80 +94,7 @@ export function FCInputAccordion() {
     mode: 'onChange',
   })
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => {
-    const subscription = form.watch((values, { name }) => {
-      const v = values as Partial<FCFormValues>
-
-      if (name === 'rackCount') {
-        if (debounceRef.current) clearTimeout(debounceRef.current)
-        debounceRef.current = setTimeout(() => {
-          const newCount = Math.max(1, Math.min(200, Number(v.rackCount ?? 1)))
-          const currentServers = form.getValues('rackServers') ?? []
-          let newServers: number[]
-          if (newCount > currentServers.length) {
-            newServers = [
-              ...currentServers,
-              ...Array(newCount - currentServers.length).fill(16),
-            ]
-          } else {
-            newServers = currentServers.slice(0, newCount)
-          }
-          form.setValue('rackServers', newServers)
-          setInput({ racks: newServers.map((serverCount) => ({ serverCount })) })
-        }, 150)
-        return
-      }
-
-      if (name?.startsWith('rackServers.')) {
-        if (debounceRef.current) clearTimeout(debounceRef.current)
-        debounceRef.current = setTimeout(() => {
-          const servers = form.getValues('rackServers') ?? []
-          setInput({ racks: servers.map((serverCount) => ({ serverCount: Number(serverCount) || 0 })) })
-        }, 150)
-        return
-      }
-
-      if (
-        name === 'hbaPortsPerServer' ||
-        name === 'storageTargetPorts' ||
-        name === 'storageArrayCount' ||
-        name === 'islPortsPerSwitch'
-      ) {
-        if (debounceRef.current) clearTimeout(debounceRef.current)
-        debounceRef.current = setTimeout(() => {
-          const numVal = Number(v[name as keyof FCFormValues])
-          if (!isNaN(numVal)) {
-            setInput({ [name]: numVal } as Partial<FCSizingInput>)
-          }
-        }, 150)
-        return
-      }
-
-      // Select inputs: immediate update
-      const {
-        rackCount: _rc,
-        rackServers: _rs,
-        hbaPortsPerServer: _hba,
-        storageTargetPorts: _stp,
-        storageArrayCount: _sac,
-        islPortsPerSwitch: _isl,
-        ...rest
-      } = v as FCFormValues
-      const validRest = Object.fromEntries(
-        Object.entries(rest).filter(([, val]) => val !== undefined && val !== null && String(val) !== '')
-      )
-      if (Object.keys(validRest).length > 0) {
-        setInput(validRest as Partial<FCSizingInput>)
-      }
-    })
-
-    return () => {
-      subscription.unsubscribe()
-      if (debounceRef.current) clearTimeout(debounceRef.current)
-    }
-  }, [form, setInput])
+  const { onBlur } = useInputSync(form, () => useFCInputStore.getState().input, setInput, NUMBER_FIELDS)
 
   const watchedRackServers = form.watch('rackServers') ?? []
   const totalServers = watchedRackServers.reduce((sum, c) => sum + (Number(c) || 0), 0)
@@ -176,7 +111,7 @@ export function FCInputAccordion() {
 
   return (
     <Form {...form}>
-      <form>
+      <form onBlur={onBlur}>
         <Accordion type="multiple" defaultValue={["rack-config", "fabric-config", "advanced"]} className="w-full">
 
           {/* === Section 1: Rack Configuration === */}

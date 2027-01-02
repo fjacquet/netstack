@@ -18,8 +18,8 @@ import { AppModeSchema } from './mode';
 export const ProfileSchema = z.object({
   /** Unique profile identifier (UUID v4) */
   id: z.string().uuid(),
-  /** User-assigned profile name (1-100 characters) */
-  name: z.string().min(1).max(100),
+  /** User-assigned profile name; the form limits it to 100 characters, longer saved ones stay readable */
+  name: z.string().min(1),
   /** Sizing mode this profile was created in */
   mode: AppModeSchema,
   /** Network topology (only meaningful for ethernet/converged modes) */
@@ -36,6 +36,3 @@ export const ProfileSchema = z.object({
 
 /** Inferred TypeScript type -- do not declare separately */
 export type Profile = z.infer<typeof ProfileSchema>;
-
-/** Schema for a list of profiles (for localStorage validation) */
-export const ProfileListSchema = z.array(ProfileSchema);

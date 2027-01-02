@@ -12,21 +12,26 @@ import {
   listProfiles,
   deleteProfile,
 } from '@/domain/profiles/profileService'
+import { parseConvergedInput, parseEthInput, parseFCInput } from '@/domain/schemas/parse-input'
 import { parseHPCProfileInput, useHPCInputStore } from '@/store/hpcInputStore'
 import type { AppMode } from '@/domain/schemas/mode'
 import type { Profile } from '@/domain/schemas/profile'
-import type { SizingInput } from '@/domain/schemas/input'
-import type { FCSizingInput } from '@/domain/schemas/fc-input'
-import type { ConvergedSizingInput } from '@/domain/schemas/converged-input'
+
+function applyInput<T>(input: T | null, setInput: (input: T) => void): boolean {
+  if (input) setInput(input)
+  return input !== null
+}
 
 interface ProfileManagerProps {
   mode: AppMode
   open: boolean
   onClose: () => void
   onModeChange: (m: AppMode) => void
+  /** A profile was loaded: open forms must be rebuilt */
+  onLoaded: () => void
 }
 
-export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileManagerProps) {
+export function ProfileManager({ mode, open, onClose, onModeChange, onLoaded }: ProfileManagerProps) {
   const { t } = useTranslation()
   const [profileName, setProfileName] = useState('')
   const [profiles, setProfiles] = useState<Profile[]>([])
@@ -60,12 +65,17 @@ export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileMan
   const handleSave = () => {
     const name = profileName.trim()
     if (!name) return
-    saveProfile({
-      name,
-      mode,
-      topology: activeTopology,
-      inputState: activeInput as Record<string, unknown>,
-    })
+    try {
+      saveProfile({
+        name,
+        mode,
+        topology: activeTopology,
+        inputState: activeInput as Record<string, unknown>,
+      })
+    } catch {
+      window.alert(t('profiles.storageFailed', { name }))
+      return
+    }
     setProfileName('')
     setProfiles(listProfiles())
   }
@@ -73,21 +83,19 @@ export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileMan
   const handleLoad = (profile: Profile) => {
     const loaded = loadProfile(profile.id)
     if (!loaded) return
-    const hpcInput = loaded.mode === 'hpc' ? parseHPCProfileInput(loaded.inputState) : null
-    if (loaded.mode === 'hpc' && !hpcInput) {
+    // Each mode completes the saved input from its defaults; nothing changes when it does not fit
+    const apply = {
+      ethernet: () => applyInput(parseEthInput(loaded.inputState), setEthernetInput),
+      fc: () => applyInput(parseFCInput(loaded.inputState), setFCInput),
+      converged: () => applyInput(parseConvergedInput(loaded.inputState), setConvergedInput),
+      hpc: () => applyInput(parseHPCProfileInput(loaded.inputState), setHPCInput),
+    }[loaded.mode]
+    if (!apply()) {
       window.alert(t('profiles.invalidProfile', { name: profile.name }))
       return
     }
     if (loaded.mode !== mode) onModeChange(loaded.mode)
-    if (hpcInput) {
-      setHPCInput(hpcInput)
-    } else if (loaded.mode === 'fc') {
-      setFCInput(loaded.inputState as Partial<FCSizingInput>)
-    } else if (loaded.mode === 'converged') {
-      setConvergedInput(loaded.inputState as Partial<ConvergedSizingInput>)
-    } else {
-      setEthernetInput(loaded.inputState as Partial<SizingInput>)
-    }
+    onLoaded()
     onClose()
   }
 
@@ -96,7 +104,11 @@ export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileMan
       t('profiles.deleteConfirm', { name: profile.name })
     )
     if (!confirmed) return
-    deleteProfile(profile.id)
+    try {
+      deleteProfile(profile.id)
+    } catch {
+      window.alert(t('profiles.storageFailed', { name: profile.name }))
+    }
     setProfiles(listProfiles())
   }
 
@@ -125,6 +137,7 @@ export function ProfileManager({ mode, open, onClose, onModeChange }: ProfileMan
         <div className="mb-4 flex gap-2">
           <Input
             value={profileName}
+            maxLength={100}
             onChange={(e) => setProfileName(e.target.value)}
             placeholder={t('profiles.namePlaceholder')}
             aria-label={t('profiles.nameLabel')}

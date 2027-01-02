@@ -1,3 +1,4 @@
+import { downloadCsv } from '@/lib/downloadBlob'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
 import type { SwitchSpec } from '@/domain/catalog/types'
 import { coresToOrder } from '@/domain/engine/to-order'
@@ -253,12 +254,5 @@ export function buildThreeTierCsvString(bom: ThreeTierBOM): string {
  * Triggers a browser download of the three-tier BOM as a CSV file.
  */
 export function downloadThreeTierBomCsv(bom: ThreeTierBOM): void {
-  const csv = buildThreeTierCsvString(bom)
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'netstack-three-tier-bom.csv'
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadCsv(buildThreeTierCsvString(bom), 'netstack-three-tier-bom.csv')
 }

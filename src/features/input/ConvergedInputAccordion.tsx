@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
@@ -6,6 +6,7 @@ import { useConvergedInputStore } from '@/store/convergedInputStore'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
 import { FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import type { ConvergedSizingInput } from '@/domain/schemas/converged-input'
+import { useInputSync } from './useInputSync'
 import {
   Form,
   FormField,
@@ -96,6 +97,21 @@ interface ConvergedFormValues {
   patchPanelDistanceM: number
 }
 
+/** Typed numbers, sent to the store together after a short pause */
+const NUMBER_FIELDS = [
+  'portsPerServerFrontend',
+  'portsPerServerBackend',
+  'activeUplinksPerLeaf',
+  'activeUplinksPerAggregation',
+  'hbaPortsPerServer',
+  'storageTargetPorts',
+  'storageArrayCount',
+  'islPortsPerSwitch',
+  'borderLeafCount',
+  'rackPitchMm',
+  'patchPanelDistanceM',
+] as const
+
 export function ConvergedInputAccordion() {
   const { t } = useTranslation()
   const { input, setInput } = useConvergedInputStore(
@@ -138,8 +154,6 @@ export function ConvergedInputAccordion() {
     mode: 'onChange',
   })
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
   // Watch leafModel to derive max uplinks and clamp activeUplinksPerLeaf
   const currentLeafModel = form.watch('leafModel')
   const maxUplinks = SWITCH_CATALOG[currentLeafModel]?.uplinkPorts ?? 4
@@ -162,92 +176,7 @@ export function ConvergedInputAccordion() {
           return watchedGeneration === 'gen7' ? gen === 7 : gen === 8
         })
 
-  useEffect(() => {
-    const subscription = form.watch((values, { name }) => {
-      const v = values as Partial<ConvergedFormValues>
-
-      if (name === 'rackCount') {
-        if (debounceRef.current) clearTimeout(debounceRef.current)
-        debounceRef.current = setTimeout(() => {
-          const newCount = Math.max(1, Math.min(200, Number(v.rackCount ?? 1)))
-          const currentServers = form.getValues('rackServers') ?? []
-          let newServers: number[]
-          if (newCount > currentServers.length) {
-            newServers = [
-              ...currentServers,
-              ...Array(newCount - currentServers.length).fill(16),
-            ]
-          } else {
-            newServers = currentServers.slice(0, newCount)
-          }
-          form.setValue('rackServers', newServers)
-          setInput({ racks: newServers.map((serverCount) => ({ serverCount })) })
-        }, 150)
-        return
-      }
-
-      if (name?.startsWith('rackServers.')) {
-        if (debounceRef.current) clearTimeout(debounceRef.current)
-        debounceRef.current = setTimeout(() => {
-          const servers = form.getValues('rackServers') ?? []
-          setInput({ racks: servers.map((serverCount) => ({ serverCount: Number(serverCount) || 0 })) })
-        }, 150)
-        return
-      }
-
-      if (
-        name === 'portsPerServerFrontend' ||
-        name === 'portsPerServerBackend' ||
-        name === 'activeUplinksPerLeaf' ||
-        name === 'activeUplinksPerAggregation' ||
-        name === 'hbaPortsPerServer' ||
-        name === 'storageTargetPorts' ||
-        name === 'storageArrayCount' ||
-        name === 'islPortsPerSwitch' ||
-        name === 'borderLeafCount' ||
-        name === 'rackPitchMm' ||
-        name === 'patchPanelDistanceM'
-      ) {
-        if (debounceRef.current) clearTimeout(debounceRef.current)
-        debounceRef.current = setTimeout(() => {
-          const numVal = Number(v[name as keyof ConvergedFormValues])
-          if (!isNaN(numVal)) {
-            setInput({ [name]: numVal } as Partial<ConvergedSizingInput>)
-          }
-        }, 150)
-        return
-      }
-
-      // Select inputs: immediate update
-      const {
-        rackCount: _rc,
-        rackServers: _rs,
-        portsPerServerFrontend: _pf,
-        portsPerServerBackend: _pb,
-        activeUplinksPerLeaf: _au,
-        activeUplinksPerAggregation: _uag,
-        hbaPortsPerServer: _hba,
-        storageTargetPorts: _stp,
-        storageArrayCount: _sac,
-        islPortsPerSwitch: _isl,
-        borderLeafCount: _blc,
-        rackPitchMm: _rpm,
-        patchPanelDistanceM: _ppd,
-        ...rest
-      } = v as ConvergedFormValues
-      const validRest = Object.fromEntries(
-        Object.entries(rest).filter(([, val]) => val !== undefined && val !== null && String(val) !== '')
-      )
-      if (Object.keys(validRest).length > 0) {
-        setInput(validRest as Partial<ConvergedSizingInput>)
-      }
-    })
-
-    return () => {
-      subscription.unsubscribe()
-      if (debounceRef.current) clearTimeout(debounceRef.current)
-    }
-  }, [form, setInput])
+  const { onBlur } = useInputSync(form, () => useConvergedInputStore.getState().input, setInput, NUMBER_FIELDS)
 
   const watchedRackServers = form.watch('rackServers') ?? []
   const totalServers = watchedRackServers.reduce((sum, c) => sum + (Number(c) || 0), 0)
@@ -256,7 +185,7 @@ export function ConvergedInputAccordion() {
 
   return (
     <Form {...form}>
-      <form>
+      <form onBlur={onBlur}>
         <Accordion type="multiple" defaultValue={["rack-config", "ethernet-switches", "fc-fabric", "advanced"]} className="w-full">
 
           {/* === Section 1: Rack Configuration === */}

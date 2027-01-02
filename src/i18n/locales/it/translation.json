@@ -71,14 +71,6 @@
     "emptyBody": "Configura la tua rete nella pagina Ingressi, poi torna qui per vedere la tua distinta materiali.",
     "placeholder": "I risultati appariranno qui dopo l'inserimento dei parametri."
   },
-  "placeholders": {
-    "topologyHeading": "Diagramma di topologia",
-    "topologyBody": "Il diagramma di topologia Leaf-Spine sara disponibile dopo l'inserimento dei parametri.",
-    "rackElevationHeading": "Vista Rack",
-    "rackElevationBody": "La vista rack sara disponibile in una fase futura.",
-    "exportHeading": "Esporta",
-    "exportBody": "L'esportazione CSV e PDF sara disponibile in una fase futura."
-  },
   "validation": {
     "serverCountRequired": "Inserire il numero di server",
     "serverCountMin": "Il numero di server deve essere almeno 1",
@@ -144,6 +136,7 @@
     "csvButton": "Esporta CSV",
     "pdfHeading": "Report PDF",
     "pdfDescription": "Genera un report formattato con distinta materiali, parametri e diagramma di topologia.",
+    "pdfFailed": "Impossibile creare il PDF. Riprova o ricarica la pagina.",
     "pdfButton": "Esporta PDF",
     "printHeading": "Stampa",
     "printDescription": "Stampa la vista corrente. I controlli di navigazione vengono nascosti automaticamente.",
@@ -349,6 +342,7 @@
     "saveSuccess": "Profilo salvato",
     "deleteConfirm": "Eliminare il profilo \"{{name}}\"?",
     "invalidProfile": "Il profilo \"{{name}}\" non è valido per questa versione e non è stato caricato.",
+    "storageFailed": "Impossibile salvare la modifica a «{{name}}»: il browser l'ha rifiutata. Libera spazio o esci dalla navigazione privata, poi riprova.",
     "deleteSuccess": "Profilo eliminato",
     "loadSuccess": "Profilo \"{{name}}\" caricato",
     "emptyList": "Nessun profilo salvato",

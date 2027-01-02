@@ -70,8 +70,8 @@ useInputStore.subscribe((state) => {
   try {
     computeAndUpdateBOM(state.input)
   } catch {
-    // If engine throws (invalid input), keep previous state
-    // This handles edge cases during partial form updates
+    // Clear the result, so an old one cannot be exported with the new input
+    useResultStore.setState({ bom: null, threeTierBom: null, violations: [] })
   }
 })
 

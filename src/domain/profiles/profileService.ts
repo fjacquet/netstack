@@ -7,16 +7,17 @@
  * CFG-03: List all profiles sorted by date descending.
  * CFG-04: Delete profiles by id.
  *
- * All functions use try/catch for localStorage access (private browsing, quota exceeded).
+ * Reading never fails; writing throws when the browser refuses (private browsing, quota exceeded).
+ * Entries this version cannot read are never listed and never dropped.
  */
 
 import type { Profile } from '../schemas/profile';
-import { ProfileListSchema } from '../schemas/profile';
+import { ProfileSchema } from '../schemas/profile';
 import type { AppMode } from '../schemas/mode';
-import { DEFAULT_ETH_INPUT, DEFAULT_CONVERGED_INPUT } from '../schemas/defaults';
 
 /** localStorage key for profile persistence */
 const PROFILES_KEY = 'netstack-profiles';
+const BACKUP_KEY = 'netstack-profiles-backup';
 
 /** Parameters for creating/updating a profile */
 interface SaveProfileParams {
@@ -43,33 +44,40 @@ function computeServerCount(inputState: Record<string, unknown>): number {
   }, 0);
 }
 
-/**
- * Read all profiles from localStorage.
- * Returns validated array or empty array on any error.
- */
-function readProfiles(): Profile[] {
+const isProfile = (entry: unknown): entry is Profile => ProfileSchema.safeParse(entry).success;
+
+/** Stored entries as they are, readable or not; empty when nothing usable is stored. */
+function readEntries(): unknown[] {
   try {
-    const raw = localStorage.getItem(PROFILES_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    const result = ProfileListSchema.safeParse(parsed);
-    if (result.success) return result.data;
-    return [];
+    const parsed: unknown = JSON.parse(localStorage.getItem(PROFILES_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
+/** Profiles this version can read; the others stay stored but are not listed. */
+const readProfiles = (): Profile[] => readEntries().flatMap((e) => (isProfile(e) ? [ProfileSchema.parse(e)] : []));
+
 /**
- * Write profiles array to localStorage.
- * Silently ignores write errors (private browsing, quota exceeded).
+ * Replace the stored entries. Text that is not a list is first copied to the backup key, once.
+ * Throws when the browser refuses to store (quota, private browsing).
  */
-function writeProfiles(profiles: Profile[]): void {
-  try {
-    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
-  } catch {
-    // Ignore write errors
+function writeEntries(entries: unknown[]): void {
+  const raw = localStorage.getItem(PROFILES_KEY);
+  if (raw !== null && readEntries().length === 0 && raw.trim() !== '[]' && localStorage.getItem(BACKUP_KEY) === null) {
+    localStorage.setItem(BACKUP_KEY, raw);
   }
+  localStorage.setItem(PROFILES_KEY, JSON.stringify(entries));
+}
+
+/** UUID v4. crypto.randomUUID only exists on https pages; getRandomValues works everywhere. */
+function newId(): string {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const hex = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
 }
 
 /**
@@ -88,18 +96,16 @@ export function listProfiles(): Profile[] {
  * If a profile with the same name exists, it is replaced (same id is kept).
  *
  * @returns The saved Profile object.
+ * @throws when the browser refuses to store it.
  */
 export function saveProfile(params: SaveProfileParams): Profile {
   const { name, mode, topology, inputState } = params;
-  const profiles = readProfiles();
-
-  const existingIndex = profiles.findIndex((p) => p.name === name);
+  const entries = readEntries();
+  const existingIndex = entries.findIndex((e) => isProfile(e) && e.name === name);
+  const existing = entries[existingIndex];
 
   const profile: Profile = {
-    id:
-      existingIndex >= 0
-        ? profiles[existingIndex].id
-        : crypto.randomUUID(),
+    id: isProfile(existing) ? existing.id : newId(),
     name,
     mode,
     topology,
@@ -109,13 +115,7 @@ export function saveProfile(params: SaveProfileParams): Profile {
     inputState,
   };
 
-  if (existingIndex >= 0) {
-    profiles[existingIndex] = profile;
-  } else {
-    profiles.push(profile);
-  }
-
-  writeProfiles(profiles);
+  writeEntries(existingIndex >= 0 ? entries.map((e, i) => (i === existingIndex ? profile : e)) : [...entries, profile]);
   return profile;
 }
 
@@ -134,45 +134,5 @@ export function loadProfile(id: string): Profile | null {
  * Silently does nothing if the id is not found.
  */
 export function deleteProfile(id: string): void {
-  const profiles = readProfiles();
-  const filtered = profiles.filter((p) => p.id !== id);
-  writeProfiles(filtered);
-}
-
-/**
- * Normalise a saved Ethernet/Clos inputState against current defaults.
- * Fills any keys missing from older profiles with DEFAULT_ETH_INPUT values.
- * Does not mutate the input. Does not validate — validation happens at engine entry.
- *
- * PHYS-03: Ensures profiles saved before v9 (missing geometry fields) get
- * rackPitchMm=600, racksAdjacent=true, patchPanelDistanceM=1 filled in.
- */
-export function normalizeEthInputState(
-  saved: Record<string, unknown>
-): Record<string, unknown> {
-  return { ...(DEFAULT_ETH_INPUT as unknown as Record<string, unknown>), ...saved };
-}
-
-/**
- * Normalise a saved FC inputState against current FC defaults.
- * FC profiles have no geometry fields but this function exists for API
- * consistency and forward compatibility with future FC schema additions.
- */
-export function normalizeFCInputState(
-  saved: Record<string, unknown>
-): Record<string, unknown> {
-  // FC has no geometry fields to backfill — return a copy for immutability.
-  return { ...saved };
-}
-
-/**
- * Normalise a saved Converged inputState against current defaults.
- * Fills any keys missing from older profiles with DEFAULT_CONVERGED_INPUT values.
- *
- * PHYS-03: Ensures profiles saved before v9 get geometry defaults filled.
- */
-export function normalizeConvergedInputState(
-  saved: Record<string, unknown>
-): Record<string, unknown> {
-  return { ...(DEFAULT_CONVERGED_INPUT as unknown as Record<string, unknown>), ...saved };
+  writeEntries(readEntries().filter((e) => !(isProfile(e) && e.id === id)));
 }
