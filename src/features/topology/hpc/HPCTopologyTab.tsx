@@ -64,9 +64,9 @@ export function HPCTopologyTab() {
             nodes={graph.nodes}
             edges={graph.edges}
             nodeTypes={nodeTypes}
-            colorMode={colorMode}
+            forceColorMode={colorMode}
             fitView
-            fitViewOptions={{ padding: 0.1 }}
+            fitViewOptions={{ padding: '4.5%' }}
             minZoom={0.2}
             maxZoom={4}
             proOptions={{ hideAttribution: true }}
