@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.3.0] - 2027-01-02
+
 ### Added
 - **Rack Elevation for FC SAN** — the fourth mode now has its rack page, in 2D and 3D, with the host, storage and ISL cables of both fabrics at the back. With one server rack the switches sit in it; otherwise they fill network racks, Fabric A then Fabric B, as in converged mode. Racks that are too full are listed on the page. Quantities and exports are unchanged. Storage arrays are not drawn.
+
+### Fixed
+- **FC switch port use** in the rack drawings counts both ends of each ISL, in converged mode too.
 
 ## [7.2.0] - 2027-01-02
 
