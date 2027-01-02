@@ -1,6 +1,6 @@
 /**
- * Front panels drawn on a canvas, generic on purpose: port grids for switches, drive bays for
- * servers, no vendor look. Returns the panel and its lights (drawn on black, used as glow).
+ * Both sides of the equipment drawn on a canvas, generic on purpose: port grids for switches, drive
+ * bays for servers, no vendor look. Returns the panel and its lights (drawn on black, used as glow).
  */
 import type { RackDevice } from '../types'
 
@@ -24,11 +24,36 @@ const fillBox = (g: Ctx, b: Box, color: string, r = 6) => {
   g.fill()
 }
 
-/** Port grid, two rows per rack unit, with a link light above each port. */
-function ports(g: Ctx, glow: Ctx, area: Box, count: number, rows: number) {
-  const cols = Math.ceil(count / rows)
-  const cw = Math.min(area.w / cols, 64)
-  const ch = area.h / rows
+/** Ports drawn on a switch: two rows per unit; large chassis show four cards instead of thousands of ports. */
+export function portGrid(d: RackDevice): { area: Box; count: number; rows: number; cw: number; ch: number } {
+  const h = H_PER_U * d.uHeight
+  const cards = Math.min(Math.max(1, d.uHeight), 4)
+  const area = { x: 380, y: h * 0.08, w: W - 420, h: h * 0.84 }
+  const count = Math.min(d.totalPorts > 0 ? d.totalPorts : 64, 64 * cards)
+  const rows = 2 * cards
+  return { area, count, rows, cw: Math.min(area.w / Math.ceil(count / rows), 64), ch: area.h / rows }
+}
+
+/** Centre of port `n` as fractions of the panel, from its top left corner. */
+export function portCenter(d: RackDevice, n: number): { u: number; v: number } {
+  const { area, rows, cw, ch } = portGrid(d)
+  return { u: (area.x + (Math.floor(n / rows) + 0.5) * cw) / W, v: (area.y + ((n % rows) + 0.56) * ch) / (H_PER_U * d.uHeight) }
+}
+
+/** Connectors at the back of a server: first one's left edge, and their spacing */
+const REAR_X = 270
+const REAR_STEP = 40
+export const SERVER_REAR_PORTS = 24
+
+/** Centre of connector `n` at the back of a server, from the middle outwards to the right. */
+export const serverPortCenter = (d: RackDevice, n: number): { u: number; v: number } => ({
+  u: (REAR_X + 15 + ((8 + n) % SERVER_REAR_PORTS) * REAR_STEP) / W,
+  v: ((n % d.uHeight) + 0.5) / d.uHeight,
+})
+
+/** Port grid with a link light above each port. */
+function ports(g: Ctx, glow: Ctx, d: RackDevice) {
+  const { area, count, rows, cw, ch } = portGrid(d)
   for (let i = 0; i < count; i++) {
     const x = area.x + Math.floor(i / rows) * cw
     const y = area.y + (i % rows) * ch
@@ -40,6 +65,7 @@ function ports(g: Ctx, glow: Ctx, area: Box, count: number, rows: number) {
   }
 }
 
+/** Port side of a switch. */
 function switchFace(g: Ctx, glow: Ctx, h: number, d: RackDevice, accent: string) {
   const body = g.createLinearGradient(0, 0, 0, h)
   body.addColorStop(0, '#343b49')
@@ -50,16 +76,13 @@ function switchFace(g: Ctx, glow: Ctx, h: number, d: RackDevice, accent: string)
   fillBox(g, { x: 0, y: 0, w: 26, h }, accent, 0)
   fillBox(glow, { x: 0, y: 0, w: 26, h }, accent, 0)
 
-  const units = Math.max(1, d.uHeight)
   g.fillStyle = '#f4f6fb'
   g.font = '600 44px ui-monospace, Menlo, monospace'
   g.textBaseline = 'middle'
   g.fillText(d.model, 52, h / 2 - 16, 300)
   g.fillStyle = accent
   g.fillRect(52, h / 2 + 18, 90, 8)
-  // Large chassis show four cards per row of units instead of thousands of ports
-  const count = Math.min(d.totalPorts > 0 ? d.totalPorts : 64, 64 * Math.min(units, 4))
-  ports(g, glow, { x: 380, y: h * 0.08, w: W - 420, h: h * 0.84 }, count, 2 * Math.min(units, 4))
+  ports(g, glow, d)
 }
 
 function serverFace(g: Ctx, glow: Ctx, h: number, units: number) {
@@ -98,9 +121,10 @@ function serverFace(g: Ctx, glow: Ctx, h: number, units: number) {
   }
 }
 
-/** Devices with the same key share one panel drawing. */
+/** Devices with the same key share their drawings. */
 export const faceKey = (d: RackDevice): string => `${d.role}|${d.model}|${d.uHeight}|${d.totalPorts}`
 
+/** Main side of a device: drive bays of a server, ports of a switch. */
 export function drawFace(d: RackDevice, accent: string): { panel: HTMLCanvasElement; glow: HTMLCanvasElement } {
   const h = H_PER_U * d.uHeight
   const [panel, g] = canvas(h)
@@ -115,8 +139,11 @@ export function drawFace(d: RackDevice, accent: string): { panel: HTMLCanvasElem
   return { panel, glow }
 }
 
-/** Back of a device: power supplies and fans, and the network connectors the cables reach. */
-export function drawRear(d: RackDevice): HTMLCanvasElement {
+/**
+ * Other side of a device: power supplies and fans, with the network connectors of a server, or the
+ * model and role colour of a switch, as this is the side seen from the front of the rack.
+ */
+export function drawRear(d: RackDevice, accent: string): HTMLCanvasElement {
   const h = H_PER_U * d.uHeight
   const [c, g] = canvas(h)
   g.fillStyle = d.role === 'server' ? '#4a5261' : '#2a303d'
@@ -132,7 +159,16 @@ export function drawRear(d: RackDevice): HTMLCanvasElement {
       g.arc(x + 146, y + H_PER_U / 2, 40, 0, Math.PI * 2)
       g.stroke()
     }
-    for (let x = 270; x < W - 270; x += 40) fillBox(g, { x, y: y + 38, w: 30, h: H_PER_U - 76 }, '#0c0f15', 4)
+    for (let n = 0; n < SERVER_REAR_PORTS; n++) fillBox(g, { x: REAR_X + n * REAR_STEP, y: y + 38, w: 30, h: H_PER_U - 76 }, '#0c0f15', 4)
+  }
+  if (d.role !== 'server') {
+    fillBox(g, { x: 0, y: 0, w: 18, h }, accent, 0)
+    fillBox(g, { x: W / 2 - 190, y: h / 2 - 34, w: 380, h: 68 }, '#171b24', 8)
+    g.fillStyle = '#f4f6fb'
+    g.font = '600 42px ui-monospace, Menlo, monospace'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillText(d.model, W / 2, h / 2 + 2, 360)
   }
   g.strokeStyle = 'rgba(0,0,0,.55)'
   g.lineWidth = 6

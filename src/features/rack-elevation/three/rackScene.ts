@@ -9,26 +9,14 @@ import { ROLE_OF } from '@/lib/roleStyle'
 import type { RackDevice } from '../types'
 import { type CameraView, flightAt } from './cameraFlight'
 import { drawFace, drawPlate, drawRear, faceKey } from './deviceFace'
-import { CABLE_COLORS, type Cable, type CableKind } from './rackCables'
+import { CABLE_COLORS, type CableKind } from './rackCables'
+import { FACE_W, FACE_Z, HEADER, PLINTH, PORTS_Z, RACK_D, RACK_W, U, cableRoutes, fitsRack, mountOf } from './rackLayout'
 import { type Rack, floorPositions, rowsInFrontLimit } from './rackRow'
 
-const U = 0.04445
-const RACK_W = 0.6
-const RACK_D = 1.07
 const PITCH = 0.62
-const PLINTH = 0.08
-const HEADER = 0.13
-const FACE_W = 0.4826
-/** Front of the devices, slightly behind the cabinet front */
-const FACE_Z = RACK_D / 2 - 0.06
-const SERVER_D = 0.78
-const SWITCH_D = 0.5
-const depthOf = (d: RackDevice) => (d.role === 'server' ? SERVER_D : SWITCH_D)
 /** Overhead tray, above the back of the racks */
 const TRAY_GAP = 0.22
 const TRAY_Z = -RACK_D / 2 + 0.16
-/** Where each kind of cable climbs, left to right seen from the front: between the servers and the open back */
-const LANE_X: Record<CableKind, number> = { vlt: -0.255, data: -0.215, uplink: -0.13, fabric: 0.03, fc: 0.13, oob: 0.215 }
 
 export type Hover = { x: number; y: number; device: RackDevice; rack: Rack }
 export type SceneOptions = {
@@ -152,11 +140,11 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
         part(i, 0, H - HEADER / 2, 0, RACK_W, HEADER, RACK_D),
         part(i, -side, H / 2, 0, 0.025, H, RACK_D),
         part(i, side, H / 2, 0, 0.025, H, RACK_D),
-        // Mounting rails on both sides of the devices
+        // Front rails hold the servers, back rails the switches
         part(i, -FACE_W / 2 - 0.012, H / 2, FACE_Z - 0.02, 0.022, H, 0.02),
         part(i, FACE_W / 2 + 0.012, H / 2, FACE_Z - 0.02, 0.022, H, 0.02),
-        part(i, -FACE_W / 2 - 0.012, H / 2, -RACK_D / 2 + 0.03, 0.022, H, 0.02),
-        part(i, FACE_W / 2 + 0.012, H / 2, -RACK_D / 2 + 0.03, 0.022, H, 0.02),
+        part(i, -FACE_W / 2 - 0.012, H / 2, PORTS_Z + 0.012, 0.022, H, 0.02),
+        part(i, FACE_W / 2 + 0.012, H / 2, PORTS_Z + 0.012, 0.022, H, 0.02),
       ]
     })
     instanced(box, steel, shell)
@@ -179,25 +167,26 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
     const groups = new Map<string, { sample: RackDevice; items: { matrix: THREE.Matrix4; rack: number; device: RackDevice }[] }>()
     racks.forEach((r, i) => {
       for (const d of r.devices) {
-        // Devices beyond the rack are covered by the capacity alert, as in 2D
-        if (d.uSlot < 1 || d.uSlot + d.uHeight - 1 > r.rackU) continue
-        const depth = depthOf(d)
+        if (!fitsRack(d, r.rackU)) continue
+        const { front, back } = mountOf(d)
         const h = d.uHeight * U
         const matrix = new THREE.Matrix4()
-          .makeScale(FACE_W, h - 0.0022, depth)
-          .setPosition(centers[i].x, PLINTH + (d.uSlot - 1) * U + h / 2, centers[i].z + FACE_Z - depth / 2)
+          .makeScale(FACE_W, h - 0.0022, front - back)
+          .setPosition(centers[i].x, PLINTH + (d.uSlot - 1) * U + h / 2, centers[i].z + (front + back) / 2)
         const group = groups.get(faceKey(d)) ?? { sample: d, items: [] }
         group.items.push({ matrix, rack: i, device: d })
         groups.set(faceKey(d), group)
       }
     })
     for (const { sample, items } of groups.values()) {
-      const { panel, glow } = drawFace(sample, roleColor(sample.role))
-      const front = own(new THREE.MeshStandardMaterial({
+      const accent = roleColor(sample.role)
+      const { panel, glow } = drawFace(sample, accent)
+      const face = own(new THREE.MeshStandardMaterial({
         map: texture(panel), emissiveMap: texture(glow), emissive: '#ffffff', emissiveIntensity: 1.1, metalness: 0.25, roughness: 0.5, clippingPlanes,
       }))
-      const back = own(new THREE.MeshStandardMaterial({ map: texture(drawRear(sample)), metalness: 0.3, roughness: 0.6, clippingPlanes }))
-      instanced(box, [metal, metal, metal, metal, front, back], items)
+      const other = own(new THREE.MeshStandardMaterial({ map: texture(drawRear(sample, accent)), metalness: 0.3, roughness: 0.6, clippingPlanes }))
+      // The last two sides of the box are its front and its back
+      instanced(box, [metal, metal, metal, metal, ...(mountOf(sample).portsAtBack ? [other, face] : [face, other])], items)
     }
   }
 
@@ -226,54 +215,22 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
     content.add(mesh)
   }
 
-  /** Every cable end as straight pieces: out of the device, along its lane, and into the other device or the tray. */
+  /** Every cable as straight pieces along its route. */
   function buildCables() {
     const rod = own(new THREE.CylinderGeometry(1, 1, 1, 5, 1, true))
     const up = new THREE.Vector3(0, 1, 0)
     const pieces = new Map<CableKind, THREE.Matrix4[]>()
-    const line = (kind: CableKind, points: THREE.Vector3[]) => {
-      const list = pieces.get(kind) ?? []
-      pieces.set(kind, list)
-      for (let k = 1; k < points.length; k++) {
-        const along = points[k].clone().sub(points[k - 1])
-        const length = along.length()
-        if (length < 1e-4) continue
-        const turn = new THREE.Quaternion().setFromUnitVectors(up, along.divideScalar(length))
-        list.push(new THREE.Matrix4().compose(points[k - 1].clone().add(points[k]).multiplyScalar(0.5), turn, new THREE.Vector3(0.0032, length + 0.003, 0.0032)))
-      }
-    }
     racks.forEach((r, i) => {
-      const at = (x: number, y: number, z: number) => new THREE.Vector3(centers[i].x + x, y, centers[i].z + z)
-      const drawn = (d: RackDevice) => d.uSlot >= 1 && d.uSlot + d.uHeight - 1 <= r.rackU
-      const total = new Map<RackDevice, number>()
-      const ends = (c: Cable) => (c.to === 'up' ? [c.from] : [c.from, c.to])
-      for (const c of r.cables) for (const d of ends(c)) total.set(d, (total.get(d) ?? 0) + 1)
-      const used = new Map<RackDevice, number>()
-      /** Next free connector, spread over the width of the device */
-      const connector = (d: RackDevice) => {
-        const n = used.get(d) ?? 0
-        used.set(d, n + 1)
-        const rows = Math.max(1, d.uHeight)
-        const cols = Math.ceil((total.get(d) ?? 1) / rows)
-        const span = d.role === 'server' ? Math.min(0.16, cols * 0.022) : 0.4
-        const x = (d.role === 'server' ? 0.04 : 0) + (cols > 1 ? ((Math.floor(n / rows) / (cols - 1)) - 0.5) * span : 0)
-        return { x, y: PLINTH + (d.uSlot - 1 + (n % rows) + 0.5) * U, z: FACE_Z - depthOf(d) }
-      }
-      const inLane = new Map<CableKind, number>()
-      for (const c of r.cables) {
-        if (!ends(c).every(drawn)) continue
-        const n = inLane.get(c.kind) ?? 0
-        inLane.set(c.kind, n + 1)
-        // Cables of one lane lie side by side in a neat bundle
-        const x = LANE_X[c.kind] + ((n % 7) - 3) * 0.0066
-        const z = -RACK_D / 2 + 0.065 + (Math.floor(n / 7) % 18) * 0.0066
-        const a = connector(c.from)
-        const start = [at(a.x, a.y, a.z), at(a.x, a.y, z), at(x, a.y, z)]
-        if (c.to === 'up') {
-          line(c.kind, [...start, at(x, rackHeight(r) + TRAY_GAP, z)])
-        } else {
-          const b = connector(c.to)
-          line(c.kind, [...start, at(x, b.y, z), at(b.x, b.y, z), at(b.x, b.y, b.z)])
+      for (const { cable, points } of cableRoutes(r, rackHeight(r) + TRAY_GAP)) {
+        const list = pieces.get(cable.kind) ?? []
+        pieces.set(cable.kind, list)
+        const path = points.map((p) => new THREE.Vector3(...p).add(centers[i]))
+        for (let k = 1; k < path.length; k++) {
+          const along = path[k].clone().sub(path[k - 1])
+          const length = along.length()
+          if (length < 1e-4) continue
+          const turn = new THREE.Quaternion().setFromUnitVectors(up, along.divideScalar(length))
+          list.push(new THREE.Matrix4().compose(path[k - 1].clone().add(path[k]).multiplyScalar(0.5), turn, new THREE.Vector3(0.0032, length + 0.003, 0.0032)))
         }
       }
     })
