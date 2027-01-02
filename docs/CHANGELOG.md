@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.2.0] - 2027-01-02
+
 ### Added
 - **3D rack view** — a 2D / 3D switch on the Rack Elevation page (Ethernet, three-tier, converged, HPC) shows every rack of the design to scale, to turn, zoom and open one by one in front of a customer. **Back and cables** shows the open back with every cable of the parts list, coloured by use. Off by default and remembered in the browser; Three.js is loaded only when it is turned on.
 - **Alerts:** `SERVER_SPEED_MISMATCH` when the server speed selected is not the one the leaf or access switch runs at, and `AOC_DISTANCE_ADVISORY` when a switch-to-switch AOC cable is longer than its reach. Both appear on screen, in the CSV and in the PDF.
@@ -29,6 +31,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Racks** use the catalog height of each switch (`S5296F-ON` and `Z9264F-ON` are 2U), never split a switch across two racks, and each network rack shows its own switches. In converged mode FC switches are drawn where they are counted: in the server rack when there is only one, otherwise in the network racks.
 - **FC fabrics** with several switches get at least one ISL per switch, so all of them are connected (ADR-0010 amendment).
 - **Storage target ports** are labelled "per array", which is how they were always sized.
+
+### Changed
+- Every dependency is at its latest version, including React Flow 13, html-to-image 2 and a security fix in glob.
 
 ### Removed
 - Unused code and packages: `PlaceholderTab`, `ui/toggle`, `@hookform/resolvers`, `@radix-ui/react-toggle`, and the direct `brace-expansion` dependency.
