@@ -1,3 +1,4 @@
+import { downloadCsv } from '@/lib/downloadBlob'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
 import { cableLengthText } from './cableLengthText'
 import { spinesToOrder } from '@/domain/engine/to-order'
@@ -226,12 +227,5 @@ export function buildCsvString(bom: NetworkBOM): string {
  * Includes UTF-8 BOM for Excel compatibility.
  */
 export function downloadBomCsv(bom: NetworkBOM): void {
-  const csv = buildCsvString(bom)
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'netstack-bom.csv'
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadCsv(buildCsvString(bom), 'netstack-bom.csv')
 }

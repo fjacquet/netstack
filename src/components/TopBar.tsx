@@ -28,6 +28,7 @@ import { generateFCPdfBlob } from '@/features/export/exportFCPdf'
 import { generateConvergedPdfBlob } from '@/features/export/exportConvergedPdf'
 import { generateHPCPdfBlob } from '@/features/export/exportHPCPdf'
 import { generateThreeTierPdfBlob } from '@/features/export/exportThreeTierPdf'
+import { downloadBlob } from '@/lib/downloadBlob'
 import { getTopologyPng } from '@/features/topology'
 
 interface TopBarProps {
@@ -35,9 +36,10 @@ interface TopBarProps {
   onModeChange: (m: AppMode) => void
   profilesOpen: boolean
   onToggleProfiles: () => void
+  onProfileLoaded: () => void
 }
 
-export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: TopBarProps) {
+export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles, onProfileLoaded }: TopBarProps) {
   const { t } = useTranslation()
   const { bom, threeTierBom } = useResultStore(
     useShallow((s) => ({ bom: s.bom, threeTierBom: s.threeTierBom }))
@@ -75,92 +77,39 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
     }
   }
 
+  /** The PDF of the current design and its file name, or null without a design. */
+  const buildPdf = (): [Promise<Blob>, string] | null => {
+    if (mode === 'hpc') return hpcBom && [generateHPCPdfBlob(hpcBom), 'netstack-hpc-report.pdf']
+    if (mode === 'fc') {
+      return fcBom && [generateFCPdfBlob(fcBom, getTopologyPng(fcBom, 'A'), getTopologyPng(fcBom, 'B')), 'netstack-fc-report.pdf']
+    }
+    if (mode === 'converged') {
+      return convergedBom && [
+        generateConvergedPdfBlob(
+          convergedBom,
+          getTopologyPng(convergedBom.ethernetBom ?? convergedBom.threeTierBom),
+          getTopologyPng(convergedBom.fcBom, 'A'),
+          getTopologyPng(convergedBom.fcBom, 'B'),
+        ),
+        'netstack-converged-report.pdf',
+      ]
+    }
+    if (topology === 'three-tier') {
+      return threeTierBom && [generateThreeTierPdfBlob(threeTierBom, getTopologyPng(threeTierBom)), 'netstack-three-tier-report.pdf']
+    }
+    return bom && [generatePdfBlob(bom, getTopologyPng(bom)), 'netstack-report.pdf']
+  }
+
   const handlePdf = async () => {
-    if (mode === 'hpc') {
-      if (!hpcBom) return
-      setPdfGenerating(true)
-      try {
-        const blob = await generateHPCPdfBlob(hpcBom)
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = 'netstack-hpc-report.pdf'
-        a.click()
-        URL.revokeObjectURL(url)
-      } catch {
-        // Silently fail -- user can retry
-      } finally {
-        setPdfGenerating(false)
-      }
-    } else if (mode === 'converged') {
-      if (!convergedBom) return
-      setPdfGenerating(true)
-      try {
-        const png = getTopologyPng(convergedBom.ethernetBom ?? convergedBom.threeTierBom)
-        const pngA = getTopologyPng(convergedBom.fcBom, 'A')
-        const pngB = getTopologyPng(convergedBom.fcBom, 'B')
-        const blob = await generateConvergedPdfBlob(convergedBom, png, pngA, pngB)
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = 'netstack-converged-report.pdf'
-        a.click()
-        URL.revokeObjectURL(url)
-      } catch {
-        // Silently fail -- user can retry
-      } finally {
-        setPdfGenerating(false)
-      }
-    } else if (mode === 'fc') {
-      if (!fcBom) return
-      setPdfGenerating(true)
-      try {
-        const pngA = getTopologyPng(fcBom, 'A')
-        const pngB = getTopologyPng(fcBom, 'B')
-        const blob = await generateFCPdfBlob(fcBom, pngA, pngB)
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = 'netstack-fc-report.pdf'
-        a.click()
-        URL.revokeObjectURL(url)
-      } catch {
-        // Silently fail -- user can retry
-      } finally {
-        setPdfGenerating(false)
-      }
-    } else if (mode === 'ethernet' && topology === 'three-tier') {
-      if (!threeTierBom) return
-      setPdfGenerating(true)
-      try {
-        const blob = await generateThreeTierPdfBlob(threeTierBom, getTopologyPng(threeTierBom))
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = 'netstack-three-tier-report.pdf'
-        a.click()
-        URL.revokeObjectURL(url)
-      } catch {
-        // Silently fail -- user can retry
-      } finally {
-        setPdfGenerating(false)
-      }
-    } else {
-      if (!bom) return
-      setPdfGenerating(true)
-      try {
-        const blob = await generatePdfBlob(bom, getTopologyPng(bom))
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = 'netstack-report.pdf'
-        a.click()
-        URL.revokeObjectURL(url)
-      } catch {
-        // Silently fail -- user can retry
-      } finally {
-        setPdfGenerating(false)
-      }
+    const pdf = buildPdf()
+    if (!pdf) return
+    setPdfGenerating(true)
+    try {
+      downloadBlob(await pdf[0], pdf[1])
+    } catch {
+      window.alert(t('export.pdfFailed'))
+    } finally {
+      setPdfGenerating(false)
     }
   }
 
@@ -254,6 +203,7 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
       open={profilesOpen}
       onClose={onToggleProfiles}
       onModeChange={onModeChange}
+      onLoaded={onProfileLoaded}
     />
     </>
   )

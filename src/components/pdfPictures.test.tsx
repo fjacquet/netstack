@@ -25,7 +25,7 @@ vi.mock('@/features/topology', () => ({
 
 async function exportPdf(mode: AppMode) {
   const { container } = render(
-    <ThemeProvider><TooltipProvider><TopBar mode={mode} onModeChange={() => {}} profilesOpen={false} onToggleProfiles={() => {}} /></TooltipProvider></ThemeProvider>,
+    <ThemeProvider><TooltipProvider><TopBar mode={mode} onModeChange={() => {}} profilesOpen={false} onToggleProfiles={() => {}} onProfileLoaded={() => {}} /></TooltipProvider></ThemeProvider>,
   )
   calls.args = []
   fireEvent.click(container.querySelector('.lucide-file-text')?.closest('button') as HTMLElement)

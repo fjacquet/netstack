@@ -18,7 +18,7 @@ Element.prototype.scrollIntoView = vi.fn()
 
 // Mock the fcInputStore to inject controlled FC input data
 vi.mock('@/store/fcInputStore', () => ({
-  useFCInputStore: vi.fn(),
+  useFCInputStore: Object.assign(vi.fn(), { getState: vi.fn() }),
 }))
 
 // Mock react-i18next — return key names directly for assertion
@@ -55,6 +55,7 @@ function mockStore(
     (selector: (s: MockFCState) => unknown) =>
       selector({ input, setInput, resetInput })
   )
+  vi.mocked(useFCInputStore.getState).mockReturnValue({ input, setInput, resetInput })
 }
 
 // Wrapper providing TooltipProvider context for all tests

@@ -1,3 +1,4 @@
+import { downloadCsv } from '@/lib/downloadBlob'
 import type { FabricBOM, FabricCounts, HPCBOM } from '@/domain/schemas/hpc-bom'
 import { railCore } from '@/domain/engine/hpc/rail-groups'
 import { buildCsvRows, wrapCsvValue } from './exportCsv'
@@ -88,11 +89,5 @@ export function buildHPCCsvString(bom: HPCBOM): string {
 
 /** Triggers a browser download of the HPC BOM as netstack-hpc-bom.csv. */
 export function downloadHPCBomCsv(bom: HPCBOM): void {
-  const blob = new Blob([buildHPCCsvString(bom)], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'netstack-hpc-bom.csv'
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadCsv(buildHPCCsvString(bom), 'netstack-hpc-bom.csv')
 }

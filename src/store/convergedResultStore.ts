@@ -24,8 +24,8 @@ useConvergedInputStore.subscribe((state) => {
     const bom = calculateConvergedBOM(state.input)
     useConvergedResultStore.setState({ bom, violations: bom.violations })
   } catch {
-    // If calculateConvergedBOM throws (invalid input), keep previous state
-    // This handles edge cases during partial form updates
+    // Clear the result, so an old one cannot be exported with the new input
+    useConvergedResultStore.setState({ bom: null, violations: [] })
   }
 })
 

@@ -1,3 +1,4 @@
+import { downloadCsv } from '@/lib/downloadBlob'
 import { hostStorageCables } from '@/domain/engine/fc-links'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
 import { wrapCsvValue } from './exportCsv'
@@ -152,12 +153,5 @@ export function buildFCCsvString(bom: FCNetworkBOM): string {
  * Filename: netstack-fc-bom.csv
  */
 export function downloadFCBomCsv(bom: FCNetworkBOM): void {
-  const csv = buildFCCsvString(bom)
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'netstack-fc-bom.csv'
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadCsv(buildFCCsvString(bom), 'netstack-fc-bom.csv')
 }

@@ -1,3 +1,4 @@
+import { downloadCsv } from '@/lib/downloadBlob'
 import type { ConvergedBOM } from '@/domain/schemas/converged-bom'
 import { wrapCsvValue, buildCsvRows } from './exportCsv'
 import { buildFCCsvRows } from './exportFCCsv'
@@ -75,12 +76,5 @@ export function buildConvergedCsvString(bom: ConvergedBOM): string {
  * Filename: netstack-converged-bom.csv
  */
 export function downloadConvergedBomCsv(bom: ConvergedBOM): void {
-  const csv = buildConvergedCsvString(bom)
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'netstack-converged-bom.csv'
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadCsv(buildConvergedCsvString(bom), 'netstack-converged-bom.csv')
 }

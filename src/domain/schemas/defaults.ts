@@ -9,6 +9,7 @@
 import type { SizingInput } from './input';
 import type { ThreeTierSizingInput } from './three-tier-input';
 import type { ConvergedSizingInput } from './converged-input';
+import type { FCSizingInput } from './fc-input';
 import type { HPCSizingInput } from './hpc-input';
 
 /**
@@ -80,6 +81,23 @@ export const DEFAULT_THREE_TIER_INPUT: ThreeTierSizingInput = {
   rackPitchMm: 600,
   racksAdjacent: true,
   patchPanelDistanceM: 1,
+};
+
+/** Default FC SAN sizing input. */
+export const DEFAULT_FC_INPUT: FCSizingInput = {
+  racks: [
+    { serverCount: 16 },
+    { serverCount: 16 },
+    { serverCount: 16 },
+  ],
+  hbaPortsPerServer: 2,
+  storageTargetPorts: 4,
+  storageArrayCount: 1,
+  fcSwitchModel: 'G720',
+  islPortsPerSwitch: 4,
+  rackSize: '42U',
+  serverUHeight: '1U',
+  preferredGeneration: 'any',
 };
 
 /**

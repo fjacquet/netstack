@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useInputStore } from '@/store/inputStore'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
+import { useInputSync } from './useInputSync'
 import {
   Form,
   FormField,
@@ -76,6 +77,18 @@ interface FormValues {
   patchPanelDistanceM: number
 }
 
+/** Typed numbers, sent to the store together after a short pause */
+const NUMBER_FIELDS = [
+  'portsPerServerFrontend',
+  'portsPerServerBackend',
+  'activeUplinksPerLeaf',
+  'activeUplinksPerAccess',
+  'activeUplinksPerAggregation',
+  'borderLeafCount',
+  'rackPitchMm',
+  'patchPanelDistanceM',
+] as const
+
 export function EthInputAccordion() {
   const { t } = useTranslation()
   const { input, setInput } = useInputStore(
@@ -114,8 +127,6 @@ export function EthInputAccordion() {
     mode: 'onChange',
   })
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
   // Watch topology to conditionally render fields
   const currentTopology = form.watch('topology')
 
@@ -134,87 +145,14 @@ export function EthInputAccordion() {
     }
   }, [currentLeafModel, maxUplinks, form, setInput])
 
-  useEffect(() => {
-    const subscription = form.watch((values, { name }) => {
-      const v = values as Partial<FormValues>
-
-      if (name === 'rackCount') {
-        if (debounceRef.current) clearTimeout(debounceRef.current)
-        debounceRef.current = setTimeout(() => {
-          const newCount = Math.max(1, Math.min(200, Number(v.rackCount ?? 1)))
-          const currentServers = form.getValues('rackServers') ?? []
-          let newServers: number[]
-          if (newCount > currentServers.length) {
-            newServers = [
-              ...currentServers,
-              ...Array(newCount - currentServers.length).fill(16),
-            ]
-          } else {
-            newServers = currentServers.slice(0, newCount)
-          }
-          form.setValue('rackServers', newServers)
-          setInput({ racks: newServers.map((serverCount) => ({ serverCount })) })
-        }, 150)
-        return
-      }
-
-      if (name?.startsWith('rackServers.')) {
-        if (debounceRef.current) clearTimeout(debounceRef.current)
-        debounceRef.current = setTimeout(() => {
-          const servers = form.getValues('rackServers') ?? []
-          setInput({ racks: servers.map((serverCount) => ({ serverCount: Number(serverCount) || 0 })) })
-        }, 150)
-        return
-      }
-
-      if (
-        name === 'portsPerServerFrontend' ||
-        name === 'portsPerServerBackend' ||
-        name === 'activeUplinksPerLeaf' ||
-        name === 'activeUplinksPerAccess' ||
-        name === 'activeUplinksPerAggregation' ||
-        name === 'rackPitchMm' ||
-        name === 'patchPanelDistanceM'
-      ) {
-        if (debounceRef.current) clearTimeout(debounceRef.current)
-        debounceRef.current = setTimeout(() => {
-          const numVal = Number(v[name as keyof FormValues])
-          if (!isNaN(numVal)) {
-            setInput({ [name]: numVal })
-          }
-        }, 150)
-        return
-      }
-
-      // Select inputs: immediate update
-      const {
-        rackCount: _rc, rackServers: _rs,
-        portsPerServerFrontend: _pf, portsPerServerBackend: _pb,
-        activeUplinksPerLeaf: _au, activeUplinksPerAccess: _ua,
-        activeUplinksPerAggregation: _uag,
-        rackPitchMm: _rpm, patchPanelDistanceM: _ppd,
-        ...rest
-      } = v as FormValues
-      const validRest = Object.fromEntries(
-        Object.entries(rest).filter(([, val]) => val !== undefined && val !== null && String(val) !== '')
-      )
-      if (Object.keys(validRest).length > 0) {
-        setInput(validRest)
-      }
-    })
-
-    return () => {
-      subscription.unsubscribe()
-      if (debounceRef.current) clearTimeout(debounceRef.current)
-    }
-  }, [form, setInput])
+  const { onBlur } = useInputSync(form, () => useInputStore.getState().input, setInput, NUMBER_FIELDS)
 
   const watchedRackServers = form.watch('rackServers') ?? []
   const totalServers = watchedRackServers.reduce((sum, c) => sum + (Number(c) || 0), 0)
 
   return (
     <Form {...form}>
-      <form>
+      <form onBlur={onBlur}>
         <Accordion type="multiple" defaultValue={["rack-config", "switch-selection", "advanced"]} className="w-full">
 
           {/* === Section 1: Rack Configuration === */}

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { createLazyStorage } from './lazyStorage'
+import { clampEthInput, parseEthInput } from '@/domain/schemas/parse-input'
 import type { SizingInput } from '@/domain/schemas/input'
 import { DEFAULT_ETH_INPUT } from '@/domain/schemas/defaults'
 
@@ -21,7 +22,7 @@ export const useInputStore = create<InputState>()(
     (set) => ({
       input: DEFAULT_INPUT,
       setInput: (partial) =>
-        set((state) => ({ input: { ...state.input, ...partial } })),
+        set((state) => ({ input: clampEthInput({ ...state.input, ...partial }) })),
       resetInput: () => set({ input: DEFAULT_INPUT }),
     }),
     {
@@ -73,7 +74,8 @@ export const useInputStore = create<InputState>()(
 
         return {
           ...current,
-          input: migratedInput,
+          // Out-of-range numbers are corrected; input that still does not fit falls back to defaults
+          input: parseEthInput(migratedInput) ?? DEFAULT_INPUT,
         };
       },
     }

@@ -19,6 +19,8 @@ function AppContent() {
   const { t } = useTranslation()
   const [mode, setMode] = useState<AppMode>('ethernet')
   const [profilesOpen, setProfilesOpen] = useState(false)
+  /** Goes up on each profile load: the forms copy their values once, so they are rebuilt */
+  const [loads, setLoads] = useState(0)
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
@@ -37,6 +39,7 @@ function AppContent() {
         onModeChange={setMode}
         profilesOpen={profilesOpen}
         onToggleProfiles={() => setProfilesOpen((v) => !v)}
+        onProfileLoaded={() => setLoads((n) => n + 1)}
       />
       <nav aria-label="page navigation" className="border-b px-4 h-11 flex items-center gap-1">
         <NavLink
@@ -77,7 +80,7 @@ function AppContent() {
       </nav>
       <main className="flex-1 overflow-auto">
         <Routes>
-          <Route path="/input" element={<InputPage mode={mode} />} />
+          <Route path="/input" element={<InputPage key={loads} mode={mode} />} />
           <Route path="/" element={<ResultsPage mode={mode} />} />
           <Route path="/topology" element={
             mode === 'fc' ? <FCTopologyTab /> : mode === 'converged' ? <ConvergedTopologyTab /> : mode === 'hpc' ? <HPCTopologyTab /> : <TopologyTab />
