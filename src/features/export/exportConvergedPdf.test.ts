@@ -26,6 +26,7 @@ const mockEthernetBom: NetworkBOM = {
   serverOobCables: 44,
   sfp28Count: 0,
   qsfp28Count: 0,
+  borderLeafCables: 0,
   vltCables: 2,
   oversubscriptionRatio: 3,
   switchPositioning: 'ToR',

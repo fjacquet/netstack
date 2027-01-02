@@ -367,6 +367,13 @@ function ThreeTierBOMContent({ bom, violations, existingCoreDeployed }: { bom: T
                   <TableCell>{bom.serverOobCables}</TableCell>
                   <TableCell>—</TableCell>
                 </TableRow>
+                {bom.borderLeafCables > 0 && (
+                  <TableRow>
+                    <TableCell>{t('bom.borderLeafCables')}</TableCell>
+                    <TableCell>{bom.borderLeafCables}</TableCell>
+                    <TableCell>{bom.cableSchedule ? lengthLabel(bom.cableSchedule.accessAggregationSkuM, t) : '—'}</TableCell>
+                  </TableRow>
+                )}
                 <TableRow>
                   <TableCell>{t('threeTier.vltCables')}</TableCell>
                   <TableCell>{bom.vltCables}</TableCell>
@@ -738,6 +745,14 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
                   <TableCell>{bom.serverOobCables}</TableCell>
                   <TableCell>—</TableCell>
                 </TableRow>
+                {bom.borderLeafCables > 0 && (
+                  <TableRow>
+                    <TableCell>{t('bom.borderLeafCables')}</TableCell>
+                    <TableCell>{cableCategory100G}</TableCell>
+                    <TableCell>{bom.borderLeafCables}</TableCell>
+                    <TableCell>{bom.cableSchedule ? lengthLabel(bom.cableSchedule.leafSpineSkuM, t) : '—'}</TableCell>
+                  </TableRow>
+                )}
                 <TableRow>
                   <TableCell>VLT Interconnect</TableCell>
                   <TableCell>QSFP28-DD</TableCell>

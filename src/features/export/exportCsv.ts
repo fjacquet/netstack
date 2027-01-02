@@ -65,6 +65,10 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
     'QSFP28-DD',
   ])
 
+  if (bom.borderLeafCables > 0) {
+    rows.push(['Cable', 'Border Leaf', 'Border Leaf', String(bom.borderLeafCables), 'each', '100G', cableLabel])
+  }
+
   // Transceivers (only for fiber — DAC/AOC are integrated)
   if (bom.sfp28Count > 0) {
     rows.push([
@@ -119,6 +123,17 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
       '100G',
       'SKU: ' + cableLengthText(bom.cableSchedule.vltSkuM),
     ])
+    if (bom.borderLeafCables > 0) {
+      rows.push([
+        'Cable Schedule',
+        'Border Leaf',
+        'Border Leaf',
+        String(bom.borderLeafCables),
+        'each',
+        '100G',
+        'SKU: ' + cableLengthText(bom.cableSchedule.leafSpineSkuM),
+      ])
+    }
   }
 
   // Violation notes as informational rows

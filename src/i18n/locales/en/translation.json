@@ -290,6 +290,7 @@
     "colCableCategory": "Category",
     "colCableLength": "Length",
     "lengthCustom": "{{m}}m (over {{max}} m: measure on site)",
+    "borderLeafCables": "Border Leaf Cables",
     "roleLeaf": "Leaf (ToR)",
     "roleSpine": "Spine",
     "roleOob": "OOB",
@@ -555,6 +556,7 @@
     "links": {
       "serverLeaf": "Server to leaf",
       "leafSpine": "Leaf to spine",
+      "borderLeaf": "Border leaf uplinks",
       "vlt": "VLT",
       "oob": "Out-of-band",
       "accessAgg": "Access to aggregation",

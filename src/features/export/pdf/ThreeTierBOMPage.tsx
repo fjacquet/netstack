@@ -121,6 +121,9 @@ export function ThreeTierBOMPage({ bom }: ThreeTierBOMPageProps) {
     ['Server-OOB (RJ45)', 'Server-OOB', bom.serverOobCables],
     ['VLT Interconnect (QSFP28-DD)', 'VLT', bom.vltCables],
   ]
+  if (bom.borderLeafCables > 0) {
+    cableRows.push([`Border Leaf (${cableTypeLabel})`, 'Border Leaf', bom.borderLeafCables])
+  }
 
   return (
     <Page size="A4" style={styles.page}>

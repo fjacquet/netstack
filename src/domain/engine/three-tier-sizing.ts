@@ -18,6 +18,7 @@
 import { SWITCH_CATALOG } from '../catalog/hardware';
 import { packRacks, switchU, threeTierNetworkUnits } from './rack-packing';
 import { dacLimitM, worstDacLink, deriveRackHeightM, computeThreeTierLengthsM, interRackCableLengthM } from './cable-length';
+import { borderLinksPerSwitch } from './sizing';
 import type { SwitchSpec } from '../catalog/types';
 import type { ThreeTierSizingInput } from '../schemas/three-tier-input';
 import type { ThreeTierBOM } from '../schemas/three-tier-bom';
@@ -82,20 +83,21 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
     : 2;
 
   // --- TENG-04: Core Switches ---
-  // ceil(totalAggrUplinks / coreDownlinks), min 2 for redundancy
-  // Core has no upstream, so all ports are downlinks.
+  // Smallest count (min 2 for redundancy) whose ports hold every aggregation and border leaf uplink.
+  // Core has no upstream, so all ports are downlinks. A border leaf links once to each core switch,
+  // so its demand grows with the count, up to its uplink ports.
   const totalAggrUplinks = aggregationSwitches * effectiveUplinksPerAggr;
-  const coreSwitches = CORE.downlinkPorts > 0
-    ? Math.max(2, Math.ceil(totalAggrUplinks / CORE.downlinkPorts))
-    : 2;
+  const borderLeafSwitches = input.borderLeafModel !== 'none' ? input.borderLeafCount : 0;
+  const coreDemand = (cores: number): number =>
+    totalAggrUplinks + borderLeafSwitches * borderLinksPerSwitch(input.borderLeafModel, cores);
+  let coreSwitches = 2;
+  while (coreSwitches * CORE.downlinkPorts < coreDemand(coreSwitches)) coreSwitches++;
+  const borderLeafCables = coreDemand(coreSwitches) - totalAggrUplinks;
 
   // --- OOB Switches ---
   const oobPortsRequired = maxServersPerRack * input.portsPerServerBackend + 2;
   const oobSwitchesPerRack = Math.ceil(oobPortsRequired / OOB.downlinkPorts);
   const oobSwitches = racks * oobSwitchesPerRack;
-
-  // --- Border Leaf Switches ---
-  const borderLeafSwitches = input.borderLeafModel !== 'none' ? input.borderLeafCount : 0;
 
   // --- Network Racks ---
   const rackSizeU = parseInt(input.rackSize);
@@ -137,7 +139,8 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
   const qsfp28Count =
     (isFiber && ACCESS.downlinkSpeedGbE === 100 ? 2 * serverAccessCables : 0) +
     (isFiber && accessUplinkSpeed === 100 ? 2 * accessAggrCables : 0) +
-    (isFiber && aggrCoreSpeed === 100 ? 2 * aggrCoreCables : 0);
+    (isFiber && aggrCoreSpeed === 100 ? 2 * aggrCoreCables : 0) +
+    (isFiber ? 2 * borderLeafCables : 0); // every border leaf model has 100G uplinks
   const qsfp56ddCount = isFiber && aggrCoreSpeed === 400 ? 2 * aggrCoreCables : 0;
 
   // --- Cable Schedule (Phase 26, CABLE-03) ---
@@ -166,10 +169,10 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
 
   // CORE_CAPACITY_EXCEEDED
   const totalCoreDownlinks = coreSwitches * CORE.downlinkPorts;
-  if (totalAggrUplinks > totalCoreDownlinks) {
+  if (coreDemand(coreSwitches) > totalCoreDownlinks) {
     violations.push({
       code: 'CORE_CAPACITY_EXCEEDED',
-      aggrUplinks: totalAggrUplinks,
+      aggrUplinks: coreDemand(coreSwitches),
       coreDownlinks: totalCoreDownlinks,
     });
   }
@@ -250,6 +253,7 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
     serverAccessCables,
     accessAggrCables,
     aggrCoreCables,
+    borderLeafCables,
     serverOobCables,
     vltCables,
     sfp28Count,

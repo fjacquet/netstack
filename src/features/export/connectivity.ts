@@ -90,6 +90,9 @@ const uplinkOf = (m: keyof typeof SWITCH_CATALOG): number => {
   return s.uplinkSpeedGbE ?? s.downlinkSpeedGbE
 }
 
+const borderRow = (count: number, i: EthInput & { borderLeafModel: NetworkBOM['input']['borderLeafModel'] }, distanceM: number) =>
+  ethLink('borderLeaf', count, i.borderLeafModel === 'none' ? 100 : uplinkOf(i.borderLeafModel), i, distanceM)
+
 const present = (rows: ConnectivityRow[]) => rows.filter((r) => r.count > 0)
 
 export function ethernetConnectivityRows(bom: NetworkBOM): ConnectivityRow[] {
@@ -99,6 +102,7 @@ export function ethernetConnectivityRows(bom: NetworkBOM): ConnectivityRow[] {
   return present([
     ethLink('serverLeaf', bom.serverLeafCables, leaf.downlinkSpeedGbE, i, s?.serverLeafSkuM ?? bom.recommendedCableLengthM),
     ethLink('leafSpine', bom.leafSpineCables, uplinkOf(i.leafModel), i, s?.leafSpineSkuM ?? bom.recommendedCableLengthM),
+    borderRow(bom.borderLeafCables, i, s?.leafSpineSkuM ?? bom.recommendedCableLengthM),
     vltRow(bom.vltCables, s?.vltSkuM ?? 1),
     oobRow(bom.serverOobCables),
   ])
@@ -113,6 +117,7 @@ export function threeTierConnectivityRows(bom: ThreeTierBOM): ConnectivityRow[] 
     ethLink('serverLeaf', bom.serverAccessCables, access.downlinkSpeedGbE, i, s?.serverAccessSkuM ?? m),
     ethLink('accessAgg', bom.accessAggrCables, uplinkOf(i.accessModel), i, s?.accessAggregationSkuM ?? m),
     ethLink('aggCore', bom.aggrCoreCables, uplinkOf(i.aggregationModel), i, s?.aggregationCoreSkuM ?? m),
+    borderRow(bom.borderLeafCables, i, s?.accessAggregationSkuM ?? m),
     vltRow(bom.vltCables, 1),
     oobRow(bom.serverOobCables),
   ])

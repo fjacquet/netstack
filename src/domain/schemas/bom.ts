@@ -86,7 +86,7 @@ export const NetworkBOMSchema = z.object({
   networkRacks: z.number().int().min(0),
   /** Number of leaf switches: 2 × racks (redundant ToR pair) */
   leafSwitches: z.number().int().min(0),
-  /** Number of spine switches: max(uplinkPorts, ceil(leafSwitches / spinePortCount)) */
+  /** Number of spine switches: max(2, ceil((leafs + border leafs) / spine ports)), ADR-0011 */
   spineSwitches: z.number().int().min(0),
   /** Number of OOB switches: racks × ceil(oobPortsRequired / 48) */
   oobSwitches: z.number().int().min(0),
@@ -94,6 +94,8 @@ export const NetworkBOMSchema = z.object({
   borderLeafSwitches: z.number().int().min(0),
   /** Leaf-to-spine cables: leafSwitches × uplinkPorts (link model, not port sum) */
   leafSpineCables: z.number().int().min(0),
+  /** Border-leaf-to-spine cables: each border leaf links once to each spine, up to its uplink ports */
+  borderLeafCables: z.number().int().min(0),
   /** Server-to-leaf cables: one per server */
   serverLeafCables: z.number().int().min(0),
   /** Server-to-OOB cables: totalServers + leafSwitches */

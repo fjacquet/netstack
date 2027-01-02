@@ -74,6 +74,10 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
     'QSFP28-DD',
   ])
 
+  if (bom.borderLeafCables > 0) {
+    rows.push(['Cable', 'Border Leaf', 'Border Leaf', String(bom.borderLeafCables), 'each', '100G', cableLabel])
+  }
+
   // Transceivers (only for fiber -- DAC/AOC are integrated)
   if (bom.sfp28Count > 0) {
     rows.push([
@@ -139,6 +143,17 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
       conn,
       'SKU: ' + cableLengthText(bom.cableSchedule.aggregationCoreSkuM),
     ])
+    if (bom.borderLeafCables > 0) {
+      rows.push([
+        'Cable Schedule',
+        'Border Leaf',
+        'Border Leaf',
+        String(bom.borderLeafCables),
+        'each',
+        '100G',
+        'SKU: ' + cableLengthText(bom.cableSchedule.accessAggregationSkuM),
+      ])
+    }
   }
 
   // Violation notes

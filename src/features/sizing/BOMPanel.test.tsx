@@ -40,6 +40,7 @@ function makeBom(overrides: Partial<NetworkBOM> = {}): NetworkBOM {
     serverOobCables: 54,
     sfp28Count: 0,
     qsfp28Count: 0,
+    borderLeafCables: 0,
     vltCables: 3,
     oversubscriptionRatio: 2.4,
     switchPositioning: 'ToR',

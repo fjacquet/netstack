@@ -24,6 +24,7 @@ const mockThreeTierBom: ThreeTierBOM = {
   accessAggrCables: 16,
   aggrCoreCables: 8,
   serverOobCables: 44,
+  borderLeafCables: 0,
   vltCables: 2,
   sfp28Count: 0,
   qsfp28Count: 0,
