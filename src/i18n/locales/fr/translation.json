@@ -71,14 +71,6 @@
     "emptyBody": "Configurez votre réseau dans la page Entrées, puis revenez ici pour voir votre nomenclature.",
     "placeholder": "Les resultats apparaitront ici apres la saisie des parametres."
   },
-  "placeholders": {
-    "topologyHeading": "Diagramme de topologie",
-    "topologyBody": "Le diagramme de topologie Leaf-Spine sera disponible apres la saisie des parametres.",
-    "rackElevationHeading": "Vue Baie",
-    "rackElevationBody": "La vue baie sera disponible dans une phase ulterieure.",
-    "exportHeading": "Export",
-    "exportBody": "L'export CSV et PDF sera disponible dans une phase ulterieure."
-  },
   "validation": {
     "serverCountRequired": "Saisir un nombre de serveurs",
     "serverCountMin": "Le nombre de serveurs doit etre au minimum 1",

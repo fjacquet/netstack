@@ -445,7 +445,7 @@ Click the **folder icon** (🗁) in the top bar. A panel slides down below the t
 
 ### Saving a Profile
 
-1. In the profile manager panel, type a name for your configuration (e.g., "DC-North 200 servers").
+1. In the profile manager panel, type a name for your configuration, up to 100 characters (e.g., "DC-North 200 servers").
 2. Click **Save**. The current inputs for the active mode are saved immediately.
 3. If a profile with the same name already exists, it is **overwritten** (upsert pattern).
 

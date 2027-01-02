@@ -71,14 +71,6 @@
     "emptyBody": "Configure your network in the Inputs page, then return here to see your BOM.",
     "placeholder": "Results will appear here once you enter sizing parameters."
   },
-  "placeholders": {
-    "topologyHeading": "Topology Diagram",
-    "topologyBody": "The Leaf-Spine topology diagram will be available after sizing parameters are entered.",
-    "rackElevationHeading": "Rack Elevation",
-    "rackElevationBody": "The rack elevation view will be available in a future phase.",
-    "exportHeading": "Export",
-    "exportBody": "Export to CSV and PDF will be available in a future phase."
-  },
   "validation": {
     "serverCountRequired": "Enter a server count",
     "serverCountMin": "Server count must be at least 1",
