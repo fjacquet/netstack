@@ -28,7 +28,7 @@ Added on 2027-01-02, after the user pointed out that the closed back hid where t
 - The back of every cabinet is open. A "Back and cables" button turns the view around; "Front" returns.
 - Every cable of the parts list is drawn, coloured by use, with a legend: servers, management, switch pair, uplinks, Fibre Channel, HPC fabric. Links between racks show both ends, going up to an overhead tray; cables of equipment that is in no drawn rack (storage arrays, HPC frontend spines, HPC switches already deployed) only show one end. HPC links are drawn one by one, even when one copper cable carries two.
 - `three/rackCables.ts` derives the cables from the BOM, and its tests compare them with the BOM quantities in every mode.
-- Cable paths are illustrative: tidy bundles, not a cabling plan. Switch ports are drawn on the front, and cables reach the switches from the back.
+- Cable paths are illustrative: tidy bundles, not a cabling plan. Switches hang on the back rails, ports towards the back, and each cable ends on a drawn port (changed on 2027-01-02 after the user pointed out that ports in front and cables at the back did not match). Bundles climb along the cabinet sides. `three/rackLayout.ts` holds this geometry.
 
 ## Parts
 - `src/store/rackViewStore.ts` — the persisted 2D/3D choice
