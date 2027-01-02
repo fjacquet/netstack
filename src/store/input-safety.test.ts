@@ -25,6 +25,17 @@ describe('input safety', () => {
     expect(useInputStore.getState().input.racks).toEqual([{ serverCount: 7 }, { serverCount: 0 }])
   })
 
+  it.each([
+    ['version 6, one total', 6, { totalServers: 100, serversPerRack: 40, leafModel: 'S5224F-ON' }, [40, 40, 20]],
+    ['version 8, before rack distances', 8, { racks: [{ serverCount: 40 }], leafModel: 'S5224F-ON' }, [40]],
+  ])('input stored by an older release is kept (%s)', async (_n, version, input, servers) => {
+    save('netstack-input', version, input)
+    const { useInputStore } = await import('./inputStore')
+    const state = useInputStore.getState().input
+    expect(state.racks.map((r) => r.serverCount)).toEqual(servers)
+    expect(state).toMatchObject({ leafModel: 'S5224F-ON', rackPitchMm: 600 })
+  })
+
   it('unreadable stored input falls back to defaults', async () => {
     save('netstack-fc-input', 1, { fcSwitchModel: 'G620' })
     save('netstack-converged-input', 1, { leafModel: 'nope' })

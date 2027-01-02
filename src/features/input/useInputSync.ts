@@ -24,12 +24,14 @@ export function useInputSync<F extends RackFields, I extends SyncedInput>(
   numberFields: readonly string[],
 ): { onBlur: (e: FocusEvent) => void } {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const flush = useRef(() => {})
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: getInput and numberFields are constants of each form
   useEffect(() => {
     const set = (name: string, value: unknown) => form.setValue(name as Path<F>, value as PathValue<F, Path<F>>)
 
     const commit = () => {
+      if (timer.current) clearTimeout(timer.current)
       timer.current = null
       const values = form.getValues() as RackFields
       const stored = getInput().racks
@@ -42,6 +44,10 @@ export function useInputSync<F extends RackFields, I extends SyncedInput>(
         return value === null ? [] : [[name, value]]
       })
       setInput({ racks: servers.map((serverCount) => ({ serverCount })), ...Object.fromEntries(numbers) } as Partial<I>)
+    }
+
+    flush.current = () => {
+      if (timer.current) commit()
     }
 
     const subscription = form.watch((values, { name }) => {
@@ -59,11 +65,7 @@ export function useInputSync<F extends RackFields, I extends SyncedInput>(
 
     return () => {
       subscription.unsubscribe()
-      // Leaving the page must not lose the last edit
-      if (timer.current) {
-        clearTimeout(timer.current)
-        commit()
-      }
+      flush.current() // leaving the page must not lose the last edit
     }
   }, [form, setInput])
 
@@ -71,16 +73,16 @@ export function useInputSync<F extends RackFields, I extends SyncedInput>(
     onBlur: (e) => {
       const name = (e.target as HTMLInputElement).name
       if (!name) return
-      setTimeout(() => {
-        const input = getInput() as SyncedInput & Record<string, unknown>
-        const rack = /^rackServers\.(\d+)$/.exec(name)
-        const used = rack ? input.racks[Number(rack[1])]?.serverCount
-          : name === 'rackCount' ? input.racks.length
-          : numberFields.includes(name) ? input[name] : undefined
-        if (used !== undefined && form.getValues(name as Path<F>) !== used) {
-          form.setValue(name as Path<F>, used as PathValue<F, Path<F>>)
-        }
-      }, DEBOUNCE_MS + 50)
+      // Save what was typed first: only then is the stored value the one to show
+      flush.current()
+      const input = getInput() as SyncedInput & Record<string, unknown>
+      const rack = /^rackServers\.(\d+)$/.exec(name)
+      const used = rack ? input.racks[Number(rack[1])]?.serverCount
+        : name === 'rackCount' ? input.racks.length
+        : numberFields.includes(name) ? input[name] : undefined
+      if (used !== undefined && form.getValues(name as Path<F>) !== used) {
+        form.setValue(name as Path<F>, used as PathValue<F, Path<F>>)
+      }
     },
   }
 }

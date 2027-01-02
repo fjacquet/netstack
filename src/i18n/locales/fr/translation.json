@@ -342,7 +342,7 @@
     "saveSuccess": "Profil enregistre",
     "deleteConfirm": "Supprimer le profil \"{{name}}\" ?",
     "invalidProfile": "Le profil \"{{name}}\" n'est pas valide pour cette version et n'a pas été chargé.",
-    "storageFailed": "La configuration « {{name}} » n'a pas pu être enregistrée : le navigateur a refusé la modification. Libérez de l'espace ou quittez la navigation privée, puis réessayez.",
+    "storageFailed": "La modification de « {{name}} » n'a pas pu être enregistrée : le navigateur l'a refusée. Libérez de l'espace ou quittez la navigation privée, puis réessayez.",
     "deleteSuccess": "Profil supprime",
     "loadSuccess": "Profil \"{{name}}\" charge",
     "emptyList": "Aucun profil enregistre",

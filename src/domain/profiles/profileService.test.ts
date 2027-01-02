@@ -260,6 +260,9 @@ describe('profiles are never lost', () => {
     saveProfile({ name: 'A', mode: 'ethernet', inputState: input });
     expect(localStorage.getItem('netstack-profiles-backup')).toBe('{broken');
     expect(names()).toEqual(['A']);
+    localStorage.setItem(KEY, '{broken again');
+    saveProfile({ name: 'B', mode: 'ethernet', inputState: input });
+    expect(localStorage.getItem('netstack-profiles-backup')).toBe('{broken'); // the first copy is kept
   });
 
   it('a save the browser refuses is reported', () => {
