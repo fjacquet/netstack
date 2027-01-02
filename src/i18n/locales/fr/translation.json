@@ -127,6 +127,8 @@
     "view3dHint": "Glissez pour tourner, molette pour zoomer, cliquez sur une baie pour la voir de près",
     "view3dAll": "Toutes les baies",
     "view3dRear": "Arrière et câbles",
+    "view3dDirectorsFront": "Tourner les directors : ports à l'avant",
+    "view3dDirectorsRear": "Tourner les directors : ports à l'arrière",
     "view3dFront": "Avant",
     "cable": {
       "data": "Serveurs",

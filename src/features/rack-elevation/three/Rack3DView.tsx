@@ -19,12 +19,14 @@ interface Rack3DViewProps {
   focused: string | null
   /** Seen from the back, where the cables are */
   rear: boolean
+  /** FC directors have their ports in front instead of at the back */
+  directorsFront: boolean
   /** A rack was clicked */
   onPick: (key: string) => void
 }
 
 /** Every rack of the design in 3D. View only: devices are moved in the 2D view. */
-export default function Rack3DView({ racks, focused, rear, onPick }: Rack3DViewProps) {
+export default function Rack3DView({ racks, focused, rear, directorsFront, onPick }: Rack3DViewProps) {
   const { t, i18n } = useTranslation()
   const dark = useSyncExternalStore(onThemeChange, isDark)
   /** Goes up when the graphics context comes back after a GPU reset: the scene is rebuilt */
@@ -66,7 +68,7 @@ export default function Rack3DView({ racks, focused, rear, onPick }: Rack3DViewP
   }, [dark, i18n.language, restored])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a rebuilt scene needs its racks again
-  useEffect(() => scene.current?.setRacks(racks), [racks, dark, i18n.language, restored])
+  useEffect(() => scene.current?.setRacks(racks, directorsFront), [racks, directorsFront, dark, i18n.language, restored])
   // biome-ignore lint/correctness/useExhaustiveDependencies: same, for the camera
   useEffect(() => scene.current?.focus(focused, rear), [focused, rear, dark, i18n.language, restored])
 

@@ -430,7 +430,7 @@ Click **3D** at the top right of the Rack Elevation page to see every rack of th
 - Drag to turn, scroll or pinch to zoom.
 - Click a rack, or choose it in the dropdown, to bring it to the front. The button at the top right does the same for the rack selected in the dropdown, and **All racks** goes back to the whole row. For a rack of a back row, the rows in front are hidden.
 - Point at a device to see its name, model and position.
-- **Back and cables** turns to the open back of the racks. Every cable of the parts list is drawn, coloured by use. Switches hang on the back rails with their ports towards you, and each cable ends on a port. Links to other racks go up to the overhead tray. The paths are illustrative, not a cabling plan.
+- **Back and cables** turns to the open back of the racks. Every cable of the parts list is drawn, coloured by use. Switches hang on the back rails with their ports towards you, and each cable ends on a port. When the design has FC directors (`X7-4`, `X7-8`, `X8-4`, `X8-8`), a button mounts them with their ports in front or at the back; the choice is remembered in this browser. Links to other racks go up to the overhead tray. The paths are illustrative, not a cabling plan.
   - Only equipment that stands in a drawn rack has cables: storage arrays, the spines of the HPC frontend, HPC switches already deployed, and servers that do not fit in their rack are not shown.
   - HPC links are drawn one by one, while one copper cable of the parts list can carry two links. One management switch is drawn per rack, even when the parts list orders more.
 

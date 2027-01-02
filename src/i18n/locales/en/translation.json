@@ -127,6 +127,8 @@
     "view3dHint": "Drag to turn, scroll to zoom, click a rack to see it up close",
     "view3dAll": "All racks",
     "view3dRear": "Back and cables",
+    "view3dDirectorsFront": "Turn directors: ports in front",
+    "view3dDirectorsRear": "Turn directors: ports at the back",
     "view3dFront": "Front",
     "cable": {
       "data": "Servers",
