@@ -2,13 +2,15 @@ import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useHPCResultStore } from '@/store/hpcResultStore'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { buildRackDevices } from './utils/buildRackDevices'
 import { buildHPCNetworkRackDevices } from './utils/buildHPCNetworkRackDevices'
 import { RackFrame } from './RackFrame'
 import { RackCapacityBadge } from './RackCapacityBadge'
+import { RackStage } from './RackStage'
+import { RackViewToggle } from './RackViewToggle'
+import { hpcRacks } from './three/rackRow'
 import type { HPCBOM } from '@/domain/schemas/hpc-bom'
 import type { RackDevice } from './types'
 
@@ -83,12 +85,11 @@ export function HPCRackElevationTab() {
           </SelectContent>
         </Select>
         <RackCapacityBadge usedU={usedU} totalU={rackUnits} />
+        <RackViewToggle />
       </div>
-      <ScrollArea className="flex-1">
-        <div className="py-6">
-          <RackFrame devices={devices} rackUnits={rackUnits} onReorder={(d) => setReordered({ bom, key: selected, devices: d })} overflow={usedU > rackUnits} />
-        </div>
-      </ScrollArea>
+      <RackStage design={bom} racks={() => hpcRacks(bom)} selected={selected} onSelect={setChoice}>
+        <RackFrame devices={devices} rackUnits={rackUnits} onReorder={(d) => setReordered({ bom, key: selected, devices: d })} overflow={usedU > rackUnits} />
+      </RackStage>
     </div>
   )
 }

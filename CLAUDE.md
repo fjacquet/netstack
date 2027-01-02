@@ -163,6 +163,7 @@ NICs: NVIDIA ConnectX-6 (3 variants incl. Dx), ConnectX-7 (3), ConnectX-8 (3), C
 - **Theme** — light/dark mode with system preference detection; style C tokens in src/index.css: role colours `--role-<name>` (+ `-to`), `bg-role-*` / `role-gradient-*`; white text AA guarded by src/index.css.test.ts.
 - **`vite-plugin-pwa`** — PWA with Workbox service worker, prompt-based updates for offline support.
 - **FC parallel domain** — separate catalog/schemas/engine per ADR-0009, no shared generics between Ethernet and FC.
+- **3D rack view** — `src/features/rack-elevation/three/`, plain `three` (no React wrapper), lazy-loaded through `RackStage`; off by default (`rackViewStore`). Racks come from the same builders as 2D (`rackRow.ts`).
 - **Switch positioning** — ToR/MoR/BoR selector affects rack elevation layout and cable distance advisory.
 
 ## Planning

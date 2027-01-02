@@ -126,7 +126,16 @@
     "serverLabel": "Serveur {{n}}",
     "capacityWithin": "{{used}}U / {{total}}U",
     "capacityExceeded": "{{used}}U / {{total}}U — depassement",
-    "overflowStrip": "+{{over}}U depassement"
+    "overflowStrip": "+{{over}}U depassement",
+    "viewLabel": "Vue des baies",
+    "view3dLabel_one": "Vue 3D de {{count}} baie",
+    "view3dLabel_other": "Vue 3D de {{count}} baies",
+    "view3dFocus": "{{rack}} de près",
+    "view3dFailed": "La vue 3D n'a pas pu être chargée. Vérifiez la connexion et rechargez la page, ou utilisez la vue 2D.",
+    "view3dHint": "Glissez pour tourner, molette pour zoomer, cliquez sur une baie pour la voir de près",
+    "view3dAll": "Toutes les baies",
+    "view3dLoading": "Chargement de la vue 3D…",
+    "view3dUnavailable": "Ce navigateur ne peut pas afficher la 3D (WebGL désactivé ou non pris en charge). Utilisez la vue 2D."
   },
   "export": {
     "heading": "Exporter",

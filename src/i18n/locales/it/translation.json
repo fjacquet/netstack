@@ -126,7 +126,16 @@
     "serverLabel": "Server {{n}}",
     "capacityWithin": "{{used}}U / {{total}}U",
     "capacityExceeded": "{{used}}U / {{total}}U — overflow",
-    "overflowStrip": "+{{over}}U overflow"
+    "overflowStrip": "+{{over}}U overflow",
+    "viewLabel": "Vista rack",
+    "view3dLabel_one": "Vista 3D di {{count}} rack",
+    "view3dLabel_other": "Vista 3D di {{count}} rack",
+    "view3dFocus": "{{rack}} da vicino",
+    "view3dFailed": "Impossibile caricare la vista 3D. Verifica la connessione e ricarica la pagina, oppure usa la vista 2D.",
+    "view3dHint": "Trascina per ruotare, rotella per lo zoom, clicca un rack per vederlo da vicino",
+    "view3dAll": "Tutti i rack",
+    "view3dLoading": "Caricamento della vista 3D…",
+    "view3dUnavailable": "Questo browser non può mostrare il 3D (WebGL disattivato o non supportato). Usa la vista 2D."
   },
   "export": {
     "heading": "Esporta",
