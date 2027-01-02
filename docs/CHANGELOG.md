@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.4.0] - 2027-01-02
+
+### Added
+- **FC directors in the 3D rack view** (`X7-4`, `X7-8`, `X8-4`, `X8-8`) can be mounted with their ports in front or at the back, as sites differ. The button shows up when the design has directors, and the choice is remembered in the browser. Ports are at the back by default. Parts lists are unchanged.
+
 ## [7.3.1] - 2027-01-02
 
 ### Fixed
