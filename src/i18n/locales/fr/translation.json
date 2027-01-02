@@ -126,6 +126,16 @@
     "view3dFailed": "La vue 3D n'a pas pu être chargée. Vérifiez la connexion et rechargez la page, ou utilisez la vue 2D.",
     "view3dHint": "Glissez pour tourner, molette pour zoomer, cliquez sur une baie pour la voir de près",
     "view3dAll": "Toutes les baies",
+    "view3dRear": "Arrière et câbles",
+    "view3dFront": "Avant",
+    "cable": {
+      "data": "Serveurs",
+      "oob": "Administration",
+      "vlt": "Paire de switchs",
+      "uplink": "Liens montants",
+      "fc": "Fibre Channel",
+      "fabric": "Fabric HPC"
+    },
     "view3dLoading": "Chargement de la vue 3D…",
     "view3dUnavailable": "Ce navigateur ne peut pas afficher la 3D (WebGL désactivé ou non pris en charge). Utilisez la vue 2D."
   },

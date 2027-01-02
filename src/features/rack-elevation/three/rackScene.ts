@@ -7,7 +7,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { ROLE_OF } from '@/lib/roleStyle'
 import type { RackDevice } from '../types'
-import { drawFace, drawPlate, faceKey } from './deviceFace'
+import { type CameraView, flightAt } from './cameraFlight'
+import { drawFace, drawPlate, drawRear, faceKey } from './deviceFace'
+import { CABLE_COLORS, type Cable, type CableKind } from './rackCables'
 import { type Rack, floorPositions, rowsInFrontLimit } from './rackRow'
 
 const U = 0.04445
@@ -19,6 +21,14 @@ const HEADER = 0.13
 const FACE_W = 0.4826
 /** Front of the devices, slightly behind the cabinet front */
 const FACE_Z = RACK_D / 2 - 0.06
+const SERVER_D = 0.78
+const SWITCH_D = 0.5
+const depthOf = (d: RackDevice) => (d.role === 'server' ? SERVER_D : SWITCH_D)
+/** Overhead tray, above the back of the racks */
+const TRAY_GAP = 0.22
+const TRAY_Z = -RACK_D / 2 + 0.16
+/** Where each kind of cable climbs, left to right seen from the front: between the servers and the open back */
+const LANE_X: Record<CableKind, number> = { vlt: -0.255, data: -0.215, uplink: -0.13, fabric: 0.03, fc: 0.13, oob: 0.215 }
 
 export type Hover = { x: number; y: number; device: RackDevice; rack: Rack }
 export type SceneOptions = {
@@ -32,8 +42,8 @@ export type SceneOptions = {
 }
 export type RackScene = {
   setRacks: (racks: Rack[]) => void
-  /** Move the camera in front of a rack, or back to the whole row with null */
-  focus: (key: string | null) => void
+  /** Move the camera to a rack, or back to the whole row with null; from the front or the back */
+  focus: (key: string | null, rear: boolean) => void
   dispose: () => void
 }
 
@@ -83,6 +93,10 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   key.shadow.mapSize.set(2048, 2048)
   key.shadow.normalBias = 0.02
   scene.add(key, key.target)
+  // Lights the cabled back; no shadow, so it costs nothing
+  const backLight = new THREE.DirectionalLight('#ffffff', dark ? 0.8 : 1.2)
+  backLight.position.set(0.6, 1, -1)
+  scene.add(backLight)
 
   // ── Content, rebuilt on every design change ──────────────────────────────
   const content = new THREE.Group()
@@ -126,7 +140,6 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
 
   function buildCabinets(box: THREE.BoxGeometry) {
     const steel = own(new THREE.MeshStandardMaterial({ color: dark ? '#3a4154' : '#2c3242', metalness: 0.55, roughness: 0.38, clippingPlanes }))
-    const inner = own(new THREE.MeshStandardMaterial({ color: '#0b0d12', metalness: 0.2, roughness: 0.9, clippingPlanes }))
     const part = (i: number, x: number, y: number, z: number, w: number, h: number, d: number) => ({
       rack: i,
       matrix: new THREE.Matrix4().makeScale(w, h, d).setPosition(centers[i].x + x, y, centers[i].z + z),
@@ -142,17 +155,22 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
         // Mounting rails on both sides of the devices
         part(i, -FACE_W / 2 - 0.012, H / 2, FACE_Z - 0.02, 0.022, H, 0.02),
         part(i, FACE_W / 2 + 0.012, H / 2, FACE_Z - 0.02, 0.022, H, 0.02),
+        part(i, -FACE_W / 2 - 0.012, H / 2, -RACK_D / 2 + 0.03, 0.022, H, 0.02),
+        part(i, FACE_W / 2 + 0.012, H / 2, -RACK_D / 2 + 0.03, 0.022, H, 0.02),
       ]
     })
     instanced(box, steel, shell)
-    instanced(box, inner, racks.map((r, i) => part(i, 0, rackHeight(r) / 2, -RACK_D / 2 + 0.01, RACK_W - 0.02, rackHeight(r), 0.02)))
 
     const plate = own(new THREE.PlaneGeometry(RACK_W * 0.9, RACK_W * 0.15))
     racks.forEach((r, i) => {
       const map = texture(drawPlate(options.plateText(r), racks.length > 40 ? 256 : 768))
-      const mesh = new THREE.Mesh(plate, own(new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, clippingPlanes })))
-      mesh.position.set(centers[i].x, rackHeight(r) - HEADER / 2, centers[i].z + RACK_D / 2 + 0.002)
-      content.add(mesh)
+      const material = own(new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, clippingPlanes }))
+      for (const side of [1, -1]) {
+        const mesh = new THREE.Mesh(plate, material)
+        mesh.position.set(centers[i].x, rackHeight(r) - HEADER / 2, centers[i].z + side * (RACK_D / 2 + 0.002))
+        if (side < 0) mesh.rotation.y = Math.PI
+        content.add(mesh)
+      }
     })
   }
 
@@ -163,7 +181,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
       for (const d of r.devices) {
         // Devices beyond the rack are covered by the capacity alert, as in 2D
         if (d.uSlot < 1 || d.uSlot + d.uHeight - 1 > r.rackU) continue
-        const depth = d.role === 'server' ? 0.78 : 0.5
+        const depth = depthOf(d)
         const h = d.uHeight * U
         const matrix = new THREE.Matrix4()
           .makeScale(FACE_W, h - 0.0022, depth)
@@ -178,7 +196,92 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
       const front = own(new THREE.MeshStandardMaterial({
         map: texture(panel), emissiveMap: texture(glow), emissive: '#ffffff', emissiveIntensity: 1.1, metalness: 0.25, roughness: 0.5, clippingPlanes,
       }))
-      instanced(box, [metal, metal, metal, metal, front, metal], items)
+      const back = own(new THREE.MeshStandardMaterial({ map: texture(drawRear(sample)), metalness: 0.3, roughness: 0.6, clippingPlanes }))
+      instanced(box, [metal, metal, metal, metal, front, back], items)
+    }
+  }
+
+  /** One tray over each row of racks; it hides where the cables go, as in a real room. */
+  function buildTrays(box: THREE.BoxGeometry) {
+    const steel = own(new THREE.MeshStandardMaterial({ color: '#8b94a8', metalness: 0.7, roughness: 0.35, clippingPlanes }))
+    const rows = new Map<number, { min: number; max: number; top: number }>()
+    racks.forEach((r, i) => {
+      if (!r.cables.some((c) => c.to === 'up')) return
+      const row = rows.get(centers[i].z) ?? { min: Infinity, max: -Infinity, top: 0 }
+      row.min = Math.min(row.min, centers[i].x - RACK_W / 2)
+      row.max = Math.max(row.max, centers[i].x + RACK_W / 2)
+      row.top = Math.max(row.top, rackHeight(r))
+      rows.set(centers[i].z, row)
+    })
+    const items = [...rows].flatMap(([z, row]) => {
+      const piece = (y: number, dz: number, h: number, d: number) =>
+        new THREE.Matrix4().makeScale(row.max - row.min, h, d).setPosition((row.min + row.max) / 2, row.top + TRAY_GAP + y, z + TRAY_Z + dz)
+      return [piece(0, 0, 0.008, 0.3), piece(0.04, -0.15, 0.08, 0.008), piece(0.04, 0.15, 0.08, 0.008)]
+    })
+    if (items.length === 0) return
+    // Not in `lookup`: a tray belongs to no rack, so it must not react to the pointer
+    const mesh = own(new THREE.InstancedMesh(box, steel, items.length))
+    items.forEach((matrix, i) => mesh.setMatrixAt(i, matrix))
+    mesh.castShadow = true
+    content.add(mesh)
+  }
+
+  /** Every cable end as straight pieces: out of the device, along its lane, and into the other device or the tray. */
+  function buildCables() {
+    const rod = own(new THREE.CylinderGeometry(1, 1, 1, 5, 1, true))
+    const up = new THREE.Vector3(0, 1, 0)
+    const pieces = new Map<CableKind, THREE.Matrix4[]>()
+    const line = (kind: CableKind, points: THREE.Vector3[]) => {
+      const list = pieces.get(kind) ?? []
+      pieces.set(kind, list)
+      for (let k = 1; k < points.length; k++) {
+        const along = points[k].clone().sub(points[k - 1])
+        const length = along.length()
+        if (length < 1e-4) continue
+        const turn = new THREE.Quaternion().setFromUnitVectors(up, along.divideScalar(length))
+        list.push(new THREE.Matrix4().compose(points[k - 1].clone().add(points[k]).multiplyScalar(0.5), turn, new THREE.Vector3(0.0032, length + 0.003, 0.0032)))
+      }
+    }
+    racks.forEach((r, i) => {
+      const at = (x: number, y: number, z: number) => new THREE.Vector3(centers[i].x + x, y, centers[i].z + z)
+      const drawn = (d: RackDevice) => d.uSlot >= 1 && d.uSlot + d.uHeight - 1 <= r.rackU
+      const total = new Map<RackDevice, number>()
+      const ends = (c: Cable) => (c.to === 'up' ? [c.from] : [c.from, c.to])
+      for (const c of r.cables) for (const d of ends(c)) total.set(d, (total.get(d) ?? 0) + 1)
+      const used = new Map<RackDevice, number>()
+      /** Next free connector, spread over the width of the device */
+      const connector = (d: RackDevice) => {
+        const n = used.get(d) ?? 0
+        used.set(d, n + 1)
+        const rows = Math.max(1, d.uHeight)
+        const cols = Math.ceil((total.get(d) ?? 1) / rows)
+        const span = d.role === 'server' ? Math.min(0.16, cols * 0.022) : 0.4
+        const x = (d.role === 'server' ? 0.04 : 0) + (cols > 1 ? ((Math.floor(n / rows) / (cols - 1)) - 0.5) * span : 0)
+        return { x, y: PLINTH + (d.uSlot - 1 + (n % rows) + 0.5) * U, z: FACE_Z - depthOf(d) }
+      }
+      const inLane = new Map<CableKind, number>()
+      for (const c of r.cables) {
+        if (!ends(c).every(drawn)) continue
+        const n = inLane.get(c.kind) ?? 0
+        inLane.set(c.kind, n + 1)
+        // Cables of one lane lie side by side in a neat bundle
+        const x = LANE_X[c.kind] + ((n % 7) - 3) * 0.0066
+        const z = -RACK_D / 2 + 0.065 + (Math.floor(n / 7) % 18) * 0.0066
+        const a = connector(c.from)
+        const start = [at(a.x, a.y, a.z), at(a.x, a.y, z), at(x, a.y, z)]
+        if (c.to === 'up') {
+          line(c.kind, [...start, at(x, rackHeight(r) + TRAY_GAP, z)])
+        } else {
+          const b = connector(c.to)
+          line(c.kind, [...start, at(x, b.y, z), at(b.x, b.y, z), at(b.x, b.y, b.z)])
+        }
+      }
+    })
+    for (const [kind, matrices] of pieces) {
+      const material = own(new THREE.MeshStandardMaterial({ color: CABLE_COLORS[kind], roughness: 0.55, clippingPlanes }))
+      const mesh = own(new THREE.InstancedMesh(rod, material, matrices.length))
+      matrices.forEach((m, k) => mesh.setMatrixAt(k, m))
+      content.add(mesh)
     }
   }
 
@@ -217,10 +320,11 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   const bounds = new THREE.Box3()
   const rackBox = (i: number) => new THREE.Box3(
     new THREE.Vector3(centers[i].x - RACK_W / 2, 0, centers[i].z - RACK_D / 2),
-    new THREE.Vector3(centers[i].x + RACK_W / 2, rackHeight(racks[i]), centers[i].z + RACK_D / 2),
+    new THREE.Vector3(centers[i].x + RACK_W / 2, rackHeight(racks[i]) + (racks[i].cables.some((c) => c.to === 'up') ? TRAY_GAP + 0.08 : 0), centers[i].z + RACK_D / 2),
   )
   let focused: string | null = null
-  let flight: { from: THREE.Vector3; to: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number } | null = null
+  let rear = false
+  let flight: { from: CameraView; to: CameraView; start: number } | null = null
 
   /** Closest camera position along `direction` from which the whole box is in view, with a margin. */
   function frameBox(box: THREE.Box3, direction: THREE.Vector3): { position: THREE.Vector3; target: THREE.Vector3 } {
@@ -252,18 +356,20 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   function view(): { position: THREE.Vector3; target: THREE.Vector3 } | null {
     if (racks.length === 0) return null
     const index = racks.findIndex((r) => r.key === focused)
-    if (index >= 0) return frameBox(rackBox(index), new THREE.Vector3(0.3, 0.07, 1))
+    if (index >= 0) return frameBox(rackBox(index), new THREE.Vector3(0.3, 0.07, rear ? -1 : 1))
     const rows = bounds.getSize(new THREE.Vector3()).z
-    return frameBox(bounds, new THREE.Vector3(-0.5, 0.24 + Math.min(rows / 40, 0.4), 1))
+    return frameBox(bounds, new THREE.Vector3(-0.5, 0.24 + Math.min(rows / 40, 0.4), rear ? -1 : 1))
   }
 
   function moveCamera(animate: boolean) {
     const index = racks.findIndex((r) => r.key === focused)
-    inFront.constant = index >= 0 ? rowsInFrontLimit(centers[index].z) : Number.MAX_SAFE_INTEGER
+    // Seen from the back, the rows to hide are those behind the rack
+    inFront.normal.set(0, 0, rear ? 1 : -1)
+    inFront.constant = index >= 0 ? rowsInFrontLimit(rear ? -centers[index].z : centers[index].z) : Number.MAX_SAFE_INTEGER
     const next = view()
     if (!next) return
     if (animate && !reducedMotion) {
-      flight = { from: camera.position.clone(), to: next.position, fromTarget: controls.target.clone(), toTarget: next.target, start: performance.now() }
+      flight = { from: { position: camera.position.clone(), target: controls.target.clone() }, to: next, start: performance.now() }
     } else {
       flight = null
       camera.position.copy(next.position)
@@ -279,8 +385,9 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
     if (flight) {
       const t = Math.min(1, (now - flight.start) / 850)
       const eased = 1 - (1 - t) ** 3
-      camera.position.lerpVectors(flight.from, flight.to, eased)
-      controls.target.lerpVectors(flight.fromTarget, flight.toTarget, eased)
+      const here = flightAt(flight.from, flight.to, eased)
+      camera.position.copy(here.position)
+      controls.target.copy(here.target)
       if (t === 1) flight = null
       requestRender()
     }
@@ -365,6 +472,8 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
         const box = own(new THREE.BoxGeometry(1, 1, 1))
         buildCabinets(box)
         buildDevices(box)
+        buildTrays(box)
+        buildCables()
         const sphere = bounds.getBoundingSphere(new THREE.Sphere())
         buildFloor(sphere.radius * 2.5 + 4)
         key.position.copy(sphere.center).add(new THREE.Vector3(-0.5, 1.1, 1).normalize().multiplyScalar(sphere.radius * 2.5 + 3))
@@ -376,8 +485,9 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
       }
       moveCamera(false)
     },
-    focus(rackKey) {
+    focus(rackKey, fromRear) {
       focused = rackKey
+      rear = fromRear
       moveCamera(sized)
     },
     dispose() {

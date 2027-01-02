@@ -39,6 +39,7 @@ function Stage3D({ racks, design, selected, onSelect }: Omit<RackStageProps, 'ch
 
   // Opens on the whole row; choosing a rack in the list, or clicking one, brings it to the front
   const [overview, setOverview] = useState(true)
+  const [rear, setRear] = useState(false)
   const [lastSelected, setLastSelected] = useState(selected)
   if (selected !== lastSelected) {
     setLastSelected(selected)
@@ -58,17 +59,23 @@ function Stage3D({ racks, design, selected, onSelect }: Omit<RackStageProps, 'ch
           <Rack3DView
             racks={built.racks}
             focused={focused}
+            rear={rear}
             onPick={(key) => {
               onSelect(key)
               setLastSelected(key)
               setOverview(false)
             }}
           />
-          {rack && (
-            <Button size="sm" variant="secondary" className="absolute right-4 top-3" onClick={() => setOverview(focused !== null)}>
-              {focused !== null ? t('rack.view3dAll') : t('rack.view3dFocus', { rack: rackTitle(rack, t) })}
+          <div className="absolute right-4 top-3 flex gap-2">
+            <Button size="sm" variant="secondary" onClick={() => setRear(!rear)}>
+              {rear ? t('rack.view3dFront') : t('rack.view3dRear')}
             </Button>
-          )}
+            {rack && (
+              <Button size="sm" variant="secondary" onClick={() => setOverview(focused !== null)}>
+                {focused !== null ? t('rack.view3dAll') : t('rack.view3dFocus', { rack: rackTitle(rack, t) })}
+              </Button>
+            )}
+          </div>
         </Suspense>
       </ViewErrorBoundary>
     </div>

@@ -12,6 +12,8 @@ import { buildHPCNetworkRackDevices } from '../utils/buildHPCNetworkRackDevices'
 import { buildNetworkRackDevices, buildRackDevices } from '../utils/buildRackDevices'
 import { buildThreeTierNetworkRackDevices, buildThreeTierRackDevices } from '../utils/buildThreeTierRackDevices'
 
+import { type Cable, closCables, fcCables, hpcCables, threeTierCables } from './rackCables'
+
 export type Rack = {
   /** Value of this rack in the tab's rack list */
   key: string
@@ -20,39 +22,61 @@ export type Rack = {
   number: number
   rackU: number
   devices: RackDevice[]
+  /** Cables leaving the devices of this rack, drawn at the back */
+  cables: Cable[]
+}
+type BareRack = Omit<Rack, 'cables'>
+
+/** Give each rack the cables that start from its devices. */
+function wire(racks: BareRack[], cables: Cable[]): Rack[] {
+  const rackOf = new Map(racks.flatMap((r, i) => r.devices.map((d): [RackDevice, number] => [d, i])))
+  const wired = racks.map((r): Rack => ({ ...r, cables: [] }))
+  for (const c of cables) {
+    const i = rackOf.get(c.from)
+    if (i !== undefined) wired[i].cables.push(c)
+  }
+  return wired
 }
 
-const serverRacks = (count: number, rackU: number, build: (i: number) => RackDevice[], prefix = ''): Rack[] =>
+const serverRacks = (count: number, rackU: number, build: (i: number) => RackDevice[], prefix = ''): BareRack[] =>
   Array.from({ length: count }, (_, i) => ({ key: `${prefix}${i}`, kind: 'server', number: i + 1, rackU, devices: build(i) }))
 
-const otherRacks = (kind: 'network' | 'fabric', racks: RackDevice[][], rackU: number): Rack[] =>
+const otherRacks = (kind: 'network' | 'fabric', racks: RackDevice[][], rackU: number): BareRack[] =>
   racks.map((devices, i) => ({ key: `net-${i}`, kind, number: i + 1, rackU, devices }))
 
 export function closRacks(bom: NetworkBOM): Rack[] {
   const rackU = parseInt(bom.input.rackSize, 10)
-  return [...serverRacks(bom.racks, rackU, (i) => buildRackDevices(bom, i)), ...otherRacks('network', buildNetworkRackDevices(bom), rackU)]
+  const racks = [...serverRacks(bom.racks, rackU, (i) => buildRackDevices(bom, i)), ...otherRacks('network', buildNetworkRackDevices(bom), rackU)]
+  return wire(racks, closCables(bom, racks))
 }
 
 export function threeTierRacks(bom: ThreeTierBOM): Rack[] {
   const rackU = parseInt(bom.input.rackSize, 10)
-  return [...serverRacks(bom.racks, rackU, (i) => buildThreeTierRackDevices(bom, i)), ...otherRacks('network', buildThreeTierNetworkRackDevices(bom), rackU)]
+  const racks = [...serverRacks(bom.racks, rackU, (i) => buildThreeTierRackDevices(bom, i)), ...otherRacks('network', buildThreeTierNetworkRackDevices(bom), rackU)]
+  return wire(racks, threeTierCables(bom, racks))
 }
 
 export function convergedRacks(bom: ConvergedBOM): Rack[] {
   const rackU = parseInt(bom.input.rackSize, 10)
-  return [
+  const racks = [
     ...serverRacks(bom.input.racks.length, rackU, (i) => buildConvergedServerRack(bom, i)),
     ...otherRacks('network', buildConvergedNetworkRacks(bom), rackU),
   ]
+  return wire(racks, [
+    ...(bom.ethernetBom ? closCables(bom.ethernetBom, racks) : []),
+    ...(bom.threeTierBom ? threeTierCables(bom.threeTierBom, racks) : []),
+    ...(bom.fcBom ? fcCables(bom.fcBom, racks) : []),
+  ])
 }
 
 export function hpcRacks(bom: HPCBOM): Rack[] {
   const rackU = parseInt(bom.input.rackSize, 10)
   const { frontendBom } = bom
-  return [
+  const racks = [
     ...(frontendBom ? serverRacks(frontendBom.racks, rackU, (i) => buildRackDevices(frontendBom, i), 'srv-') : []),
     ...otherRacks('fabric', buildHPCNetworkRackDevices(bom, rackU), rackU),
   ]
+  return wire(racks, hpcCables(bom, racks))
 }
 
 const ROW_MIN = 12
