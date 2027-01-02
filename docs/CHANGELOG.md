@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.3.1] - 2027-01-02
+
+### Fixed
+- **Switches in the 3D rack view** are mounted on the back rails with their ports towards the back, as in a real rack. Ports were drawn on the front while the cables arrived at the back. Each cable now starts on a port drawn on the switch, and bundles climb along the sides of the cabinet, so the ports stay visible. From the front, switches show their power supplies, fans and model.
+
 ## [7.3.0] - 2027-01-02
 
 ### Added
