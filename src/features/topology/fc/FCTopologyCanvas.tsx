@@ -3,6 +3,8 @@ import {
   ReactFlow,
   Background,
   Controls,
+  Handle,
+  Position,
   useReactFlow,
   type Node,
   type Edge,
@@ -26,12 +28,15 @@ const FABRIC_COLORS = {
 
 // Minimal FC switch node — renders model + port utilization text
 // Uses fabric color from data.fabric
-function FCSwitchNode({ data }: { data: FCSwitchNodeData }) {
+export function FCSwitchNode({ data }: { data: FCSwitchNodeData }) {
   const colors = FABRIC_COLORS[data.fabric]
   return (
     <div
       className={`px-3 py-2 rounded border border-white/20 text-xs font-mono min-w-[80px] ${colors.nodeBg}`}
     >
+      {/* Both ends on top: neighbours get short arcs, the closing link of the ring one wide arc */}
+      <Handle type="target" position={Position.Top} />
+      <Handle type="source" position={Position.Top} />
       <div className="font-semibold">{data.model}</div>
       <div className="text-white/80">
         {data.usedPorts}/{data.totalPorts}p

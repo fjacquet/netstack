@@ -84,8 +84,8 @@ interface BOMPageProps {
 }
 
 function getOversubSeverity(ratio: number): { label: string; color: string } {
-  if (ratio <= 3) return { label: 'Optimal (≤ 3:1)', color: '#16a34a' }
-  if (ratio <= 6) return { label: 'Acceptable (≤ 6:1)', color: '#d97706' }
+  if (ratio <= 3) return { label: 'Optimal (up to 3:1)', color: '#16a34a' }
+  if (ratio <= 6) return { label: 'Acceptable (up to 6:1)', color: '#d97706' }
   return { label: 'Critical (> 6:1)', color: '#dc2626' }
 }
 
@@ -198,6 +198,13 @@ export function BOMPage({ bom }: BOMPageProps) {
               <Text style={styles.colRole}>{bom.vltCables}</Text>
               <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.vltSkuM)}</Text>
             </View>
+            {bom.borderLeafCables > 0 && (
+              <View style={styles.row}>
+                <Text style={styles.colModel}>Border Leaf</Text>
+                <Text style={styles.colRole}>{bom.borderLeafCables}</Text>
+                <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.leafSpineSkuM)}</Text>
+              </View>
+            )}
           </View>
         </>
       )}

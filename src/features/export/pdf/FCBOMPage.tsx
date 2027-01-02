@@ -105,8 +105,8 @@ interface FCBOMPageProps {
 }
 
 function getFCSeverity(ratio: number): { label: string; color: string } {
-  if (ratio <= 7) return { label: 'Optimal (≤ 7:1)', color: '#16a34a' }
-  if (ratio <= 10) return { label: 'Acceptable (≤ 10:1)', color: '#d97706' }
+  if (ratio <= 7) return { label: 'Optimal (up to 7:1)', color: '#16a34a' }
+  if (ratio <= 10) return { label: 'Acceptable (up to 10:1)', color: '#d97706' }
   return { label: 'Critical (> 10:1)', color: '#dc2626' }
 }
 

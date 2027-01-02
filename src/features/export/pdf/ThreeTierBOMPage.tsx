@@ -233,6 +233,13 @@ export function ThreeTierBOMPage({ bom }: ThreeTierBOMPageProps) {
               <Text style={styles.colRole}>{bom.aggrCoreCables}</Text>
               <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.aggregationCoreSkuM)}</Text>
             </View>
+            {bom.borderLeafCables > 0 && (
+              <View style={styles.row}>
+                <Text style={styles.colModel}>Border Leaf</Text>
+                <Text style={styles.colRole}>{bom.borderLeafCables}</Text>
+                <Text style={styles.colQty}>{cableLengthText(bom.cableSchedule.accessAggregationSkuM)}</Text>
+              </View>
+            )}
           </View>
         </>
       )}

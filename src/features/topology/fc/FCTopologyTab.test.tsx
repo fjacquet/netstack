@@ -8,6 +8,8 @@ vi.mock('@xyflow/react', () => ({
   ReactFlow: () => <div data-testid="react-flow" />,
   Background: () => null,
   Controls: () => null,
+  Handle: () => null,
+  Position: { Top: 'top' },
   useReactFlow: () => ({
     fitView: vi.fn(),
     getViewport: vi.fn(() => ({ x: 0, y: 0, zoom: 1 })),

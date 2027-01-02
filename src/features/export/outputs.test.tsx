@@ -92,6 +92,19 @@ describe('every switch and cable is in the CSV and the PDF', () => {
   it('FC', () => check(fcLines, buildFCCsvRows(fc).map((r) => r.join(',')), pdfText(<FCBOMPage bom={fc} />)))
 })
 
+describe('PDF parts pages', () => {
+  const pages = [pdfText(<BOMPage bom={clos} />), pdfText(<ThreeTierBOMPage bom={tt} />), pdfText(<FCBOMPage bom={fc} />)]
+
+  it('avoid characters the built-in PDF font cannot print', () => {
+    for (const text of pages) expect(text).not.toMatch(/[≤≥→]/)
+  })
+
+  it('give border leaf cables a length, like the CSV', () => {
+    expect(pages[0]).toMatch(/Border Leaf\|4\|10m\|/)
+    expect(pages[1]).toMatch(/Border Leaf\|4\|10m\|/)
+  })
+})
+
 describe('CSV speeds come from the hardware', () => {
   const speeds = (rows: string[]) =>
     Object.fromEntries(rows.map((r) => r.split(',')).filter((r) => r[0] === 'Switch' || r[0] === 'Cable').map((r) => [r[2], r[5]]))
