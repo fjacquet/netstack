@@ -2,7 +2,7 @@
  * Cable catalog — source of truth for cable types and distance limits.
  *
  * Used by the sizing engine for DAC_DISTANCE_ADVISORY constraint violations.
- * DAC cables: 25G SFP28 = 3m (IEEE 802.3by), 100G QSFP28 = 5m (IEEE 802.3bj).
+ * DAC cables: 25G SFP28 = 3m (IEEE 802.3by), 100G QSFP28 = 5m (IEEE 802.3bj), 400G = 2m (50G lanes).
  * maxDistanceM = 3 (conservative 25G limit for backwards compat).
  */
 
@@ -14,9 +14,9 @@ export const CABLE_CATALOG = {
     type: 'DAC',
     sourceUrl: 'https://www.ieee802.org/3/by/P802_3by_Objectives.pdf',
     verified: false,
-    speedGbE: [25, 100],
+    speedGbE: [25, 100, 400],
     maxDistanceM: 3, // Conservative 25G limit for backwards compat
-    maxDistanceBySpeed: { 25: 3, 100: 5 }, // IEEE 802.3by / 802.3bj
+    maxDistanceBySpeed: { 25: 3, 100: 5, 400: 2 }, // IEEE 802.3by / 802.3bj; 400G: 50G lanes, as HPC_REACH_M
   },
 
   /** Active Optical Cable — medium range, moderate cost */

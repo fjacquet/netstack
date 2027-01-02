@@ -421,7 +421,7 @@ describe('Oversubscription Ratio', () => {
 describe('DAC Distance Advisory', () => {
   it('DAC + non-adjacent racks with large patch panel distance → DAC_DISTANCE_ADVISORY with computedDistanceM', () => {
     // racksAdjacent=false, patchPanelDistanceM=10, 42U rack (1.867m)
-    // interRackCableLengthM = 10*2 + 1.867*2 = 20 + 3.734 = 23.734m >> 3m (25G limit)
+    // interRackCableLengthM = 10*2 + 1.867*2 = 20 + 3.734 = 23.734m >> 5m (100G leaf-spine limit)
     const result = calculateBOM(makeInput({
       racks: Array.from({ length: 3 }, () => ({ serverCount: 10 })),
       cableType: 'DAC',
@@ -434,19 +434,17 @@ describe('DAC Distance Advisory', () => {
     if (violation && violation.code === 'DAC_DISTANCE_ADVISORY') {
       expect(violation.cableType).toBe('DAC');
       expect(violation.computedDistanceM).toBeGreaterThan(3);
-      expect(violation.dacLimitM).toBe(3); // 25G DAC limit
+      expect(violation.dacLimitM).toBe(5); // leaf-spine runs at 100G
     }
   });
 
-  it('DAC + adjacent racks with small pitch → no DAC_DISTANCE_ADVISORY when computed distance < limit', () => {
-    // racksAdjacent=true, rackPitchMm=600, 42U rack (1.867m)
-    // interRackCableLengthM = 0.6 + 1.867*2 = 0.6 + 3.734 = 4.334m > 3m (25G limit) → fires
-    // Use 100G limit (5m): 4.334 < 5 → no violation
+  it('DAC + adjacent racks with small pitch → no DAC_DISTANCE_ADVISORY when the cable fits the limit', () => {
+    // 2 racks, 200 mm pitch, 42U: 0.4 + 1.867*2 = 4.134 m, +15% = 4.75 m → 5 m cable, 100G limit 5 m
     const result = calculateBOM(makeInput({
       racks: [{ serverCount: 10 }, { serverCount: 10 }],
       cableType: 'DAC',
       racksAdjacent: true,
-      rackPitchMm: 600,
+      rackPitchMm: 200,
       connectivityType: '100G',
       rackSize: '42U',
     }));

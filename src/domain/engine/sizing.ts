@@ -14,9 +14,8 @@
  */
 
 import { SWITCH_CATALOG } from '../catalog/hardware';
-import { CABLE_CATALOG } from '../catalog/cables';
 import { closNetworkUnits, packRacks, switchU } from './rack-packing';
-import { deriveRackHeightM, computeServerLeafLengthM, computeLeafSpineLengthM, computeVltLengthM, interRackCableLengthM } from './cable-length';
+import { dacLimitM, worstDacLink, deriveRackHeightM, computeServerLeafLengthM, computeLeafSpineLengthM, computeVltLengthM, interRackCableLengthM } from './cable-length';
 import type { SizingInput } from '../schemas/input';
 import type { Advisory, ConstraintViolation, NetworkBOM } from '../schemas/bom';
 
@@ -147,23 +146,6 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
     });
   }
 
-  // DAC_DISTANCE_ADVISORY: computed geometry distance vs speed-specific limit (DAC-01, DAC-02)
-  if (input.cableType === 'DAC') {
-    const speedKey = input.connectivityType === '25G' ? 25 : 100;
-    const dacLimit = CABLE_CATALOG.DAC.maxDistanceBySpeed[speedKey as keyof typeof CABLE_CATALOG.DAC.maxDistanceBySpeed];
-    // Worst-case link = leaf-spine (inter-rack, longest run)
-    const worstCaseRawM = interRackCableLengthM(input.rackPitchMm, rackHeightM, input.racksAdjacent, input.patchPanelDistanceM);
-    if (worstCaseRawM > dacLimit) {
-      violations.push({
-        code: 'DAC_DISTANCE_ADVISORY',
-        rackCount: racks,
-        cableType: 'DAC',
-        computedDistanceM: worstCaseRawM,
-        dacLimitM: dacLimit,
-      });
-    }
-  }
-
   // --- Cable Schedule (Phase 26, CABLE-01/02/05/06) ---
   const serverLeafSkuM = computeServerLeafLengthM({ rackHeightM, switchPositioning: input.switchPositioning });
   const leafSpineSkuM = computeLeafSpineLengthM({
@@ -175,6 +157,20 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   });
   const vltSkuM = computeVltLengthM(rackHeightM);
   const recommendedCableLengthM = serverLeafSkuM; // backward compat: use server-leaf as primary recommendation
+
+  // DAC_DISTANCE_ADVISORY (DAC-01, DAC-02): links between switches only, server cables stay in the rack
+  const overReach = input.cableType === 'DAC'
+    ? worstDacLink([{ lengthM: leafSpineSkuM, speedGbE: LEAF.uplinkSpeedGbE }])
+    : null;
+  if (overReach) {
+    violations.push({
+      code: 'DAC_DISTANCE_ADVISORY',
+      rackCount: racks,
+      cableType: 'DAC',
+      computedDistanceM: overReach.lengthM,
+      dacLimitM: overReach.limitM,
+    });
+  }
 
   // RACK_CAPACITY_EXCEEDED: total device U-height exceeds rack physical size
   const uHeightInt = parseInt(input.serverUHeight, 10);
@@ -193,12 +189,11 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   // --- Advisories (Phase 26, RACK-04) ---
   const advisories: Advisory[] = [];
   if (!input.racksAdjacent) {
-    const speedKey = input.connectivityType === '25G' ? 25 : 100;
     const longestLinkM = interRackCableLengthM(input.rackPitchMm, rackHeightM, false, input.patchPanelDistanceM);
     advisories.push({
       code: 'PATCH_PANEL_RECOMMENDED',
       computedDistanceM: longestLinkM,
-      dacLimitM: CABLE_CATALOG.DAC.maxDistanceBySpeed[speedKey as keyof typeof CABLE_CATALOG.DAC.maxDistanceBySpeed],
+      dacLimitM: dacLimitM(LEAF.uplinkSpeedGbE),
     });
   }
 

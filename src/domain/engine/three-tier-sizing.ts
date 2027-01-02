@@ -16,9 +16,8 @@
  */
 
 import { SWITCH_CATALOG } from '../catalog/hardware';
-import { CABLE_CATALOG } from '../catalog/cables';
 import { packRacks, switchU, threeTierNetworkUnits } from './rack-packing';
-import { deriveRackHeightM, computeThreeTierLengthsM, interRackCableLengthM } from './cable-length';
+import { dacLimitM, worstDacLink, deriveRackHeightM, computeThreeTierLengthsM, interRackCableLengthM } from './cable-length';
 import type { SwitchSpec } from '../catalog/types';
 import type { ThreeTierSizingInput } from '../schemas/three-tier-input';
 import type { ThreeTierBOM } from '../schemas/three-tier-bom';
@@ -196,20 +195,21 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
     });
   }
 
-  // DAC_DISTANCE_ADVISORY: computed geometry distance vs speed-specific limit (DAC-01, DAC-02)
-  if (input.cableType === 'DAC') {
-    const speedKey = input.connectivityType === '25G' ? 25 : 100;
-    const dacLimit = CABLE_CATALOG.DAC.maxDistanceBySpeed[speedKey as keyof typeof CABLE_CATALOG.DAC.maxDistanceBySpeed];
-    const worstCaseRawM = interRackCableLengthM(input.rackPitchMm, rackHeightM, input.racksAdjacent, input.patchPanelDistanceM);
-    if (worstCaseRawM > dacLimit) {
-      violations.push({
-        code: 'DAC_DISTANCE_ADVISORY',
-        rackCount: racks,
-        cableType: 'DAC',
-        computedDistanceM: worstCaseRawM,
-        dacLimitM: dacLimit,
-      });
-    }
+  // DAC_DISTANCE_ADVISORY (DAC-01, DAC-02): links between switches only, server cables stay in the rack
+  const overReach = input.cableType === 'DAC'
+    ? worstDacLink([
+      { lengthM: accessAggregationSkuM, speedGbE: accessUplinkSpeed },
+      { lengthM: aggregationCoreSkuM, speedGbE: aggrCoreSpeed },
+    ])
+    : null;
+  if (overReach) {
+    violations.push({
+      code: 'DAC_DISTANCE_ADVISORY',
+      rackCount: racks,
+      cableType: 'DAC',
+      computedDistanceM: overReach.lengthM,
+      dacLimitM: overReach.limitM,
+    });
   }
 
   // RACK_CAPACITY_EXCEEDED
@@ -231,12 +231,11 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
   // --- Advisories (Phase 26, RACK-04) ---
   const advisories: Advisory[] = [];
   if (!input.racksAdjacent) {
-    const speedKey = input.connectivityType === '25G' ? 25 : 100;
     const longestLinkM = interRackCableLengthM(input.rackPitchMm, rackHeightM, false, input.patchPanelDistanceM);
     advisories.push({
       code: 'PATCH_PANEL_RECOMMENDED',
       computedDistanceM: longestLinkM,
-      dacLimitM: CABLE_CATALOG.DAC.maxDistanceBySpeed[speedKey as keyof typeof CABLE_CATALOG.DAC.maxDistanceBySpeed],
+      dacLimitM: dacLimitM(accessUplinkSpeed),
     });
   }
 

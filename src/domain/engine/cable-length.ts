@@ -14,6 +14,8 @@
  * Called by engine modules in Plan 02 to populate cableSchedule BOM fields.
  */
 
+import { CABLE_CATALOG } from '../catalog/cables';
+
 /** Standard SKU lengths in metres (ascending order, CABLE-05) */
 export const CABLE_SKU_LADDER = [1, 3, 5, 10] as const;
 
@@ -192,4 +194,24 @@ export function computeThreeTierLengthsM(input: {
 export function computeFCIslLengthM(): number {
   // Fixed conservative: 1 rack hop + verticals ≈ 3.5m raw, 15% slack → 4.025m → SKU 5m
   return 5;
+}
+
+/** Passive copper (DAC) reach in metres at a link speed. */
+export const dacLimitM = (speedGbE: number): number =>
+  (CABLE_CATALOG.DAC.maxDistanceBySpeed as Record<number, number>)[speedGbE] ?? CABLE_CATALOG.DAC.maxDistanceM;
+
+/**
+ * The link whose cable exceeds its copper reach by most, or null when copper fits everywhere.
+ * Lengths are the cables ordered (slack included), so the warning agrees with the cable schedule.
+ */
+export function worstDacLink(
+  links: readonly { lengthM: number; speedGbE: number }[],
+): { lengthM: number; limitM: number } | null {
+  return links
+    .map(({ lengthM, speedGbE }) => ({ lengthM, limitM: dacLimitM(speedGbE) }))
+    .filter((l) => l.lengthM > l.limitM)
+    .reduce<{ lengthM: number; limitM: number } | null>(
+      (worst, l) => (worst && worst.lengthM - worst.limitM >= l.lengthM - l.limitM ? worst : l),
+      null,
+    );
 }
