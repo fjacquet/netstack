@@ -98,6 +98,7 @@ export const DEFAULT_FC_INPUT: FCSizingInput = {
   rackSize: '42U',
   serverUHeight: '1U',
   preferredGeneration: 'any',
+  directorPorts: 'rear',
 };
 
 /**
@@ -143,6 +144,7 @@ export const DEFAULT_CONVERGED_INPUT: ConvergedSizingInput = {
   fcSwitchModel: 'G720',
   islPortsPerSwitch: 4,
   preferredGeneration: 'any',
+  directorPorts: 'rear',
 };
 
 /** Default HPC cluster input: 1024-node InfiniBand compute fabric, 256 nodes quoted, no storage fabric. */

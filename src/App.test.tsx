@@ -5,8 +5,12 @@ import { HashRouter } from 'react-router-dom'
 import '@/i18n'
 import App from './App'
 import { saveProfile } from '@/domain/profiles/profileService'
-import { DEFAULT_ETH_INPUT, DEFAULT_FC_INPUT } from '@/domain/schemas/defaults'
+import { DEFAULT_CONVERGED_INPUT, DEFAULT_ETH_INPUT, DEFAULT_FC_INPUT } from '@/domain/schemas/defaults'
+import { useConvergedInputStore } from '@/store/convergedInputStore'
+import { useFCInputStore } from '@/store/fcInputStore'
 import { useInputStore } from '@/store/inputStore'
+
+Element.prototype.scrollIntoView = vi.fn()
 
 vi.mock('virtual:pwa-register/react', () => ({
   useRegisterSW: () => ({ offlineReady: [false, () => {}], needRefresh: [false, () => {}], updateServiceWorker: () => {} }),
@@ -126,5 +130,31 @@ describe('the app', () => {
     loadFirst()
     expect(screen.getByRole('link', { name: 'Rack Elevation' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Rack elevation view' })).not.toHaveTextContent('OOB')
+  })
+
+  it.each([
+    ['fc', DEFAULT_FC_INPUT, useFCInputStore],
+    ['converged', DEFAULT_CONVERGED_INPUT, useConvergedInputStore],
+  ] as const)('%s: the side of the director ports is asked for directors only, and kept in saved configurations', (mode, defaults, store) => {
+    const load = (inputState: Record<string, unknown>) => {
+      localStorage.removeItem('netstack-profiles')
+      saveProfile({ name: 'P', mode, inputState })
+      const { container, unmount } = open('#/input')
+      openProfiles(container)
+      loadFirst()
+      return unmount
+    }
+    const { directorPorts: _, ...older } = defaults
+    const close = load(older)
+    expect(store.getState().input.directorPorts).toBe('rear')
+    expect(screen.queryByTestId('director-ports-select')).not.toBeInTheDocument()
+    close()
+
+    load({ ...older, fcSwitchModel: 'X8-8', directorPorts: 'front' })
+    expect(store.getState().input.directorPorts).toBe('front')
+    expect(screen.getByTestId('director-ports-select')).toHaveTextContent('In front')
+    fireEvent.keyDown(screen.getByTestId('director-ports-select'), { key: 'ArrowDown' })
+    fireEvent.click(screen.getByRole('option', { name: 'At the back' }))
+    expect(store.getState().input).toMatchObject({ fcSwitchModel: 'X8-8', directorPorts: 'rear' })
   })
 })

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [7.5.0] - 2027-01-02
+
+### Changed
+- **Side of the FC director ports** is now a field of the FC SAN and converged forms, shown when the switch model is a director. It is saved with each configuration, so it can differ per customer. It replaces the button of the 3D view added in 7.4.0, whose choice was kept per browser: designs start with ports at the back. Parts lists are unchanged.
+
 ## [7.4.0] - 2027-01-02
 
 ### Added

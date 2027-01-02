@@ -61,6 +61,7 @@ type FCFormValues = {
   rackSize: '24U' | '42U' | '50U'
   serverUHeight: '1U' | '2U' | '4U' | '8U'
   preferredGeneration: PreferredGeneration
+  directorPorts: 'rear' | 'front'
 }
 
 /** Typed numbers, sent to the store together after a short pause */
@@ -90,6 +91,7 @@ export function FCInputAccordion() {
       rackSize: input.rackSize,
       serverUHeight: input.serverUHeight,
       preferredGeneration: input.preferredGeneration,
+      directorPorts: input.directorPorts,
     },
     mode: 'onChange',
   })
@@ -97,6 +99,7 @@ export function FCInputAccordion() {
   const { onBlur } = useInputSync(form, () => useFCInputStore.getState().input, setInput, NUMBER_FIELDS)
 
   const watchedRackServers = form.watch('rackServers') ?? []
+  const isDirector = FC_SWITCH_CATALOG[form.watch('fcSwitchModel')]?.formFactor === 'director'
   const totalServers = watchedRackServers.reduce((sum, c) => sum + (Number(c) || 0), 0)
 
   // Derive model list from catalog — filtered by preferredGeneration
@@ -267,6 +270,32 @@ export function FCInputAccordion() {
                     </FormItem>
                   )}
                 />
+
+                {/* Side of the director ports */}
+                {isDirector && (
+                  <FormField
+                    control={form.control}
+                    name="directorPorts"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm text-muted-foreground">{t('fc.directorPorts')}</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger data-testid="director-ports-select">
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="rear">{t('fc.directorPortsRear')}</SelectItem>
+                            <SelectItem value="front">{t('fc.directorPortsFront')}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormDescription>{t('fc.directorPortsHelp')}</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
 
                 {/* Preferred Generation */}
                 <FormField

@@ -39,6 +39,7 @@ function makeConvergedInput(overrides: Partial<ConvergedSizingInput> = {}): Conv
     fcSwitchModel: 'G720',
     islPortsPerSwitch: 4,
     preferredGeneration: 'any',
+    directorPorts: 'rear',
     ...overrides,
   };
 }

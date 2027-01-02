@@ -154,6 +154,7 @@ Switch to **Fibre Channel** mode using the mode selector. The input form and BOM
 | **Storage Target Ports per Array** | FC target ports on each storage array | 2--128 (default 4) |
 | **Storage Array Count** | Number of storage arrays in the fabric | 1--32 (default 1) |
 | **FC Switch Model** | Brocade FC switch model | G710, G720, G730, X7-4, X7-8, 7850, G820, X8-4, X8-8 |
+| **Director Ports** | Side of the rack the ports of a director face. Shown for X7-4, X7-8, X8-4 and X8-8 only, also in Converged mode; only changes the 3D rack view | At the back (default) or in front |
 | **Preferred Generation** | Filter switch selection by Brocade generation | Gen 7 (64G), Gen 8 (128G), or Any |
 | **ISL Ports per Switch** | Number of inter-switch link ports reserved on each switch | 0--32 (default 4) |
 | **Server U-Height** | Physical height of each server in rack units | 1U, 2U, 4U, or 8U |
@@ -430,7 +431,7 @@ Click **3D** at the top right of the Rack Elevation page to see every rack of th
 - Drag to turn, scroll or pinch to zoom.
 - Click a rack, or choose it in the dropdown, to bring it to the front. The button at the top right does the same for the rack selected in the dropdown, and **All racks** goes back to the whole row. For a rack of a back row, the rows in front are hidden.
 - Point at a device to see its name, model and position.
-- **Back and cables** turns to the open back of the racks. Every cable of the parts list is drawn, coloured by use. Switches hang on the back rails with their ports towards you, and each cable ends on a port. When the design has FC directors (`X7-4`, `X7-8`, `X8-4`, `X8-8`), a button mounts them with their ports in front or at the back; the choice is remembered in this browser. Links to other racks go up to the overhead tray. The paths are illustrative, not a cabling plan.
+- **Back and cables** turns to the open back of the racks. Every cable of the parts list is drawn, coloured by use. Switches hang on the back rails with their ports towards you, and each cable ends on a port. FC directors have their ports in front instead when **Director Ports** says so in the input form. Links to other racks go up to the overhead tray. The paths are illustrative, not a cabling plan.
   - Only equipment that stands in a drawn rack has cables: storage arrays, the spines of the HPC frontend, HPC switches already deployed, and servers that do not fit in their rack are not shown.
   - HPC links are drawn one by one, while one copper cable of the parts list can carry two links. One management switch is drawn per rack, even when the parts list orders more.
 

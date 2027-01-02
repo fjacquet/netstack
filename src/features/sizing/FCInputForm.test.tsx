@@ -41,6 +41,7 @@ function makeInput(overrides: Partial<FCSizingInput> = {}): FCSizingInput {
     rackSize: '42U',
     serverUHeight: '1U',
     preferredGeneration: 'any',
+    directorPorts: 'rear',
     ...overrides,
   }
 }

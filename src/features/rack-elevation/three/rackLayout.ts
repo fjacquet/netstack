@@ -6,7 +6,7 @@
 import type { RackDevice } from '../types'
 import { SERVER_REAR_PORTS, portCenter, portGrid, serverPortCenter } from './deviceFace'
 import { CABLE_COLORS, type Cable, type CableKind } from './rackCables'
-import { type Rack, isDirector } from './rackRow'
+import type { Rack } from './rackRow'
 
 export const U = 0.04445
 export const RACK_W = 0.6
@@ -21,11 +21,10 @@ export const PORTS_Z = -RACK_D / 2 + 0.12
 const SERVER_D = 0.78
 const SWITCH_D = 0.5
 
-export function mountOf(d: RackDevice, directorsFront: boolean): { front: number; back: number; portsAtBack: boolean } {
+export function mountOf(d: RackDevice): { front: number; back: number; portsAtBack: boolean } {
   if (d.role === 'server') return { front: FACE_Z, back: FACE_Z - SERVER_D, portsAtBack: false }
-  return directorsFront && isDirector(d)
-    ? { front: FACE_Z, back: FACE_Z - SWITCH_D, portsAtBack: false }
-    : { front: PORTS_Z + SWITCH_D, back: PORTS_Z, portsAtBack: true }
+  if (d.portsInFront) return { front: FACE_Z, back: FACE_Z - SWITCH_D, portsAtBack: false }
+  return { front: PORTS_Z + SWITCH_D, back: PORTS_Z, portsAtBack: true }
 }
 
 /** Devices beyond the rack are covered by the capacity alert, as in 2D. */
@@ -44,7 +43,7 @@ const LAYERS = [
 ]
 
 /** Path of every cable of a rack: out of its port, to the side, along the side, and into the other port or the tray. */
-export function cableRoutes(rack: Rack, trayY: number, directorsFront: boolean): { cable: Cable; points: Point[] }[] {
+export function cableRoutes(rack: Rack, trayY: number): { cable: Cable; points: Point[] }[] {
   const used = new Map<RackDevice, number>()
   /** Next free port, and how far away from it the cable turns to the side */
   const connect = (d: RackDevice): { port: Point; turnZ: number } => {
@@ -54,11 +53,10 @@ export function cableRoutes(rack: Rack, trayY: number, directorsFront: boolean):
     // shortcut: more cables than drawn ports share ports, until large chassis show all of theirs
     const { u, v } = isServer ? serverPortCenter(d, n) : portCenter(d, n % portGrid(d).count)
     const column = isServer ? n % SERVER_REAR_PORTS : Math.floor((n % portGrid(d).count) / portGrid(d).rows)
-    const { front, back, portsAtBack } = mountOf(d, directorsFront)
-    const inFront = !isServer && !portsAtBack
+    const { front, back } = mountOf(d)
     return {
-      port: [(inFront ? u - 0.5 : 0.5 - u) * FACE_W, PLINTH + (d.uSlot - 1 + (1 - v) * d.uHeight) * U, inFront ? front : back],
-      turnZ: inFront ? front + 0.012 + (column % 24) * 0.0018 : PORTS_Z - 0.015 - (column % 24) * 0.0035,
+      port: [(d.portsInFront ? u - 0.5 : 0.5 - u) * FACE_W, PLINTH + (d.uSlot - 1 + (1 - v) * d.uHeight) * U, d.portsInFront ? front : back],
+      turnZ: d.portsInFront ? front + 0.012 + (column % 24) * 0.0018 : PORTS_Z - 0.015 - (column % 24) * 0.0035,
     }
   }
 

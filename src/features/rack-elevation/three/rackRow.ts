@@ -2,7 +2,6 @@
  * Every rack of a design as plain data for the 3D view, and where each stands on the floor.
  * Devices come from the same builders as the 2D view; keys match the rack list of each tab.
  */
-import { FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import type { ConvergedBOM } from '@/domain/schemas/converged-bom'
 import type { NetworkBOM } from '@/domain/schemas/bom'
 import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
@@ -28,11 +27,6 @@ export type Rack = {
   /** Cables leaving the devices of this rack, drawn at the back */
   cables: Cable[]
 }
-
-/** Large FC chassis, which some sites mount with the ports in front */
-export const isDirector = (d: RackDevice): boolean =>
-  (d.role === 'fc-switch' || d.role === 'fc-switch-b') && FC_SWITCH_CATALOG[d.model as keyof typeof FC_SWITCH_CATALOG]?.formFactor === 'director'
-
 type BareRack = Omit<Rack, 'cables'>
 
 /** Give each rack the cables that start from its devices. */

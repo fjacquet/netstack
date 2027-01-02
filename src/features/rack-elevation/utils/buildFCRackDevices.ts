@@ -22,6 +22,7 @@ export function fcSwitches(fcBom: FCNetworkBOM): RawDevice[] {
       uHeight: spec.uHeight,
       usedPorts: Math.ceil(demand / count),
       totalPorts: spec.totalPorts,
+      portsInFront: spec.formFactor === 'director' && fcBom.input.directorPorts === 'front',
     }))
   return [...fabric('A', fcBom.fabricASwitches), ...fabric('B', fcBom.fabricBSwitches)]
 }

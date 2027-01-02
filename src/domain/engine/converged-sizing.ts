@@ -110,6 +110,7 @@ function toFCInput(input: ConvergedSizingInput): FCSizingInput {
     rackSize: input.rackSize,
     serverUHeight: input.serverUHeight,
     preferredGeneration: input.preferredGeneration,
+    directorPorts: input.directorPorts,
   };
 }
 

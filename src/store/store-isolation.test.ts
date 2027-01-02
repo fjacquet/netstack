@@ -52,6 +52,7 @@ const DEFAULT_FC_INPUT: FCSizingInput = {
   rackSize: '42U',
   serverUHeight: '1U',
   preferredGeneration: 'any',
+  directorPorts: 'rear',
 }
 
 describe('store isolation: FC and Ethernet stores are independent', () => {
