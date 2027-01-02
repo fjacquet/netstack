@@ -22,7 +22,11 @@ vi.mock('@react-pdf/renderer', () => {
   return { Page: Row, View: Row, Text: ({ children }: { children?: ReactNode }) => <span>{children}|</span>, Image: () => null, StyleSheet: { create: <T,>(s: T) => s } }
 })
 
-const pdfText = (page: ReactElement) => renderToStaticMarkup(page).replace(/<[^>]+>/g, '').replace(/&gt;/g, '>')
+const pdfText = (page: ReactElement) => {
+  const holder = document.createElement('div')
+  holder.innerHTML = renderToStaticMarkup(page)
+  return holder.textContent ?? ''
+}
 const racks = (n: number) => Array.from({ length: n }, () => ({ serverCount: 16 }))
 const border = { borderLeafModel: 'S5212F-ON', borderLeafCount: 2 } as const
 
