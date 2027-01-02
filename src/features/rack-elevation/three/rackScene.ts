@@ -51,7 +51,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = dark ? 1 : 1.15
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.domElement.style.display = 'block'
   host.append(renderer.domElement)
 
@@ -62,7 +62,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   room.dispose()
   pmrem.dispose()
   scene.environment = environment.texture
-  scene.environmentIntensity = dark ? 0.45 : 0.75
+  scene.environmentIntensity = dark ? 0.8 : 0.85
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 400)
   const controls = new OrbitControls(camera, renderer.domElement)
@@ -117,7 +117,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   }
 
   function buildCabinets(box: THREE.BoxGeometry) {
-    const steel = own(new THREE.MeshStandardMaterial({ color: '#1b1f29', metalness: 0.65, roughness: 0.42 }))
+    const steel = own(new THREE.MeshStandardMaterial({ color: dark ? '#3a4154' : '#2c3242', metalness: 0.55, roughness: 0.38 }))
     const inner = own(new THREE.MeshStandardMaterial({ color: '#0b0d12', metalness: 0.2, roughness: 0.9 }))
     const part = (i: number, x: number, y: number, z: number, w: number, h: number, d: number) => ({
       rack: i,
@@ -178,9 +178,9 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
     const tile = document.createElement('canvas')
     tile.width = tile.height = 256
     const g = tile.getContext('2d') as CanvasRenderingContext2D
-    g.fillStyle = dark ? '#1a1f2e' : '#dfe4f0'
+    g.fillStyle = dark ? '#1a1f2e' : '#aab3c9'
     g.fillRect(0, 0, 256, 256)
-    g.strokeStyle = dark ? '#2a3146' : '#c6cede'
+    g.strokeStyle = dark ? '#2a3146' : '#8f9ab4'
     g.lineWidth = 4
     g.strokeRect(0, 0, 256, 256)
     const map = texture(tile)
@@ -207,27 +207,46 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
 
   // ── Camera ───────────────────────────────────────────────────────────────
   const bounds = new THREE.Box3()
+  const rackBox = (i: number) => new THREE.Box3(
+    new THREE.Vector3(centers[i].x - RACK_W / 2, 0, centers[i].z - RACK_D / 2),
+    new THREE.Vector3(centers[i].x + RACK_W / 2, rackHeight(racks[i]), centers[i].z + RACK_D / 2),
+  )
   let focused: string | null = null
   let flight: { from: THREE.Vector3; to: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number } | null = null
 
-  /** Distance at which a width x height rectangle fills the view. */
-  const fit = (width: number, height: number) => {
-    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
-    return Math.max(height / 2 / half, width / 2 / half / camera.aspect) * 1.12
+  /** Closest camera position along `direction` from which the whole box is in view, with a margin. */
+  function frameBox(box: THREE.Box3, direction: THREE.Vector3): { position: THREE.Vector3; target: THREE.Vector3 } {
+    const target = box.getCenter(new THREE.Vector3())
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(
+      i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z,
+    ))
+    const probe = camera.clone()
+    const dir = direction.clone().normalize()
+    const fits = (distance: number) => {
+      probe.position.copy(target).addScaledVector(dir, distance)
+      probe.lookAt(target)
+      probe.updateMatrixWorld()
+      return corners.every((c) => {
+        const p = c.clone().project(probe)
+        return Math.abs(p.x) < 0.9 && Math.abs(p.y) < 0.92 && p.z < 1
+      })
+    }
+    let near = box.getSize(new THREE.Vector3()).length() / 2
+    let far = near * 12
+    for (let i = 0; i < 24; i++) {
+      const middle = (near + far) / 2
+      if (fits(middle)) far = middle
+      else near = middle
+    }
+    return { target, position: target.clone().addScaledVector(dir, far) }
   }
 
   function view(): { position: THREE.Vector3; target: THREE.Vector3 } | null {
     if (racks.length === 0) return null
     const index = racks.findIndex((r) => r.key === focused)
-    if (index >= 0) {
-      const H = rackHeight(racks[index])
-      const target = new THREE.Vector3(centers[index].x, H / 2, centers[index].z + RACK_D / 2)
-      return { target, position: target.clone().add(new THREE.Vector3(0.28, 0.06, 1).normalize().multiplyScalar(fit(RACK_W, H))) }
-    }
-    const size = bounds.getSize(new THREE.Vector3())
-    const target = bounds.getCenter(new THREE.Vector3())
-    const distance = fit(size.x + size.z * 0.6, size.y + size.z * 0.35) + size.z / 2
-    return { target, position: target.clone().add(new THREE.Vector3(-0.5, 0.24 + Math.min(size.z / 40, 0.4), 1).normalize().multiplyScalar(distance)) }
+    if (index >= 0) return frameBox(rackBox(index), new THREE.Vector3(0.3, 0.07, 1))
+    const rows = bounds.getSize(new THREE.Vector3()).z
+    return frameBox(bounds, new THREE.Vector3(-0.5, 0.24 + Math.min(rows / 40, 0.4), 1))
   }
 
   function moveCamera(animate: boolean) {
@@ -319,9 +338,8 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
       racks = next
       centers = floorPositions(next.length, PITCH).map((p) => new THREE.Vector3(p.x, 0, p.z))
       bounds.makeEmpty()
-      racks.forEach((r, i) => {
-        bounds.expandByPoint(new THREE.Vector3(centers[i].x - RACK_W / 2, 0, centers[i].z - RACK_D / 2))
-        bounds.expandByPoint(new THREE.Vector3(centers[i].x + RACK_W / 2, rackHeight(r), centers[i].z + RACK_D / 2))
+      racks.forEach((_, i) => {
+        bounds.union(rackBox(i))
       })
       if (racks.length > 0) {
         const box = own(new THREE.BoxGeometry(1, 1, 1))

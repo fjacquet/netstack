@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **3D rack view** — a 2D / 3D switch on the Rack Elevation page (Ethernet, three-tier, converged, HPC) shows every rack of the design to scale, to turn, zoom and open one by one in front of a customer. Off by default and remembered in the browser; Three.js is loaded only when it is turned on.
 - **Alerts:** `SERVER_SPEED_MISMATCH` when the server speed selected is not the one the leaf or access switch runs at, and `AOC_DISTANCE_ADVISORY` when a switch-to-switch AOC cable is longer than its reach. Both appear on screen, in the CSV and in the PDF.
 
 ### Fixed

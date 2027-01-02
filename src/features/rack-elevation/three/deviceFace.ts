@@ -64,12 +64,12 @@ function switchFace(g: Ctx, glow: Ctx, h: number, d: RackDevice, accent: string)
 
 function serverFace(g: Ctx, glow: Ctx, h: number, units: number) {
   const body = g.createLinearGradient(0, 0, 0, h)
-  body.addColorStop(0, '#d3d8e1')
-  body.addColorStop(1, '#9aa3b2')
+  body.addColorStop(0, '#7d8798')
+  body.addColorStop(1, '#565f70')
   g.fillStyle = body
   g.fillRect(0, 0, W, h)
-  fillBox(g, { x: 0, y: 0, w: 58, h }, '#2b313d', 0)
-  fillBox(g, { x: W - 58, y: 0, w: 58, h }, '#2b313d', 0)
+  fillBox(g, { x: 0, y: 0, w: 58, h }, '#20252f', 0)
+  fillBox(g, { x: W - 58, y: 0, w: 58, h }, '#20252f', 0)
   fillBox(glow, { x: 20, y: h / 2 - 24, w: 18, h: 18 }, '#4aa8ff', 9)
   fillBox(glow, { x: 20, y: h / 2 + 6, w: 18, h: 18 }, '#37e08a', 9)
 
@@ -79,7 +79,7 @@ function serverFace(g: Ctx, glow: Ctx, h: number, units: number) {
   const cw = (W - 156) / cols
   for (let i = 0; i < cols; i++) {
     const x = 78 + i * cw
-    fillBox(g, { x: x + 3, y: top, w: cw - 6, h: bayRow }, '#1b202a', 5)
+    fillBox(g, { x: x + 3, y: top, w: cw - 6, h: bayRow }, '#161a22', 5)
     fillBox(g, { x: x + 8, y: top + 8, w: cw - 16, h: units === 1 ? 20 : 30 }, '#4b5464', 4)
     fillBox(glow, { x: x + cw / 2 - 5, y: top + bayRow - 18, w: 10, h: 8 }, '#37e08a', 2)
   }

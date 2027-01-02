@@ -55,15 +55,20 @@ export function hpcRacks(bom: HPCBOM): Rack[] {
   ]
 }
 
-/** Racks side by side in one row; beyond that, another row behind an aisle. */
-export const ROW_MAX = 12
+const ROW_MIN = 12
+/** Rack depth plus an aisle wide enough to stand back and see a whole rack */
 const ROW_DEPTH_M = 4.2
+
+/** Up to 12 racks stand in one row; larger designs get longer rows, so the room stays roughly square. */
+export const racksPerRow = (count: number, pitchM: number): number =>
+  Math.max(ROW_MIN, Math.ceil(Math.sqrt((count * ROW_DEPTH_M) / pitchM)))
 
 /** Floor positions in metres: x along the row, z towards the viewer; the first row stands at z = 0. */
 export function floorPositions(count: number, pitchM: number): { x: number; z: number }[] {
+  const perRow = racksPerRow(count, pitchM)
   return Array.from({ length: count }, (_, i) => {
-    const row = Math.floor(i / ROW_MAX)
-    const inRow = Math.min(ROW_MAX, count - row * ROW_MAX)
-    return { x: ((i % ROW_MAX) - (inRow - 1) / 2) * pitchM, z: row === 0 ? 0 : -row * ROW_DEPTH_M }
+    const row = Math.floor(i / perRow)
+    const inRow = Math.min(perRow, count - row * perRow)
+    return { x: ((i % perRow) - (inRow - 1) / 2) * pitchM, z: row === 0 ? 0 : -row * ROW_DEPTH_M }
   })
 }

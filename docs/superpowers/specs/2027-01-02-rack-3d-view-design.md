@@ -8,7 +8,7 @@ Show customers their future racks, live on screen during a meeting. It is a show
 
 ## What it does
 - A 2D / 3D switch on the Rack Elevation page, in Ethernet, three-tier, converged and HPC modes. 2D stays the default, and the choice is remembered in the browser.
-- 3D shows every rack of the design side by side, to scale: cabinet size, switches and servers at their real height and slot *(call: rows of at most 12 racks, then another row behind an aisle)*.
+- 3D shows every rack of the design side by side, to scale: cabinet size, switches and servers at their real height and slot *(call: one row up to 12 racks; larger designs get several rows with aisles)*.
 - Drag to turn, scroll or pinch to zoom. Clicking a rack, or choosing it in the existing rack list, brings it to the front. "All racks" goes back to the overview.
 - Pointing at a device shows its name, model and position.
 - View only: moving devices stays in 2D, and manual moves there do not appear in 3D.

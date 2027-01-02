@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useConvergedResultStore } from '@/store/convergedResultStore'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Select,
   SelectContent,
@@ -16,6 +15,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { buildConvergedNetworkRacks, buildConvergedServerRack } from './utils/buildConvergedRackDevices'
 import { RackFrame } from './RackFrame'
 import { RackCapacityBadge } from './RackCapacityBadge'
+import { RackStage } from './RackStage'
+import { RackViewToggle } from './RackViewToggle'
+import { convergedRacks } from './three/rackRow'
 import type { RackDevice } from './types'
 
 /**
@@ -129,14 +131,13 @@ export function ConvergedRackElevationTab() {
           </SelectContent>
         </Select>
         <RackCapacityBadge usedU={usedU} totalU={rackUnits} />
+        <RackViewToggle />
       </div>
 
       {/* Rack frame with scroll */}
-      <ScrollArea className="flex-1">
-        <div className="py-6">
-          <RackFrame devices={devices} rackUnits={rackUnits} onReorder={handleReorder} overflow={overflow} />
-        </div>
-      </ScrollArea>
+      <RackStage design={bom} racks={() => convergedRacks(bom)} selected={selectedRack} onSelect={handleRackChange}>
+        <RackFrame devices={devices} rackUnits={rackUnits} onReorder={handleReorder} overflow={overflow} />
+      </RackStage>
     </div>
   )
 }

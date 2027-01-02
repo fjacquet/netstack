@@ -423,6 +423,16 @@ The **Rack Elevation** tab shows the physical device placement inside individual
 3. Devices can be dragged to rearrange their U-slot positions within the rack
 4. Network racks hold the other switches, one dropdown entry per rack. In Converged mode, FC switches come after the Ethernet switches in the network racks; with a single server rack they sit in that rack
 
+### 3D View
+
+Click **3D** at the top right of the Rack Elevation page to see every rack of the design side by side, to scale. The choice is remembered in this browser; **2D** is the default.
+
+- Drag to turn, scroll or pinch to zoom.
+- Click a rack, or choose it in the dropdown, to bring it to the front. **All racks** goes back to the whole row.
+- Point at a device to see its name, model and position.
+
+The 3D view is for showing: devices are moved in 2D only, and manual moves there do not appear in 3D. Equipment faces are generic drawings. It needs a browser with WebGL.
+
 **Note:** Rearranged positions are not saved -- the rack resets to default layout when you navigate away or recalculate.
 
 ## Saved Configurations

@@ -4,7 +4,7 @@ import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
 import { calculateBOM } from '@/domain/engine/sizing'
 import { calculateThreeTierBOM } from '@/domain/engine/three-tier-sizing'
 import { DEFAULT_CONVERGED_INPUT, DEFAULT_ETH_INPUT, DEFAULT_HPC_INPUT, DEFAULT_THREE_TIER_INPUT } from '@/domain/schemas/defaults'
-import { ROW_MAX, closRacks, convergedRacks, floorPositions, hpcRacks, threeTierRacks, type Rack } from './rackRow'
+import { closRacks, convergedRacks, floorPositions, hpcRacks, racksPerRow, threeTierRacks, type Rack } from './rackRow'
 
 const count = (racks: Rack[], role: string) => racks.flatMap((r) => r.devices).filter((d) => d.role === role).length
 
@@ -49,8 +49,17 @@ describe('floor positions', () => {
   it('starts another row behind an aisle, without two racks in one place', () => {
     const p = floorPositions(200, 0.6)
     expect(new Set(p.map((q) => `${q.x.toFixed(3)}/${q.z.toFixed(3)}`)).size).toBe(200)
-    expect(p.filter((q) => q.z === 0)).toHaveLength(ROW_MAX)
-    expect(p[ROW_MAX].z).toBeLessThan(-3)
+    expect(p.filter((q) => q.z === 0)).toHaveLength(racksPerRow(200, 0.6))
+    expect(p[racksPerRow(200, 0.6)].z).toBeLessThan(-3)
+  })
+
+  it('keeps up to 12 racks in one row, and large designs roughly square on the floor', () => {
+    expect(new Set(floorPositions(12, 0.6).map((q) => q.z)).size).toBe(1)
+    const p = floorPositions(200, 0.6)
+    const width = Math.max(...p.map((q) => q.x)) - Math.min(...p.map((q) => q.x))
+    const depth = -Math.min(...p.map((q) => q.z))
+    expect(width / depth).toBeGreaterThan(0.7)
+    expect(width / depth).toBeLessThan(1.5)
   })
 
   it('handles no rack', () => expect(floorPositions(0, 0.6)).toEqual([]))

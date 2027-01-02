@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useResultStore } from '@/store/resultStore'
 import { useInputStore } from '@/store/inputStore'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Select,
   SelectContent,
@@ -18,6 +17,9 @@ import { buildRackDevices, buildNetworkRackDevices } from './utils/buildRackDevi
 import { buildThreeTierRackDevices, buildThreeTierNetworkRackDevices } from './utils/buildThreeTierRackDevices'
 import { RackFrame } from './RackFrame'
 import { RackCapacityBadge } from './RackCapacityBadge'
+import { RackStage } from './RackStage'
+import { RackViewToggle } from './RackViewToggle'
+import { closRacks, threeTierRacks } from './three/rackRow'
 import type { RackDevice } from './types'
 
 /**
@@ -143,14 +145,18 @@ export function RackElevationTab() {
           </SelectContent>
         </Select>
         <RackCapacityBadge usedU={usedU} totalU={rackUnits} />
+        <RackViewToggle />
       </div>
 
       {/* Rack frame with scroll */}
-      <ScrollArea className="flex-1">
-        <div className="py-6">
-          <RackFrame devices={devices} rackUnits={rackUnits} onReorder={handleReorder} overflow={overflow} />
-        </div>
-      </ScrollArea>
+      <RackStage
+        design={activeBom}
+        racks={() => (topology === 'three-tier' && threeTierBom ? threeTierRacks(threeTierBom) : bom ? closRacks(bom) : [])}
+        selected={selectedRack}
+        onSelect={handleRackChange}
+      >
+        <RackFrame devices={devices} rackUnits={rackUnits} onReorder={handleReorder} overflow={overflow} />
+      </RackStage>
     </div>
   )
 }

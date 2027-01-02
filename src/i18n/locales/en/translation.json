@@ -126,7 +126,13 @@
     "serverLabel": "Server {{n}}",
     "capacityWithin": "{{used}}U / {{total}}U",
     "capacityExceeded": "{{used}}U / {{total}}U — overflow",
-    "overflowStrip": "+{{over}}U overflow"
+    "overflowStrip": "+{{over}}U overflow",
+    "viewLabel": "Rack view",
+    "view3dLabel": "3D view of {{count}} racks",
+    "view3dHint": "Drag to turn, scroll to zoom, click a rack to see it up close",
+    "view3dAll": "All racks",
+    "view3dLoading": "Loading the 3D view…",
+    "view3dUnavailable": "This browser cannot show 3D (WebGL is off or not supported). Use the 2D view."
   },
   "export": {
     "heading": "Export",
