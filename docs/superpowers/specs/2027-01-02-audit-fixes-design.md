@@ -1,7 +1,7 @@
 # Audit Fixes — Design
 
 **Date:** 2027-01-02
-**Status:** Draft, awaiting approval
+**Status:** Builder check done, awaiting approval
 **Branch:** `fix/audit-quantities` (first of four, see §7)
 
 ## 1. Intent
@@ -65,7 +65,7 @@ Numbers are the audit's. "Decided" means the user was shown the choice and raise
 - The warning covers links between switches. Compare the cable length shown in the schedule (not the raw run) with the DAC limit for that link's speed, so it cannot contradict the PDF connectivity table. `computedDistanceM` carries that length.
 - Server links stay inside one rack and never exceed their limit, so they raise nothing.
 - Limits: 25G 3 m and 100G 5 m, as now. Add 400G 2 m, the repo's existing figure for 50G lanes (`HPC_REACH_M`). `connectivity.ts` uses the same limit per link speed, and so does the `dacLimitM` of `PATCH_PANEL_RECOMMENDED`.
-- In three-tier, access-to-aggregation length uses the rack count like leaf-spine does. Aggregation-to-core stays at one rack pitch, because both sit in network racks.
+- In three-tier, the access-to-aggregation run is rack pitch × rack count plus both vertical drops. With one rack it keeps today's value and never becomes 0 m. Aggregation-to-core stays at one rack pitch, because both sit in network racks.
 - At most one DAC warning per BOM: the link that exceeds its limit by most.
 
 **8. Long runs show their real length.**
@@ -75,6 +75,7 @@ Numbers are the audit's. "Decided" means the user was shown the choice and raise
 **9. Switch height comes from the catalog.**
 - Server-rack overhead is 1U plus two leafs (or access switches) at their real height, in the engines, in converged mode and in the rack drawings.
 - Network racks are filled in order, and a switch never spans two racks. One domain function does this, used both for the rack count and for the drawings. This also covers FC directors of 8U to 14U in converged mode.
+- In converged mode the drawing follows the placement the engine already uses (marked there as the user's decision): with one server rack, FC switches are drawn in that rack; with two or more, they share the network racks, after the Ethernet switches. The separate "FC Network Rack" entry goes away.
 - Choosing network rack 2 shows rack 2's switches. Today every network rack shows all of them.
 
 **10. Storage ports are per array (decided).**
@@ -82,7 +83,7 @@ Numbers are the audit's. "Decided" means the user was shown the choice and raise
 - `minStoragePorts` stays a total, and its message says "in total, across all arrays".
 
 **17. FC switches are all connected.**
-- In a fabric of `n > 1` switches, ISLs per fabric are `max(ceil(host ports / 7), 2 × (n − 1))`. That joins every switch with two links. For two switches it equals today's minimum of 2. Amend ADR-0010.
+- In a fabric of `n > 1` switches, ISLs per fabric are `max(ceil(host ports / 7), n)`. That is enough for a ring, so every switch stays connected if one link fails, and it is the layout the diagram already draws. For two switches it equals today's minimum of 2. The diagram does not change. Amend ADR-0010.
 
 ### 5.2 Exports and diagrams (pull request 2)
 
@@ -117,10 +118,10 @@ Numbers are the audit's. "Decided" means the user was shown the choice and raise
 
 **13. Impossible numbers never reach the engine.**
 - Ethernet, FC and converged forms round and clamp numbers to the schema's limits before storing them, as the HPC form does. On leaving a field, it shows the stored value.
-- Stored input is validated at start, after existing migrations; invalid input falls back to defaults, as HPC does.
+- Stored input is checked at start, after existing migrations. Out-of-range numbers are clamped, so one bad field does not cost the user their racks. Defaults are used only if the input is still invalid after that.
 - If an engine still fails, the result is cleared rather than left stale.
 
-**14. Old profiles are completed from defaults**, never from what is on screen. Every mode then validates the profile; an invalid one shows the existing `profiles.invalidProfile` message and changes nothing. The FC defaults move to `defaults.ts`.
+**14. Old profiles are completed from defaults**, never from what is on screen. Ethernet, FC and converged profiles get the same clamping as stored input (finding 13). Every mode then validates the profile; one that is still invalid shows the existing `profiles.invalidProfile` message and changes nothing. The FC defaults move to `defaults.ts`.
 
 **15. Failures are shown.**
 - A failed profile save keeps the typed name and says so. A failed PDF says so. Both use `window.alert`, like the existing profile message.
