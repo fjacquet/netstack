@@ -419,6 +419,7 @@ The **Rack Elevation** tab shows the physical device placement inside individual
    - **MoR (Middle of Rack)**: Switches in the middle U-slots
    - **BoR (Bottom of Rack)**: Switches at the bottom U-slots
 3. Devices can be dragged to rearrange their U-slot positions within the rack
+4. Network racks hold the other switches, one dropdown entry per rack. In Converged mode, FC switches come after the Ethernet switches in the network racks; with a single server rack they sit in that rack
 
 **Note:** Rearranged positions are not saved -- the rack resets to default layout when you navigate away or recalculate.
 
