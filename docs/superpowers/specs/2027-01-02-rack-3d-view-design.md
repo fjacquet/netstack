@@ -26,7 +26,7 @@ No 3D in the PDF (the user chose live only), no room layout, no import of 3D mod
 ## Back of the racks and cables
 Added on 2027-01-02, after the user pointed out that the closed back hid where the cables go.
 - The back of every cabinet is open. A "Back and cables" button turns the view around; "Front" returns.
-- Every cable of the parts list is drawn, coloured by use, with a legend: servers, management, leaf pair, uplinks, Fibre Channel, HPC fabric. Links between racks show both ends, going up to an overhead tray; storage arrays are not drawn, so their cables only show the switch end.
+- Every cable of the parts list is drawn, coloured by use, with a legend: servers, management, switch pair, uplinks, Fibre Channel, HPC fabric. Links between racks show both ends, going up to an overhead tray; cables of equipment that is in no drawn rack (storage arrays, HPC frontend spines, HPC switches already deployed) only show one end. HPC links are drawn one by one, even when one copper cable carries two.
 - `three/rackCables.ts` derives the cables from the BOM, and its tests compare them with the BOM quantities in every mode.
 - Cable paths are illustrative: tidy bundles, not a cabling plan. Switch ports are drawn on the front, and cables reach the switches from the back.
 

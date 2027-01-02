@@ -7,6 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { ROLE_OF } from '@/lib/roleStyle'
 import type { RackDevice } from '../types'
+import { type CameraView, flightAt } from './cameraFlight'
 import { drawFace, drawPlate, drawRear, faceKey } from './deviceFace'
 import { CABLE_COLORS, type Cable, type CableKind } from './rackCables'
 import { type Rack, floorPositions, rowsInFrontLimit } from './rackRow'
@@ -203,23 +204,26 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   /** One tray over each row of racks; it hides where the cables go, as in a real room. */
   function buildTrays(box: THREE.BoxGeometry) {
     const steel = own(new THREE.MeshStandardMaterial({ color: '#8b94a8', metalness: 0.7, roughness: 0.35, clippingPlanes }))
-    const rows = new Map<number, { min: number; max: number; top: number; rack: number }>()
+    const rows = new Map<number, { min: number; max: number; top: number }>()
     racks.forEach((r, i) => {
       if (!r.cables.some((c) => c.to === 'up')) return
-      const row = rows.get(centers[i].z) ?? { min: Infinity, max: -Infinity, top: 0, rack: i }
+      const row = rows.get(centers[i].z) ?? { min: Infinity, max: -Infinity, top: 0 }
       row.min = Math.min(row.min, centers[i].x - RACK_W / 2)
       row.max = Math.max(row.max, centers[i].x + RACK_W / 2)
       row.top = Math.max(row.top, rackHeight(r))
       rows.set(centers[i].z, row)
     })
     const items = [...rows].flatMap(([z, row]) => {
-      const piece = (y: number, dz: number, h: number, d: number) => ({
-        rack: row.rack,
-        matrix: new THREE.Matrix4().makeScale(row.max - row.min, h, d).setPosition((row.min + row.max) / 2, row.top + TRAY_GAP + y, z + TRAY_Z + dz),
-      })
+      const piece = (y: number, dz: number, h: number, d: number) =>
+        new THREE.Matrix4().makeScale(row.max - row.min, h, d).setPosition((row.min + row.max) / 2, row.top + TRAY_GAP + y, z + TRAY_Z + dz)
       return [piece(0, 0, 0.008, 0.3), piece(0.04, -0.15, 0.08, 0.008), piece(0.04, 0.15, 0.08, 0.008)]
     })
-    if (items.length > 0) instanced(box, steel, items)
+    if (items.length === 0) return
+    // Not in `lookup`: a tray belongs to no rack, so it must not react to the pointer
+    const mesh = own(new THREE.InstancedMesh(box, steel, items.length))
+    items.forEach((matrix, i) => mesh.setMatrixAt(i, matrix))
+    mesh.castShadow = true
+    content.add(mesh)
   }
 
   /** Every cable end as straight pieces: out of the device, along its lane, and into the other device or the tray. */
@@ -320,7 +324,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
   )
   let focused: string | null = null
   let rear = false
-  let flight: { from: THREE.Vector3; to: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number } | null = null
+  let flight: { from: CameraView; to: CameraView; start: number } | null = null
 
   /** Closest camera position along `direction` from which the whole box is in view, with a margin. */
   function frameBox(box: THREE.Box3, direction: THREE.Vector3): { position: THREE.Vector3; target: THREE.Vector3 } {
@@ -365,7 +369,7 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
     const next = view()
     if (!next) return
     if (animate && !reducedMotion) {
-      flight = { from: camera.position.clone(), to: next.position, fromTarget: controls.target.clone(), toTarget: next.target, start: performance.now() }
+      flight = { from: { position: camera.position.clone(), target: controls.target.clone() }, to: next, start: performance.now() }
     } else {
       flight = null
       camera.position.copy(next.position)
@@ -381,8 +385,9 @@ export function createRackScene(host: HTMLElement, options: SceneOptions): RackS
     if (flight) {
       const t = Math.min(1, (now - flight.start) / 850)
       const eased = 1 - (1 - t) ** 3
-      camera.position.lerpVectors(flight.from, flight.to, eased)
-      controls.target.lerpVectors(flight.fromTarget, flight.toTarget, eased)
+      const here = flightAt(flight.from, flight.to, eased)
+      camera.position.copy(here.position)
+      controls.target.copy(here.target)
       if (t === 1) flight = null
       requestRender()
     }

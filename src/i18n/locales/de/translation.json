@@ -131,7 +131,7 @@
     "cable": {
       "data": "Server",
       "oob": "Management",
-      "vlt": "Leaf-Paar",
+      "vlt": "Switch-Paar",
       "uplink": "Uplinks",
       "fc": "Fibre Channel",
       "fabric": "HPC-Fabric"

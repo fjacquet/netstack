@@ -67,7 +67,7 @@ function Stage3D({ racks, design, selected, onSelect }: Omit<RackStageProps, 'ch
             }}
           />
           <div className="absolute right-4 top-3 flex gap-2">
-            <Button size="sm" variant="secondary" aria-pressed={rear} onClick={() => setRear(!rear)}>
+            <Button size="sm" variant="secondary" onClick={() => setRear(!rear)}>
               {rear ? t('rack.view3dFront') : t('rack.view3dRear')}
             </Button>
             {rack && (
