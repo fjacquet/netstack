@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { useRackViewStore } from '@/store/rackViewStore'
 import { ViewErrorBoundary } from './ViewErrorBoundary'
 import { rackTitle } from './rackTitle'
-import type { Rack } from './three/rackRow'
+import { type Rack, isDirector } from './three/rackRow'
 
 // Three.js is only downloaded once 3D is turned on
 const Rack3DView = lazy(() => import('./three/Rack3DView'))
@@ -40,6 +40,8 @@ function Stage3D({ racks, design, selected, onSelect }: Omit<RackStageProps, 'ch
   // Opens on the whole row; choosing a rack in the list, or clicking one, brings it to the front
   const [overview, setOverview] = useState(true)
   const [rear, setRear] = useState(false)
+  const { directorsFront, setDirectorsFront } = useRackViewStore(useShallow((s) => s))
+  const hasDirectors = built.racks.some((r) => r.devices.some(isDirector))
   const [lastSelected, setLastSelected] = useState(selected)
   if (selected !== lastSelected) {
     setLastSelected(selected)
@@ -60,13 +62,19 @@ function Stage3D({ racks, design, selected, onSelect }: Omit<RackStageProps, 'ch
             racks={built.racks}
             focused={focused}
             rear={rear}
+            directorsFront={directorsFront}
             onPick={(key) => {
               onSelect(key)
               setLastSelected(key)
               setOverview(false)
             }}
           />
-          <div className="absolute right-4 top-3 flex gap-2">
+          <div className="absolute right-4 top-3 flex flex-wrap justify-end gap-2">
+            {hasDirectors && (
+              <Button size="sm" variant="secondary" onClick={() => setDirectorsFront(!directorsFront)}>
+                {directorsFront ? t('rack.view3dDirectorsRear') : t('rack.view3dDirectorsFront')}
+              </Button>
+            )}
             <Button size="sm" variant="secondary" onClick={() => setRear(!rear)}>
               {rear ? t('rack.view3dFront') : t('rack.view3dRear')}
             </Button>

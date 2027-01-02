@@ -127,6 +127,8 @@
     "view3dHint": "Trascina per ruotare, rotella per lo zoom, clicca un rack per vederlo da vicino",
     "view3dAll": "Tutti i rack",
     "view3dRear": "Retro e cavi",
+    "view3dDirectorsFront": "Gira i director: porte davanti",
+    "view3dDirectorsRear": "Gira i director: porte sul retro",
     "view3dFront": "Fronte",
     "cable": {
       "data": "Server",

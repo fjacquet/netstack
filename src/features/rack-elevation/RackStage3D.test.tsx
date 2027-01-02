@@ -6,7 +6,7 @@ import { useRackViewStore } from '@/store/rackViewStore'
 import { RackStage } from './RackStage'
 import type { Rack } from './three/rackRow'
 
-const view = vi.hoisted(() => ({ props: {} as { focused: string | null; rear: boolean; onPick: (key: string) => void }, broken: false }))
+const view = vi.hoisted(() => ({ props: {} as { focused: string | null; rear: boolean; directorsFront: boolean; onPick: (key: string) => void }, broken: false }))
 vi.mock('./three/Rack3DView', () => ({
   default: (props: typeof view.props) => {
     if (view.broken) throw new Error('chunk failed')
@@ -65,6 +65,24 @@ describe('3D stage', () => {
     expect(view.props.rear).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'Front' }))
     expect(view.props.rear).toBe(false)
+  })
+
+  it('offers to turn the directors only when the design has some, and remembers it', async () => {
+    const plain = [rack('0', 1)]
+    const chassis = { id: 'fc-net-a-0', model: 'X7-8', role: 'fc-switch', label: 'Fabric A', uSlot: 1, uHeight: 14, usedPorts: 1, totalPorts: 512 } as const
+    const { unmount } = render(stage('0', plain, {}))
+    await screen.findByTestId('view3d')
+    expect(screen.queryByRole('button', { name: /directors/ })).not.toBeInTheDocument()
+    unmount()
+
+    render(stage('0', [{ ...plain[0], devices: [chassis] }], {}))
+    await screen.findByTestId('view3d')
+    expect(view.props.directorsFront).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Turn directors: ports in front' }))
+    expect(view.props.directorsFront).toBe(true)
+    expect(useRackViewStore.getState().directorsFront).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Turn directors: ports at the back' }))
+    expect(view.props.directorsFront).toBe(false)
   })
 
   it('a view that cannot load leaves the page usable', async () => {

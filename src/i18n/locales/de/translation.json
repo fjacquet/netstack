@@ -127,6 +127,8 @@
     "view3dHint": "Ziehen zum Drehen, Mausrad zum Zoomen, Rack anklicken für die Nahansicht",
     "view3dAll": "Alle Racks",
     "view3dRear": "Rückseite und Kabel",
+    "view3dDirectorsFront": "Directors drehen: Ports nach vorne",
+    "view3dDirectorsRear": "Directors drehen: Ports nach hinten",
     "view3dFront": "Vorderseite",
     "cable": {
       "data": "Server",
