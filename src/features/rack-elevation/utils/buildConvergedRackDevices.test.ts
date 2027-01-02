@@ -41,4 +41,10 @@ describe('converged racks', () => {
     const bom = bomFor({ racks: racks(1, 36), leafModel: 'S5296F-ON', fcSwitchModel: 'G720' })
     expect(bom.violations).toContainEqual({ code: 'RACK_CAPACITY_EXCEEDED', rackNumber: 1, usedU: 43, totalU: 42 })
   })
+
+  it('an overfull single rack still shows its leafs and OOB', () => {
+    const bom = bomFor({ racks: racks(1, 0), rackSize: '24U', fcSwitchModel: 'X7-8' })
+    expect(bom.violations.some((v) => v.code === 'RACK_CAPACITY_EXCEEDED')).toBe(true)
+    expect(Math.min(...buildConvergedServerRack(bom, 0).map((d) => d.uSlot))).toBe(1)
+  })
 })

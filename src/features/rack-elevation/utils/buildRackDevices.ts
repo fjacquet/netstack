@@ -17,7 +17,7 @@ export function layoutServerRack(
   positioning: 'ToR' | 'MoR' | 'BoR',
   rackSizeU: number,
 ): RackDevice[] {
-  const placed = positionDeviceGroup(switches, positioning, rackSizeU)
+  const placed = positionDeviceGroup(switches, positioning, rackSizeU, serverU)
   const groupStart = placed[0].uSlot
   const groupEnd = groupStart + placed.reduce((sum, d) => sum + d.uHeight, 0)
 
@@ -151,22 +151,25 @@ export function networkSwitches(bom: NetworkBOM): RawDevice[] {
 
 /**
  * Position a group of devices within a rack according to ToR/MoR/BoR.
- * Used by both network racks and FC racks for consistent positioning.
+ * Mid-rack, the space below is a whole number of `serverU` units, so servers fill it without waste.
+ * A group taller than the rack starts at U1, so its first devices stay visible.
  */
 export function positionDeviceGroup(
   rawDevices: RawDevice[],
   positioning: 'ToR' | 'MoR' | 'BoR',
   rackSizeU: number,
+  serverU = 1,
 ): RackDevice[] {
   const totalU = rawDevices.reduce((sum, d) => sum + d.uHeight, 0)
 
   let startSlot: number
   if (positioning === 'ToR') {
     // Group at top: last device ends at U(rackSizeU)
-    startSlot = rackSizeU - totalU + 1
+    startSlot = Math.max(1, rackSizeU - totalU + 1)
   } else if (positioning === 'MoR') {
     // Group centered at mid-rack
-    startSlot = Math.max(1, Math.floor((rackSizeU - totalU) / 2) + 1)
+    const below = Math.max(0, Math.floor((rackSizeU - totalU) / 2))
+    startSlot = Math.floor(below / serverU) * serverU + 1
   } else {
     // BoR: start from U1
     startSlot = 1

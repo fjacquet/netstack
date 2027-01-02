@@ -35,6 +35,28 @@ describe('switch heights in racks', () => {
   })
 })
 
+describe('a rack the engine accepts is drawn inside the rack', () => {
+  const sizes = [['24U', 24], ['42U', 42], ['50U', 50]] as const
+  const heights = [['1U', 1], ['2U', 2], ['4U', 4], ['8U', 8]] as const
+
+  it.each(['S5248F-ON', 'S5296F-ON'] as const)('%s, filled with servers of any height, at any positioning', (leafModel) => {
+    const overhead = leafModel === 'S5296F-ON' ? 5 : 3
+    for (const [rackSize, rackU] of sizes) {
+      for (const [serverUHeight, serverU] of heights) {
+        for (const switchPositioning of ['ToR', 'MoR', 'BoR'] as const) {
+          const full = Math.floor((rackU - overhead) / serverU)
+          const bom = calculateBOM({ ...DEFAULT_ETH_INPUT, leafModel, rackSize, serverUHeight, switchPositioning, racks: racks(1, full) })
+          expect(bom.violations.some((v) => v.code === 'RACK_CAPACITY_EXCEEDED')).toBe(false)
+          const used = slots(buildRackDevices(bom, 0))
+          expect(new Set(used).size).toBe(used.length)
+          expect(Math.min(...used)).toBeGreaterThanOrEqual(1)
+          expect(Math.max(...used)).toBeLessThanOrEqual(rackU)
+        }
+      }
+    }
+  })
+})
+
 describe('network racks', () => {
   it('three-tier: counts and draws the same racks', () => {
     const bom = calculateThreeTierBOM({ ...DEFAULT_THREE_TIER_INPUT, racks: racks(150), rackSize: '24U' })

@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils'
 import type { RackDevice as RackDeviceType } from './types'
 import { RackDevice } from './RackDevice'
 import { ServerDevice } from './ServerDevice'
+import { dropDevice, stepDevice } from './utils/moveDevice'
 
 interface RackFrameProps {
   devices: RackDeviceType[]
@@ -46,66 +47,13 @@ export function RackFrame({ devices, rackUnits, onReorder, overflow }: RackFrame
 
   function handleDrop(e: React.DragEvent<HTMLDivElement>, targetSlot: number) {
     e.preventDefault()
-    const draggedId = e.dataTransfer.getData('text/plain')
-    const draggedDevice = devices.find((d) => d.id === draggedId)
-    if (!draggedDevice) return
-
-    // If dropped on an occupied slot, snap back — no change
-    const occupant = getDeviceAtSlot(targetSlot)
-    if (occupant && occupant.id !== draggedId) return
-
-    // Same slot — no change needed
-    if (draggedDevice.uSlot === targetSlot) return
-
-    // Swap the uSlot
-    const updated = devices.map((d) =>
-      d.id === draggedId ? { ...d, uSlot: targetSlot } : d,
-    )
-    onReorder(updated)
+    const moved = dropDevice(devices, e.dataTransfer.getData('text/plain'), targetSlot, totalSlots)
+    if (moved) onReorder(moved)
   }
 
-  function handleMoveUp(device: RackDeviceType) {
-    const nextSlot = device.uSlot + 1
-    if (nextSlot > totalSlots) return
-
-    const occupant = getDeviceAtSlot(nextSlot)
-    let updated: RackDeviceType[]
-
-    if (occupant) {
-      // Swap with occupant
-      updated = devices.map((d) => {
-        if (d.id === device.id) return { ...d, uSlot: nextSlot }
-        if (d.id === occupant.id) return { ...d, uSlot: device.uSlot }
-        return d
-      })
-    } else {
-      updated = devices.map((d) =>
-        d.id === device.id ? { ...d, uSlot: nextSlot } : d,
-      )
-    }
-    onReorder(updated)
-  }
-
-  function handleMoveDown(device: RackDeviceType) {
-    const prevSlot = device.uSlot - 1
-    if (prevSlot < 1) return
-
-    const occupant = getDeviceAtSlot(prevSlot)
-    let updated: RackDeviceType[]
-
-    if (occupant) {
-      // Swap with occupant
-      updated = devices.map((d) => {
-        if (d.id === device.id) return { ...d, uSlot: prevSlot }
-        if (d.id === occupant.id) return { ...d, uSlot: device.uSlot }
-        return d
-      })
-    } else {
-      updated = devices.map((d) =>
-        d.id === device.id ? { ...d, uSlot: prevSlot } : d,
-      )
-    }
-    onReorder(updated)
+  function handleMove(device: RackDeviceType, direction: 'up' | 'down') {
+    const moved = stepDevice(devices, device.id, direction, totalSlots)
+    if (moved) onReorder(moved)
   }
 
   // Count overflow amount for strip display
@@ -159,8 +107,8 @@ export function RackFrame({ devices, rackUnits, onReorder, overflow }: RackFrame
                 ) : (
                   <RackDevice
                     device={device}
-                    onMoveUp={handleMoveUp}
-                    onMoveDown={handleMoveDown}
+                    onMoveUp={(d) => handleMove(d, 'up')}
+                    onMoveDown={(d) => handleMove(d, 'down')}
                   />
                 )
               ) : (
