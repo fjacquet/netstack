@@ -6,7 +6,7 @@ import { useRackViewStore } from '@/store/rackViewStore'
 import { RackStage } from './RackStage'
 import type { Rack } from './three/rackRow'
 
-const view = vi.hoisted(() => ({ props: {} as { focused: string | null; onPick: (key: string) => void }, broken: false }))
+const view = vi.hoisted(() => ({ props: {} as { focused: string | null; rear: boolean; onPick: (key: string) => void }, broken: false }))
 vi.mock('./three/Rack3DView', () => ({
   default: (props: typeof view.props) => {
     if (view.broken) throw new Error('chunk failed')
@@ -55,6 +55,16 @@ describe('3D stage', () => {
     rerender(stage('1', [rack('0', 1)], {}))
     expect(view.props.focused).toBeNull()
     expect(screen.queryByRole('button', { name: 'All racks' })).not.toBeInTheDocument()
+  })
+
+  it('shows the cabled back of the racks on request', async () => {
+    render(stage('0', [rack('0', 1)], {}))
+    await screen.findByTestId('view3d')
+    expect(view.props.rear).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Back and cables' }))
+    expect(view.props.rear).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Front' }))
+    expect(view.props.rear).toBe(false)
   })
 
   it('a view that cannot load leaves the page usable', async () => {

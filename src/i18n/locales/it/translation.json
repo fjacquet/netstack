@@ -126,6 +126,16 @@
     "view3dFailed": "Impossibile caricare la vista 3D. Verifica la connessione e ricarica la pagina, oppure usa la vista 2D.",
     "view3dHint": "Trascina per ruotare, rotella per lo zoom, clicca un rack per vederlo da vicino",
     "view3dAll": "Tutti i rack",
+    "view3dRear": "Retro e cavi",
+    "view3dFront": "Fronte",
+    "cable": {
+      "data": "Server",
+      "oob": "Gestione",
+      "vlt": "Coppia di leaf",
+      "uplink": "Uplink",
+      "fc": "Fibre Channel",
+      "fabric": "Fabric HPC"
+    },
     "view3dLoading": "Caricamento della vista 3D…",
     "view3dUnavailable": "Questo browser non può mostrare il 3D (WebGL disattivato o non supportato). Usa la vista 2D."
   },

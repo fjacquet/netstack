@@ -115,6 +115,31 @@ export function drawFace(d: RackDevice, accent: string): { panel: HTMLCanvasElem
   return { panel, glow }
 }
 
+/** Back of a device: power supplies and fans, and the network connectors the cables reach. */
+export function drawRear(d: RackDevice): HTMLCanvasElement {
+  const h = H_PER_U * d.uHeight
+  const [c, g] = canvas(h)
+  g.fillStyle = d.role === 'server' ? '#4a5261' : '#2a303d'
+  g.fillRect(0, 0, W, h)
+  for (let u = 0; u < d.uHeight; u++) {
+    const y = u * H_PER_U
+    for (const x of [26, W - 236]) {
+      fillBox(g, { x, y: y + 14, w: 210, h: H_PER_U - 28 }, '#20252f', 8) // power supply
+      fillBox(g, { x: x + 16, y: y + 34, w: 66, h: H_PER_U - 68 }, '#07090d', 6)
+      g.strokeStyle = '#69748a'
+      g.lineWidth = 5
+      g.beginPath()
+      g.arc(x + 146, y + H_PER_U / 2, 40, 0, Math.PI * 2)
+      g.stroke()
+    }
+    for (let x = 270; x < W - 270; x += 40) fillBox(g, { x, y: y + 38, w: 30, h: H_PER_U - 76 }, '#0c0f15', 4)
+  }
+  g.strokeStyle = 'rgba(0,0,0,.55)'
+  g.lineWidth = 6
+  g.strokeRect(0, 0, W, h)
+  return c
+}
+
 /** Name plate above a rack; `width` in pixels, smaller when there are many racks. */
 export function drawPlate(text: string, width: number): HTMLCanvasElement {
   const c = document.createElement('canvas')

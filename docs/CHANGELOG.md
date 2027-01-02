@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
-- **3D rack view** — a 2D / 3D switch on the Rack Elevation page (Ethernet, three-tier, converged, HPC) shows every rack of the design to scale, to turn, zoom and open one by one in front of a customer. Off by default and remembered in the browser; Three.js is loaded only when it is turned on.
+- **3D rack view** — a 2D / 3D switch on the Rack Elevation page (Ethernet, three-tier, converged, HPC) shows every rack of the design to scale, to turn, zoom and open one by one in front of a customer. **Back and cables** shows the open back with every cable of the parts list, coloured by use. Off by default and remembered in the browser; Three.js is loaded only when it is turned on.
 - **Alerts:** `SERVER_SPEED_MISMATCH` when the server speed selected is not the one the leaf or access switch runs at, and `AOC_DISTANCE_ADVISORY` when a switch-to-switch AOC cable is longer than its reach. Both appear on screen, in the CSV and in the PDF.
 
 ### Fixed
@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Loading a configuration** refreshes the open input form, so the next click no longer restores the old values. Older configurations are completed from the defaults, not from the screen.
 - **Inputs** out of range are corrected and the field shows the value used. Two fields changed quickly are both kept. A result that cannot be computed is cleared instead of staying on screen.
 - **PDF** failures are reported.
+- **Long lists**, such as the rack list of a large design, scroll instead of running off the screen.
 - **Border leafs** are listed in the leaf-spine CSV and PDF, with the length of their cables.
 - **Already deployed spines or core** are excluded from the order in converged mode too. Every mode now keeps them in the topology and rack drawings, marked as existing, instead of removing them (ADR-0019).
 - **PDF diagrams** always belong to the exported design, are no longer cut off, and show the right fabric. Converged and three-tier PDFs include their diagrams. After an input change, open the Topology tab again before exporting.

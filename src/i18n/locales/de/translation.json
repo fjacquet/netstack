@@ -126,6 +126,16 @@
     "view3dFailed": "Die 3D-Ansicht konnte nicht geladen werden. Prüfen Sie die Verbindung und laden Sie die Seite neu, oder nutzen Sie die 2D-Ansicht.",
     "view3dHint": "Ziehen zum Drehen, Mausrad zum Zoomen, Rack anklicken für die Nahansicht",
     "view3dAll": "Alle Racks",
+    "view3dRear": "Rückseite und Kabel",
+    "view3dFront": "Vorderseite",
+    "cable": {
+      "data": "Server",
+      "oob": "Management",
+      "vlt": "Leaf-Paar",
+      "uplink": "Uplinks",
+      "fc": "Fibre Channel",
+      "fabric": "HPC-Fabric"
+    },
     "view3dLoading": "3D-Ansicht wird geladen…",
     "view3dUnavailable": "Dieser Browser kann kein 3D anzeigen (WebGL ist deaktiviert oder nicht unterstützt). Nutzen Sie die 2D-Ansicht."
   },
