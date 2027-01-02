@@ -64,6 +64,10 @@ describe('cables drawn behind the racks match the parts list', () => {
     expect(up(racks, 'server', 'fc')).toBe(many.hostPortsPerFabric * 2)
     expect(up(racks, 'fc-switch-b', 'fc')).toBe(many.hostPortsPerFabric + many.storagePortsPerFabric + 2 * many.islPortsPerFabric)
     expect(all(racks).every((c) => c.kind === 'fc')).toBe(true)
+    // No switch shows fewer ports used than the cables drawn on it
+    for (const d of racks.flatMap((r) => r.devices).filter((d) => d.role === 'fc-switch')) {
+      expect(d.usedPorts).toBeGreaterThanOrEqual(all(racks).filter((c) => c.from === d).length)
+    }
   })
 
   it('HPC: compute links leave the nodes and arrive at the fabric leafs', () => {

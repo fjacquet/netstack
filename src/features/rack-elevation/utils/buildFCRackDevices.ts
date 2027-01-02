@@ -5,11 +5,14 @@ import { layoutNetworkRacks, layoutServerRack } from './buildRackDevices'
 
 type RawDevice = Omit<RackDevice, 'uSlot'>
 
-/** Fabric A switches, then Fabric B; port usage is the fabric's demand spread over its switches. */
+/**
+ * Fabric A switches, then Fabric B; port usage is the fabric's demand spread over its switches.
+ * An ISL takes a port at each end.
+ */
 export function fcSwitches(fcBom: FCNetworkBOM): RawDevice[] {
   const model = fcBom.input.fcSwitchModel
   const spec = FC_SWITCH_CATALOG[model]
-  const demand = fcBom.hostPortsPerFabric + fcBom.storagePortsPerFabric + fcBom.islPortsPerFabric
+  const demand = fcBom.hostPortsPerFabric + fcBom.storagePortsPerFabric + 2 * fcBom.islPortsPerFabric
   const fabric = (name: 'A' | 'B', count: number): RawDevice[] =>
     Array.from({ length: count }, (_, i) => ({
       id: `fc-net-${name.toLowerCase()}-${i}`,
