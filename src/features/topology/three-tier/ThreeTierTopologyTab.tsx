@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 import { useResultStore } from '@/store/resultStore'
 import { useTheme } from '@/components/theme-provider'
+import { useTopologyCapture } from '../utils/topologyCapture'
 import { buildThreeTierTopologyGraph } from '../utils/buildThreeTierTopologyGraph'
 import { SwitchNode } from '../nodes/SwitchNode'
 import { RackNode } from '../nodes/RackNode'
@@ -43,6 +44,7 @@ function ThreeTierCanvas() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }, [theme])
 
+  const captureRef = useTopologyCapture(bom, resolvedTheme)
   const initialGraph = useMemo(() => {
     if (!bom) return { nodes: [], edges: [] }
     return buildThreeTierTopologyGraph(bom)
@@ -82,7 +84,7 @@ function ThreeTierCanvas() {
   }, [rfInstance, bom])
 
   return (
-    <div className="relative h-full w-full" aria-label={t('topology.emptyHeading')}>
+    <div ref={captureRef} className="relative h-full w-full" aria-label={t('topology.emptyHeading')}>
       <ReactFlow
         nodes={nodes}
         edges={edges}

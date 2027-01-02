@@ -94,7 +94,7 @@ export function BOMPage({ bom }: BOMPageProps) {
 
   const switchRows: [string, string, number][] = [
     [bom.input.leafModel, 'Leaf (ToR)', bom.leafSwitches],
-    ['S5232F-ON', 'Spine', spinesToOrder(bom)],
+    ['S5232F-ON', bom.input.existingSpinesDeployed ? 'Spine (existing)' : 'Spine', spinesToOrder(bom)],
     ['S3248T-ON', 'OOB', bom.oobSwitches],
   ]
   if (bom.borderLeafSwitches > 0) {

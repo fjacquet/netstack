@@ -1,5 +1,6 @@
 import type { NetworkBOM } from '@/domain/schemas/bom'
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
+import { spinePortsUsed } from '@/domain/engine/ports-used'
 import { packRacks, switchU } from '@/domain/engine/rack-packing'
 import type { RackDevice } from '../types'
 
@@ -126,7 +127,7 @@ export function networkSwitches(bom: NetworkBOM): RawDevice[] {
       role: 'spine',
       label: `Spine ${i + 1}${bom.input.existingSpinesDeployed ? ' (existing)' : ''}`,
       uHeight: switchU(bom.input.spineModel),
-      usedPorts: Math.ceil(bom.leafSwitches / bom.spineSwitches),
+      usedPorts: spinePortsUsed(bom),
       totalPorts: spineSpec.downlinkPorts,
     })
   }

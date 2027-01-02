@@ -29,7 +29,7 @@ export function buildCsvRows(bom: NetworkBOM): string[] {
 
   // Switches
   rows.push(['Switch', bom.input.leafModel, 'Leaf', String(bom.leafSwitches), 'each', serverSpeed, ''])
-  rows.push(['Switch', 'S5232F-ON', 'Spine', String(spinesToOrder(bom)), 'each', `${spine.downlinkSpeedGbE}G`, ''])
+  rows.push(['Switch', 'S5232F-ON', 'Spine', String(spinesToOrder(bom)), 'each', `${spine.downlinkSpeedGbE}G`, bom.input.existingSpinesDeployed ? 'existing' : ''])
   rows.push(['Switch', 'S3248T-ON', 'OOB', String(bom.oobSwitches), 'each', '1G', ''])
 
   if (bom.borderLeafSwitches > 0 && bom.input.borderLeafModel !== 'none') {

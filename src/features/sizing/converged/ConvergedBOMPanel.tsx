@@ -21,6 +21,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Progress } from '@/components/ui/progress'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Separator } from '@/components/ui/separator'
+import { spinePortsUsed } from '@/domain/engine/ports-used'
 import { coresToOrder, spinesToOrder } from '@/domain/engine/to-order'
 import type { ConstraintViolation } from '@/domain/schemas/bom'
 import { hostStorageCables } from '@/domain/engine/fc-links'
@@ -264,7 +265,7 @@ export function ConvergedBOMPanel() {
   const closLeafAvailable = ethBom ? SWITCH_CATALOG[ethBom.input.leafModel].downlinkPorts : 0
   const closLeafPct = closLeafAvailable > 0 ? Math.round((closLeafUsed / closLeafAvailable) * 100) : 0
 
-  const closSpineUsed = ethBom && ethBom.spineSwitches > 0 ? Math.ceil(ethBom.leafSwitches / ethBom.spineSwitches) : 0
+  const closSpineUsed = ethBom ? spinePortsUsed(ethBom) : 0
   const closSpineAvailable = SWITCH_CATALOG['S5232F-ON'].downlinkPorts
   const closSpinePct = Math.round((closSpineUsed / closSpineAvailable) * 100)
 

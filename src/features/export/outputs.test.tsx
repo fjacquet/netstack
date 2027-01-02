@@ -14,10 +14,12 @@ import { FCBOMPage } from './pdf/FCBOMPage'
 import { ThreeTierBOMPage } from './pdf/ThreeTierBOMPage'
 import { ThreeTierViolationsPage } from './pdf/ThreeTierViolationsPage'
 import { ViolationsPage } from './pdf/ViolationsPage'
+import { InputsPage } from './pdf/InputsPage'
+import { TopologyPage } from './pdf/TopologyPage'
 
 vi.mock('@react-pdf/renderer', () => {
   const Row = ({ children }: { children?: ReactNode }) => <div>{children}</div>
-  return { Page: Row, View: Row, Text: ({ children }: { children?: ReactNode }) => <span>{children}|</span>, StyleSheet: { create: <T,>(s: T) => s } }
+  return { Page: Row, View: Row, Text: ({ children }: { children?: ReactNode }) => <span>{children}|</span>, Image: () => null, StyleSheet: { create: <T,>(s: T) => s } }
 })
 
 const pdfText = (page: ReactElement) => renderToStaticMarkup(page).replace(/<[^>]+>/g, '').replace(/&gt;/g, '>')
@@ -90,6 +92,26 @@ describe('every switch and cable is in the CSV and the PDF', () => {
   it('leaf-spine', () => check(closLines, buildCsvRows(clos), pdfText(<BOMPage bom={clos} />)))
   it('three-tier', () => check(ttLines, buildThreeTierCsvRows(tt), pdfText(<ThreeTierBOMPage bom={tt} />)))
   it('FC', () => check(fcLines, buildFCCsvRows(fc).map((r) => r.join(',')), pdfText(<FCBOMPage bom={fc} />)))
+})
+
+describe('what a customer reads', () => {
+  it('owned switches are explained next to their 0', () => {
+    const owned = calculateBOM({ ...DEFAULT_ETH_INPUT, existingSpinesDeployed: true })
+    const ownedCore = calculateThreeTierBOM({ ...DEFAULT_THREE_TIER_INPUT, existingCoreDeployed: true })
+    expect(pdfText(<BOMPage bom={owned} />)).toContain('S5232F-ON|Spine (existing)|0|')
+    expect(pdfText(<ThreeTierBOMPage bom={ownedCore} />)).toContain('Z9332F-ON|Core (existing)|0|')
+    expect(buildCsvRows(owned).find((row) => row.includes(',Spine,'))).toMatch(/,0,each,100G,existing$/)
+    expect(buildThreeTierCsvRows(ownedCore).find((row) => row.includes(',Core,'))).toMatch(/,0,each,400G,existing$/)
+  })
+
+  it('the inputs page does not invent a port type', () => {
+    expect(pdfText(<InputsPage input={{ ...DEFAULT_ETH_INPUT, connectivityType: '100G' }} />)).toContain('|100G|')
+  })
+
+  it('the diagram caption names the topology', () => {
+    expect(pdfText(<TopologyPage topoDiagramPng="x" />)).toContain('Dell Leaf-Spine topology')
+    expect(pdfText(<TopologyPage topoDiagramPng="x" topology="Three-Tier" />)).toContain('Dell Three-Tier topology')
+  })
 })
 
 describe('PDF parts pages', () => {

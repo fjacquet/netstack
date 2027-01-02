@@ -133,7 +133,7 @@ export function TopBar({ mode, onModeChange, profilesOpen, onToggleProfiles }: T
       if (!threeTierBom) return
       setPdfGenerating(true)
       try {
-        const blob = await generateThreeTierPdfBlob(threeTierBom)
+        const blob = await generateThreeTierPdfBlob(threeTierBom, getTopologyPng(threeTierBom))
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url

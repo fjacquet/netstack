@@ -12,9 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 - **Border leafs** are listed in the leaf-spine CSV and PDF, with the length of their cables.
 - **Already deployed spines or core** are excluded from the order in converged mode too. Every mode now keeps them in the topology and rack drawings, marked as existing, instead of removing them (ADR-0019).
-- **PDF diagrams** always belong to the exported design, are no longer cut off, and show the right fabric. Converged PDFs include the converged diagrams. After an input change, open the Topology tab again before exporting.
+- **PDF diagrams** always belong to the exported design, are no longer cut off, and show the right fabric. Converged and three-tier PDFs include their diagrams. After an input change, open the Topology tab again before exporting.
 - **CSV speeds** come from the switch ports, not from the server speed selected.
 - **FC** parts lists include the host and storage cables. The topology draws the ISLs, which were missing.
+- **Port use** of spine and core switches counts every link they receive, border leafs included.
 - The converged copper alert shows its distance and limit. PDF ratios no longer print "d" instead of "≤".
 - **Border leafs** use one port on each spine (core in three-tier), with their cables and optics in every output. They count in the spine number and in `SPINE_CAPACITY_EXCEEDED` (ADR-0011 amendment).
 - **Copper warning** checks each switch-to-switch link with its own cable length and speed: 5 m at 100G, 2 m at 400G. It used one rack of distance and the server speed.

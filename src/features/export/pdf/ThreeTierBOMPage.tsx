@@ -104,7 +104,7 @@ export function ThreeTierBOMPage({ bom }: ThreeTierBOMPageProps) {
   const switchRows: [string, string, number][] = [
     [bom.input.accessModel, 'Access', bom.accessSwitches],
     [bom.input.aggregationModel, 'Aggregation', bom.aggregationSwitches],
-    [bom.input.coreModel, 'Core', coresToOrder(bom)],
+    [bom.input.coreModel, bom.input.existingCoreDeployed ? 'Core (existing)' : 'Core', coresToOrder(bom)],
     ['S3248T-ON', 'OOB', bom.oobSwitches],
   ]
 

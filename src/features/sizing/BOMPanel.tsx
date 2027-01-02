@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import { spinePortsUsed } from '@/domain/engine/ports-used'
 import { coresToOrder, spinesToOrder } from '@/domain/engine/to-order'
 import { isLinkViolation, LinkAlert } from './LinkAlert'
 import { MAX_SKU_M } from '@/domain/engine/cable-length'
@@ -475,7 +476,7 @@ export function ClosBOMContent({ bom, violations, existingSpinesDeployed }: { bo
   const leafAvailable = SWITCH_CATALOG[bom.input.leafModel].downlinkPorts
   const leafPct = Math.round((leafUsed / leafAvailable) * 100)
 
-  const spineUsed = bom.spineSwitches > 0 ? Math.ceil(bom.leafSwitches / bom.spineSwitches) : 0
+  const spineUsed = spinePortsUsed(bom)
   const spineAvailable = SWITCH_CATALOG['S5232F-ON'].downlinkPorts
   const spinePct = Math.round((spineUsed / spineAvailable) * 100)
 

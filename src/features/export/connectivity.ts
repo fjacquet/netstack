@@ -1,6 +1,5 @@
 import { SWITCH_CATALOG } from '@/domain/catalog/hardware'
-import { CABLE_CATALOG } from '@/domain/catalog/cables'
-import { dacLimitM } from '@/domain/engine/cable-length'
+import { aocLimitM, dacLimitM } from '@/domain/engine/cable-length'
 import { FC_OPTICS_CATALOG, FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import { HPC_NIC_CATALOG, HPC_REACH_M, HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
 import type { CableMedium, LaneGbps } from '@/domain/catalog/hpc-types'
@@ -58,7 +57,7 @@ function ethLink(link: string, count: number, speed: number, input: EthInput, di
       : { key: 'beyondReach', values: { distance: distanceM, reach: copperM, medium: 'Passive DAC' } } }
   }
   if (input.cableType === 'AOC') {
-    const reachM = (CABLE_CATALOG.AOC.maxDistanceBySpeed as Record<number, number>)[speed] ?? CABLE_CATALOG.AOC.maxDistanceM
+    const reachM = aocLimitM(speed)
     return { ...base, medium: 'AOC', reachM, reason: distanceM <= reachM
       ? { key: 'aocChosen', values: { reach: reachM } }
       : { key: 'beyondReach', values: { distance: distanceM, reach: reachM, medium: 'AOC' } } }

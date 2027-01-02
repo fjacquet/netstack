@@ -29,7 +29,7 @@ export function buildThreeTierCsvRows(bom: ThreeTierBOM): string[] {
   // Switches -- Access, Aggregation, Core, OOB
   rows.push(['Switch', bom.input.accessModel, 'Access', String(bom.accessSwitches), 'each', serverSpeed, ''])
   rows.push(['Switch', bom.input.aggregationModel, 'Aggregation', String(bom.aggregationSwitches), 'each', `${aggregation.downlinkSpeedGbE}G`, ''])
-  rows.push(['Switch', bom.input.coreModel, 'Core', String(coresToOrder(bom)), 'each', `${SWITCH_CATALOG[bom.input.coreModel].downlinkSpeedGbE}G`, ''])
+  rows.push(['Switch', bom.input.coreModel, 'Core', String(coresToOrder(bom)), 'each', `${SWITCH_CATALOG[bom.input.coreModel].downlinkSpeedGbE}G`, bom.input.existingCoreDeployed ? 'existing' : ''])
   rows.push(['Switch', 'S3248T-ON', 'OOB', String(bom.oobSwitches), 'each', '1G', ''])
 
   // Border leaf (optional)

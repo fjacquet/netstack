@@ -35,7 +35,7 @@ export function ThreeTierNetStackDocument({ bom, topoDiagramPng }: ThreeTierNetS
       <CoverPage generatedDate={generatedDate} />
       <ThreeTierInputsPage input={bom.input} />
       <ThreeTierBOMPage bom={bom} />
-      <TopologyPage topoDiagramPng={topoDiagramPng} />
+      <TopologyPage topoDiagramPng={topoDiagramPng} topology="Three-Tier" />
       {bom.violations.length > 0 && <ThreeTierViolationsPage violations={bom.violations} />}
       <SourcesPage rows={threeTierSourceRows(bom)} connectivity={threeTierConnectivityRows(bom)} />
     </Document>

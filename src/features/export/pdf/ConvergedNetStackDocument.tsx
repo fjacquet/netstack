@@ -71,7 +71,7 @@ export function ConvergedNetStackDocument({
         <>
           <ThreeTierInputsPage input={bom.threeTierBom.input} />
           <ThreeTierBOMPage bom={bom.threeTierBom} />
-          <TopologyPage topoDiagramPng={topoDiagramPng} />
+          <TopologyPage topoDiagramPng={topoDiagramPng} topology="Three-Tier" />
           {triV.length > 0 && (
             <ThreeTierViolationsPage violations={triV} />
           )}
