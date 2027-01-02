@@ -7,7 +7,7 @@ import type { RackDevice } from '../types'
 type RawDevice = Omit<RackDevice, 'uSlot'>
 
 /**
- * Place a server rack: the switch group first (ToR/MoR/BoR), then servers upward from U1,
+ * Place a server rack: the switch group first (ToR/MoR/BoR), if it has one, then servers upward from U1,
  * each in the first run of free slots tall enough to hold it.
  */
 export function layoutServerRack(
@@ -19,7 +19,7 @@ export function layoutServerRack(
   rackSizeU: number,
 ): RackDevice[] {
   const placed = positionDeviceGroup(switches, positioning, rackSizeU, serverU)
-  const groupStart = placed[0].uSlot
+  const groupStart = placed[0]?.uSlot ?? Infinity
   const groupEnd = groupStart + placed.reduce((sum, d) => sum + d.uHeight, 0)
 
   let uSlot = 1

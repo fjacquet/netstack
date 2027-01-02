@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { calculateConvergedBOM } from '@/domain/engine/converged-sizing'
+import { calculateFCBOM } from '@/domain/engine/fc-sizing'
 import { calculateHPCBOM } from '@/domain/engine/hpc-sizing'
 import { calculateBOM } from '@/domain/engine/sizing'
 import { calculateThreeTierBOM } from '@/domain/engine/three-tier-sizing'
-import { DEFAULT_CONVERGED_INPUT, DEFAULT_ETH_INPUT, DEFAULT_HPC_INPUT, DEFAULT_THREE_TIER_INPUT } from '@/domain/schemas/defaults'
-import { closRacks, convergedRacks, floorPositions, hpcRacks, racksPerRow, rowsInFrontLimit, threeTierRacks, type Rack } from './rackRow'
+import { DEFAULT_CONVERGED_INPUT, DEFAULT_ETH_INPUT, DEFAULT_FC_INPUT, DEFAULT_HPC_INPUT, DEFAULT_THREE_TIER_INPUT } from '@/domain/schemas/defaults'
+import { closRacks, convergedRacks, fcRacks, floorPositions, hpcRacks, racksPerRow, rowsInFrontLimit, threeTierRacks, type Rack } from './rackRow'
 
 const count = (racks: Rack[], role: string) => racks.flatMap((r) => r.devices).filter((d) => d.role === role).length
 
@@ -28,6 +29,28 @@ describe('racks of a design', () => {
     const racks = convergedRacks(bom)
     expect(racks).toHaveLength(3 + bom.networkRacks)
     expect([count(racks, 'fc-switch'), count(racks, 'fc-switch-b')]).toEqual([bom.fcBom?.fabricASwitches, bom.fcBom?.fabricBSwitches])
+  })
+
+  it('FC: servers in their racks, both fabrics at the top of a network rack', () => {
+    const bom = calculateFCBOM(DEFAULT_FC_INPUT)
+    const racks = fcRacks(bom)
+    expect(racks.map((r) => [r.key, r.kind, r.number])).toEqual([['0', 'server', 1], ['1', 'server', 2], ['2', 'server', 3], ['net-0', 'network', 1]])
+    expect([count(racks, 'server'), count(racks, 'fc-switch'), count(racks, 'fc-switch-b')]).toEqual([48, bom.fabricASwitches, bom.fabricBSwitches])
+    expect(racks[0].devices[0]).toMatchObject({ role: 'server', uSlot: 1 })
+    expect(racks[3].devices.at(-1)?.uSlot).toBe(42)
+  })
+
+  it('FC: a single rack holds the switches too, above its servers', () => {
+    const racks = fcRacks(calculateFCBOM({ ...DEFAULT_FC_INPUT, racks: [{ serverCount: 10 }] }))
+    expect(racks.map((r) => r.key)).toEqual(['0'])
+    expect([count(racks, 'server'), count(racks, 'fc-switch'), count(racks, 'fc-switch-b')]).toEqual([10, 1, 1])
+  })
+
+  it('FC: directors are shared out over as many network racks as they need', () => {
+    const bom = calculateFCBOM({ ...DEFAULT_FC_INPUT, fcSwitchModel: 'X7-8', rackSize: '24U' })
+    const network = fcRacks(bom).filter((r) => r.kind === 'network')
+    expect(network).toHaveLength(bom.fabricASwitches + bom.fabricBSwitches)
+    for (const r of network) expect(r.devices.reduce((sum, d) => sum + d.uHeight, 0)).toBeLessThanOrEqual(24)
   })
 
   it('HPC: compute racks use the keys of the rack list', () => {

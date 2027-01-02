@@ -1,29 +1,8 @@
-import { FC_SWITCH_CATALOG } from '@/domain/catalog/brocade'
 import type { ConvergedBOM } from '@/domain/schemas/converged-bom'
-import type { FCNetworkBOM } from '@/domain/schemas/fc-bom'
 import type { RackDevice } from '../types'
+import { fcSwitches } from './buildFCRackDevices'
 import { layoutNetworkRacks, layoutServerRack, networkSwitches, serverRackSwitches } from './buildRackDevices'
 import { accessRackSwitches, threeTierNetworkSwitches } from './buildThreeTierRackDevices'
-
-type RawDevice = Omit<RackDevice, 'uSlot'>
-
-/** Fabric A switches, then Fabric B; port usage is the fabric's demand spread over its switches. */
-function fcSwitches(fcBom: FCNetworkBOM): RawDevice[] {
-  const model = fcBom.input.fcSwitchModel
-  const spec = FC_SWITCH_CATALOG[model]
-  const demand = fcBom.hostPortsPerFabric + fcBom.storagePortsPerFabric + fcBom.islPortsPerFabric
-  const fabric = (name: 'A' | 'B', count: number): RawDevice[] =>
-    Array.from({ length: count }, (_, i) => ({
-      id: `fc-net-${name.toLowerCase()}-${i}`,
-      model,
-      role: name === 'A' ? 'fc-switch' : 'fc-switch-b',
-      label: `Fabric ${name} - ${model} #${i + 1}`,
-      uHeight: spec.uHeight,
-      usedPorts: Math.ceil(demand / count),
-      totalPorts: spec.totalPorts,
-    }))
-  return [...fabric('A', fcBom.fabricASwitches), ...fabric('B', fcBom.fabricBSwitches)]
-}
 
 /** The engine's placement rule: with a single server rack, FC switches sit in it. */
 const fcInServerRack = (bom: ConvergedBOM) => bom.input.racks.length === 1

@@ -8,7 +8,7 @@ import { ReloadPrompt } from '@/components/ReloadPrompt'
 import { TopBar } from '@/components/TopBar'
 import { InputPage } from '@/features/input/InputPage'
 import { ResultsPage } from '@/features/sizing/ResultsPage'
-import { RackElevationTab, ConvergedRackElevationTab, HPCRackElevationTab } from '@/features/rack-elevation'
+import { RackElevationTab, ConvergedRackElevationTab, FCRackElevationTab, HPCRackElevationTab } from '@/features/rack-elevation'
 import { TopologyTab, FCTopologyTab, ConvergedTopologyTab, HPCTopologyTab } from '@/features/topology'
 import { cn } from '@/lib/utils'
 import type { AppMode } from '@/domain/schemas/mode'
@@ -64,15 +64,13 @@ function AppContent() {
           <img src={`${import.meta.env.BASE_URL}icon-topology.png`} className="h-4 w-4" alt="" />
           {t('nav.topology')}
         </NavLink>
-        {mode !== 'fc' && (
-          <NavLink
-            to="/rack"
-            className={navLinkClass}
-          >
-            <img src={`${import.meta.env.BASE_URL}icon-rack.png`} className="h-4 w-4" alt="" />
-            {t('nav.rack')}
-          </NavLink>
-        )}
+        <NavLink
+          to="/rack"
+          className={navLinkClass}
+        >
+          <img src={`${import.meta.env.BASE_URL}icon-rack.png`} className="h-4 w-4" alt="" />
+          {t('nav.rack')}
+        </NavLink>
         <NavLink to="/reference" className={navLinkClass}>
           <BookOpen className="h-4 w-4" />
           {t('nav.reference')}
@@ -85,11 +83,9 @@ function AppContent() {
           <Route path="/topology" element={
             mode === 'fc' ? <FCTopologyTab /> : mode === 'converged' ? <ConvergedTopologyTab /> : mode === 'hpc' ? <HPCTopologyTab /> : <TopologyTab />
           } />
-          {mode !== 'fc' && (
-            <Route path="/rack" element={
-              mode === 'converged' ? <ConvergedRackElevationTab /> : mode === 'hpc' ? <HPCRackElevationTab /> : <RackElevationTab />
-            } />
-          )}
+          <Route path="/rack" element={
+            mode === 'fc' ? <FCRackElevationTab /> : mode === 'converged' ? <ConvergedRackElevationTab /> : mode === 'hpc' ? <HPCRackElevationTab /> : <RackElevationTab />
+          } />
           <Route path="/reference" element={<Suspense fallback={null}><ReferencePage mode={mode} /></Suspense>} />
         </Routes>
       </main>
