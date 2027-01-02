@@ -111,13 +111,13 @@ export function TopologyCanvas() {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string }>).detail
       if (detail.action === 'fitView') {
-        rfInstance.fitView({ padding: 0.1, duration: 300 })
+        rfInstance.fitView({ padding: '4.5%', duration: 300 })
       } else if (detail.action === 'resetLayout') {
         if (!bom) return
         const graph = buildTopologyGraph(bom)
         setNodes(graph.nodes)
         setEdges(graph.edges)
-        setTimeout(() => rfInstance.fitView({ padding: 0.1, duration: 300 }), 50)
+        setTimeout(() => rfInstance.fitView({ padding: '4.5%', duration: 300 }), 50)
       }
     }
     window.addEventListener('topology:action', handler)
@@ -142,12 +142,12 @@ export function TopologyCanvas() {
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
-        colorMode={resolvedTheme}
+        forceColorMode={resolvedTheme}
         style={{ background: 'transparent' }}
         onNodeClick={handleNodeClick}
         onPaneClick={() => setPopoverOpen(false)}
         fitView
-        fitViewOptions={{ padding: 0.1 }}
+        fitViewOptions={{ padding: '4.5%' }}
         minZoom={0.2}
         maxZoom={4}
         proOptions={{ hideAttribution: true }}
