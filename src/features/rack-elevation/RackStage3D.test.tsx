@@ -15,7 +15,7 @@ vi.mock('./three/Rack3DView', () => ({
   },
 }))
 
-const rack = (key: string, number: number): Rack => ({ key, kind: 'server', number, rackU: 42, devices: [] })
+const rack = (key: string, number: number): Rack => ({ key, kind: 'server', number, rackU: 42, devices: [], cables: [] })
 const stage = (selected: string, racks: Rack[], design: object, onSelect = vi.fn()) => (
   <RackStage racks={() => racks} design={design} selected={selected} onSelect={onSelect}>2D drawing</RackStage>
 )
