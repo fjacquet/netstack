@@ -15,6 +15,7 @@
 
 import { SWITCH_CATALOG } from '../catalog/hardware';
 import { CABLE_CATALOG } from '../catalog/cables';
+import { packRacks, switchU, unitsOf } from './rack-packing';
 import { deriveRackHeightM, computeServerLeafLengthM, computeLeafSpineLengthM, computeVltLengthM, interRackCableLengthM } from './cable-length';
 import type { SizingInput } from '../schemas/input';
 import type { Advisory, ConstraintViolation, NetworkBOM } from '../schemas/bom';
@@ -73,10 +74,12 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
     input.borderLeafModel !== 'none' ? input.borderLeafCount : 0;
 
   // ─── Network Racks (for spines + border leafs) ──────────────────────────
-  // 1U per switch, typically 1 rack holds all network devices
   const rackSizeU = parseInt(input.rackSize);
-  const networkDeviceCount = spineSwitches + borderLeafSwitches;
-  const networkRacks = networkDeviceCount > 0 ? Math.ceil(networkDeviceCount / rackSizeU) : 0;
+  const borderLeafU = input.borderLeafModel !== 'none' ? switchU(input.borderLeafModel) : 0;
+  const networkRacks = packRacks(
+    [...unitsOf(spineSwitches, switchU(input.spineModel)), ...unitsOf(borderLeafSwitches, borderLeafU)],
+    rackSizeU,
+  ).length;
 
   // ─── Cable Quantities (link model, not port sum) ──────────────────────────
   // leafSpineCables: each leaf connects to each spine once (1 link per leaf-spine pair)
@@ -114,8 +117,8 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
 
   // ─── Switch Overhead U-height (POS-04) ───────────────────────────────────
   // All positioning modes keep leaves inside the server rack (rack-level positioning).
-  // OOB (U1) + Leaf B + Leaf A = 3U regardless of ToR/MoR/BoR.
-  const SWITCH_OVERHEAD_U = 3;
+  // OOB (1U) + Leaf B + Leaf A at their catalog height, regardless of ToR/MoR/BoR.
+  const overheadU = 1 + 2 * switchU(input.leafModel);
 
   // ─── Constraint Violations ───────────────────────────────────────────────
   const violations: ConstraintViolation[] = [];
@@ -178,7 +181,6 @@ export function calculateBOM(input: SizingInput): NetworkBOM {
   const recommendedCableLengthM = serverLeafSkuM; // backward compat: use server-leaf as primary recommendation
 
   // RACK_CAPACITY_EXCEEDED: total device U-height exceeds rack physical size
-  const overheadU = SWITCH_OVERHEAD_U;
   const uHeightInt = parseInt(input.serverUHeight, 10);
   for (let i = 0; i < input.racks.length; i++) {
     const usedU = overheadU + input.racks[i].serverCount * uHeightInt;

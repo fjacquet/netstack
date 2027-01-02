@@ -58,10 +58,11 @@ export function RackElevationTab() {
     }
     if (selectedRack.startsWith('net-')) {
       // Network rack
+      const networkRack = Number(selectedRack.slice('net-'.length))
       if (topology === 'three-tier' && threeTierBom) {
-        setDevices(buildThreeTierNetworkRackDevices(threeTierBom))
+        setDevices(buildThreeTierNetworkRackDevices(threeTierBom)[networkRack] ?? [])
       } else if (bom) {
-        setDevices(buildNetworkRackDevices(bom))
+        setDevices(buildNetworkRackDevices(bom)[networkRack] ?? [])
       }
     } else {
       const rackIdx = Number(selectedRack)

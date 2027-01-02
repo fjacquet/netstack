@@ -74,9 +74,9 @@ export function ConvergedRackElevationTab() {
     } else if (selectedRack.startsWith('eth-net-') || selectedRack.startsWith('tt-net-')) {
       // Network rack: three-tier or Clos
       if (bom.threeTierBom) {
-        setDevices(buildThreeTierNetworkRackDevices(bom.threeTierBom))
+        setDevices(buildThreeTierNetworkRackDevices(bom.threeTierBom).flat())
       } else if (bom.ethernetBom) {
-        setDevices(buildNetworkRackDevices(bom.ethernetBom))
+        setDevices(buildNetworkRackDevices(bom.ethernetBom).flat())
       }
     } else {
       // Server rack (numeric index)

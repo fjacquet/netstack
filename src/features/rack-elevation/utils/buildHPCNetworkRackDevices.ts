@@ -1,5 +1,6 @@
 import { HPC_SWITCH_CATALOG } from '@/domain/catalog/hpc'
 import { coreSwitch, dragonflyGroup, podSpine, railCore, railLabel, railLeaf, suLabel } from '@/domain/engine/hpc/rail-groups'
+import { packRacks } from '@/domain/engine/rack-packing'
 import type { FabricBOM, HPCBOM } from '@/domain/schemas/hpc-bom'
 import type { RackDevice } from '../types'
 import { positionDeviceGroup } from './buildRackDevices'
@@ -141,19 +142,6 @@ const fabricSegments = (fabric: FabricBOM, plane?: number): RawDevice[][] =>
     : fabric.dragonfly
       ? dragonflySegments(fabric, fabric.dragonfly, plane)
       : [fabricDevices(fabric, plane)]
-
-/** Greedy pack in order; a device never spans two racks. */
-function packRacks(devices: RawDevice[], rackUnits: number): RawDevice[][] {
-  return devices.reduce<{ racks: RawDevice[][]; used: number }>(
-    ({ racks, used }, d) => {
-      const fits = racks.length > 0 && used + d.uHeight <= rackUnits
-      return fits
-        ? { racks: [...racks.slice(0, -1), [...racks[racks.length - 1], d]], used: used + d.uHeight }
-        : { racks: [...racks, [d]], used: d.uHeight }
-    },
-    { racks: [], used: 0 },
-  ).racks
-}
 
 /** One device group per plane, so no rack mixes planes; a single-plane fabric is one group. */
 const fabricGroups = (fabric: FabricBOM): RawDevice[][] =>

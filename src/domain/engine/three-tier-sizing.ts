@@ -17,6 +17,7 @@
 
 import { SWITCH_CATALOG } from '../catalog/hardware';
 import { CABLE_CATALOG } from '../catalog/cables';
+import { packRacks, switchU, unitsOf } from './rack-packing';
 import { deriveRackHeightM, computeThreeTierLengthsM, interRackCableLengthM } from './cable-length';
 import type { SwitchSpec } from '../catalog/types';
 import type { ThreeTierSizingInput } from '../schemas/three-tier-input';
@@ -99,8 +100,15 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
 
   // --- Network Racks ---
   const rackSizeU = parseInt(input.rackSize);
-  const networkDeviceCount = aggregationSwitches + coreSwitches + borderLeafSwitches;
-  const networkRacks = networkDeviceCount > 0 ? Math.ceil(networkDeviceCount / rackSizeU) : 0;
+  const borderLeafU = input.borderLeafModel !== 'none' ? switchU(input.borderLeafModel) : 0;
+  const networkRacks = packRacks(
+    [
+      ...unitsOf(aggregationSwitches, switchU(input.aggregationModel)),
+      ...unitsOf(coreSwitches, switchU(input.coreModel)),
+      ...unitsOf(borderLeafSwitches, borderLeafU),
+    ],
+    rackSizeU,
+  ).length;
 
   // --- TENG-06: Cable BOM ---
   const serverAccessCables = totalServers * input.portsPerServerFrontend;
@@ -211,8 +219,7 @@ export function calculateThreeTierBOM(input: ThreeTierSizingInput): ThreeTierBOM
 
   // RACK_CAPACITY_EXCEEDED
   // Switch overhead per rack: OOB(1U) + 2 access switches (1U each typically, 2U for Z9264F-ON)
-  const accessUHeight = ACCESS.uHeight ?? 1;
-  const overheadU = 1 + 2 * accessUHeight; // OOB(1U) + 2 * access switch
+  const overheadU = 1 + 2 * switchU(input.accessModel); // OOB(1U) + 2 * access switch
   const uHeightInt = parseInt(input.serverUHeight, 10);
   for (let i = 0; i < input.racks.length; i++) {
     const usedU = overheadU + input.racks[i].serverCount * uHeightInt;
